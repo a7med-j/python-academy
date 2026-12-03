@@ -92,7 +92,7 @@ function explainLine(line){
  if(/^\s+/.test(line))return lang==="ar"?"سطر داخل كتلة برمجية؛ المسافة البادئة تحدد الأوامر التابعة للشرط أو الحلقة أو الدالة.":"Indented statement: indentation marks code belonging to a condition, loop, or function.";
  return lang==="ar"?"ينفذ هذا السطر تعبيراً أو عملية Python حسب الرموز والكلمات المستخدمة.":"This line evaluates a Python expression or operation.";
 }
-function explainCode(code){return "<div class='code-explanations'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><code>"+escapeHtml(line||" ")+"</code><p>"+escapeHtml(explainLine(line))+"</p></div>").join("")+"</div>"}
+function explainCode(code){return "<div class='code-explanations'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><code dir='ltr'>"+escapeHtml(line||" ")+"</code><p dir='rtl'>"+escapeHtml(explainLine(line))+"</p></div>").join("")+"</div>"}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/12"}
