@@ -1,0 +1,34 @@
+name: Validate Firebase Spark app
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, secure-progress-backend]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check js/lessons.js
+          node --check js/firebase-config.js
+      - name: Validate Firebase JSON files
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('database.rules.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
+      - name: Ensure no Cloud Functions dependency remains
+        run: |
+          ! grep -R -n -E 'firebase-functions|firebase\.functions\(|httpsCallable' index.html js firebase.json
+      - name: Install rules test dependencies
+        run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1
+      - name: Test Realtime Database security rules in emulator
+        run: npx --yes firebase-tools@15.34.1 emulators:exec --only database --project demo-python-academy "node --test tests/database-rules.test.mjs"
