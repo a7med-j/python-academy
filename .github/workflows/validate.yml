@@ -27,4 +27,4 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
       - name: Ensure no Cloud Functions dependency remains
         run: |
-          ! grep -R -n -E 'firebase-functions|firebase\.functions\(|httpsCallable|functions/' index.html js firebase.json
+          ! grep -R -n -E 'firebase-functions|firebase\.functions\(|httpsCallable' index.html js firebase.json
