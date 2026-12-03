@@ -8,7 +8,7 @@ en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scr
 function t(key){return strings[lang][key]||key}
 function applyLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(strings[lang][key])el.innerHTML=strings[lang][key]});$("languageBtn").textContent=lang==="ar"?"English":"العربية";renderLessons();if(currentLesson!==null && !$("lessonWorkspace").classList.contains("hidden"))showLesson(currentLesson)}
 $("languageBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage()});
-$("loginTab").onclick=()=>setMode("login");$("registerTab").onclick=()=>setMode("register");
+$("loginTab").onclick=()=>setMode("login");$("registerTab").onclick=()=>setMode(mode==="login"?"register":"login");
 function setMode(next){mode=next;$("loginTab").classList.toggle("active",mode==="login");$("registerTab").classList.toggle("active",mode==="register");$("nameLabel").classList.toggle("hidden",mode!=="register");$("nameField").classList.toggle("hidden",mode!=="register");$("displayName").classList.toggle("hidden",mode!=="register");$("resetPassword").classList.toggle("hidden",mode!=="login");$("displayName").required=mode==="register";$("authSubmit").textContent=t(mode);$("authMessage").textContent=""}
 function showMessage(msg,error=true){$("authMessage").textContent=msg;$("authMessage").style.color=error?"#fda4af":"#5eead4"}
 function configReady(){return window.firebaseConfig && window.firebaseConfig.apiKey!=="YOUR_API_KEY" && window.firebaseConfig.projectId!=="YOUR_PROJECT_ID"}
