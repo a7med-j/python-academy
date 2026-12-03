@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Python Academy | أكاديمية بايثون</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.28.2/full/pyodide.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">Py</span><span>Python <b>Academy</b><small>أكاديمية بايثون</small></span></a>
+    <div class="top-actions">
+      <button id="languageBtn" class="ghost-btn" type="button">English</button>
+      <button id="logoutBtn" class="ghost-btn hidden" type="button" data-i18n="logout">تسجيل الخروج</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="authView" class="auth-layout">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="eyebrow">رحلتك في عالم البرمجة تبدأ هنا</span>
+        <h1 data-i18n="heroTitle">تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span></h1>
+        <p data-i18n="heroText">دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.</p>
+        <div class="hero-points"><span>✦ <i data-i18n="point1">تعلم خطوة بخطوة</i></span><span>⌘ <i data-i18n="point2">جرّب الكود مباشرة</i></span><span>🏆 <i data-i18n="point3">اجمع النقاط والإنجازات</i></span></div>
+      </div>
+      <section class="auth-card">
+        <div class="card-icon">⌘</div>
+        <h2 data-i18n="welcome">أهلاً بك!</h2><p class="muted" data-i18n="authSub">سجّل الدخول أو أنشئ حساباً لبدء التعلم.</p>
+        <div class="auth-tabs"><button id="loginTab" class="tab active" data-i18n="login">تسجيل الدخول</button><button id="registerTab" class="tab" data-i18n="register">حساب جديد</button></div>
+        <form id="authForm">
+          <label data-i18n="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
+          <label data-i18n="password">كلمة المرور</label><input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="••••••••">
+          <label id="nameLabel" class="hidden" data-i18n="yourName">اسمك</label><input id="displayName" class="hidden" type="text" maxlength="32" placeholder="اسم الطالب">
+          <button class="primary-btn full" type="submit" id="authSubmit" data-i18n="login">تسجيل الدخول</button>
+          <p id="authMessage" class="message" role="status"></p>
+        </form>
+        <small class="safe-note" data-i18n="safeNote">بيانات حسابك محفوظة عبر Firebase.</small>
+      </section>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="dashboard-head">
+        <div><span class="eyebrow" data-i18n="learningPath">مسارك التعليمي</span><h1><span data-i18n="hello">مرحباً</span> <b id="studentName">طالبنا</b> 👋</h1><p class="muted" data-i18n="keepGoing">كل خطوة صغيرة تقرّبك من الاحتراف.</p></div>
+        <div class="stats"><div class="stat"><strong id="pointsValue">0</strong><span data-i18n="points">نقطة</span></div><div class="stat"><strong id="completedValue">0/12</strong><span data-i18n="completed">دروس مكتملة</span></div></div>
+      </div>
+      <div class="section-title"><div><h2 data-i18n="courseTitle">أساسيات Python</h2><p class="muted" data-i18n="courseSub">من أول سطر كود إلى مشروعك الأول.</p></div><span class="level-pill" data-i18n="beginner">مبتدئ</span></div>
+      <div id="lessonGrid" class="lesson-grid"></div>
+      <section id="lessonWorkspace" class="workspace hidden">
+        <div class="workspace-head"><div><span class="eyebrow" data-i18n="nowLearning">تتعلم الآن</span><h2 id="lessonTitle"></h2></div><button id="closeLesson" class="ghost-btn" data-i18n="backToLessons">العودة للدروس</button></div>
+        <p id="lessonDescription" class="lesson-description"></p>
+        <div class="lesson-columns">
+          <article class="lesson-panel"><h3 data-i18n="whatYouLearn">ماذا ستتعلم؟</h3><div id="lessonContent"></div><div class="example-box"><b data-i18n="example">مثال</b><pre id="lessonExample"></pre></div></article>
+          <article class="editor-panel"><div class="editor-heading"><div><span class="live-dot"></span><b data-i18n="pythonEditor">محرر Python</b></div><span class="muted">Python 3</span></div><textarea id="codeEditor" spellcheck="false">print("Hello, Python!")</textarea><div class="editor-actions"><button id="runCode" class="primary-btn">▶ <span data-i18n="runCode">تشغيل الكود</span></button><button id="resetCode" class="ghost-btn" data-i18n="reset">إعادة المثال</button></div><div class="output-wrap"><div class="output-title" data-i18n="output">النتيجة</div><pre id="codeOutput" aria-live="polite">اضغط تشغيل لعرض النتيجة...</pre></div></article>
+        </div>
+        <div class="lesson-footer"><div><b data-i18n="practiceTask">مهمتك</b><p id="lessonTask"></p></div><button id="completeLesson" class="primary-btn" data-i18n="markComplete">إكمال الدرس +10 نقاط</button></div>
+      </section>
+    </section>
+    <footer><span>© 2026 Python Academy</span><span data-i18n="footer">صُممت لتتعلم بالممارسة.</span></footer>
+  </main>
+  <script src="./js/firebase-config.js"></script>
+  <script src="./js/lessons.js"></script>
+  <script src="./js/app.js"></script>
+</body></html>
