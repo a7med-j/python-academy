@@ -79,6 +79,7 @@
     if (!("serviceWorker" in navigator)) return;
 
     let reloading = false;
+    const hadControllerAtStart = !!navigator.serviceWorker.controller;
     function showUpdateMessage() {
       if (document.getElementById("appUpdateNotice")) return;
       const style = document.createElement("style");
@@ -120,7 +121,7 @@
     }).catch(error => console.warn("App update check unavailable:", error));
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (reloading) return;
+      if (!hadControllerAtStart || reloading) return;
       reloading = true;
       showUpdateMessage();
       window.location.reload();
