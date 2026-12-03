@@ -17,6 +17,7 @@
     <a class="brand" href="#"><span class="brand-mark">Py</span><span>Python <b>Academy</b><small>أكاديمية بايثون</small></span></a>
     <div class="top-actions">
       <button id="languageBtn" class="ghost-btn" type="button">English</button>
+      <button id="profileBtn" class="profile-top-btn hidden" type="button" aria-label="الملف الشخصي"><img id="topProfileImage" alt=""><span id="topProfileInitial">👤</span><span data-i18n="profile">الملف الشخصي</span></button>
       <button id="logoutBtn" class="ghost-btn hidden" type="button" data-i18n="logout">تسجيل الخروج</button>
     </div>
   </header>
@@ -52,6 +53,33 @@
     </section>
 
     <section id="appView" class="hidden">
+      <section id="profileView" class="profile-view hidden">
+        <div class="profile-page-head"><button id="backFromProfile" class="ghost-btn" type="button">← العودة</button><div><span class="eyebrow">حسابك</span><h2 data-i18n="profile">الملف الشخصي</h2></div></div>
+        <div class="profile-card">
+          <div class="profile-photo-area">
+            <div class="profile-photo-wrap"><img id="profilePhoto" alt="صورة الملف الشخصي"><span id="profilePhotoInitial">👤</span><button id="changePhotoBtn" type="button" aria-label="تغيير الصورة" title="تغيير الصورة">✎</button></div>
+            <input id="profilePhotoInput" type="file" accept="image/*" class="hidden">
+            <h3 id="profileDisplayName">الطالب</h3><p id="profileEmail" class="muted"></p>
+            <p class="profile-help">اختر صورة من جهازك لتكون صورتك الشخصية.</p>
+          </div>
+          <div class="profile-settings">
+            <form id="changePasswordForm" class="profile-section">
+              <h3 data-i18n="changePassword">تغيير كلمة المرور</h3>
+              <label for="currentPassword">كلمة المرور الحالية</label><input id="currentPassword" type="password" autocomplete="current-password" required>
+              <label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required>
+              <label for="confirmPassword">تأكيد كلمة المرور الجديدة</label><input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
+              <button class="primary-btn" type="submit" id="savePasswordBtn">حفظ كلمة المرور</button>
+              <p id="passwordMessage" class="profile-message" role="status"></p>
+            </form>
+            <div class="profile-section">
+              <h3 data-i18n="shareApp">مشاركة التطبيق</h3><p class="muted">أرسل رابط أكاديمية بايثون لأصدقائك.</p>
+              <div class="share-actions"><button id="shareAppBtn" class="primary-btn" type="button">مشاركة الرابط</button><button id="copyAppLinkBtn" class="ghost-btn" type="button">نسخ الرابط</button></div>
+            </div>
+            <div class="profile-version"><span>إصدار التطبيق</span><strong id="appVersion">1.1.0</strong></div>
+          </div>
+        </div>
+      </section>
+      <div id="dashboardView">
       <div class="dashboard-head">
         <div><span class="eyebrow" data-i18n="learningPath">مسارك التعليمي</span><h1><span data-i18n="hello">مرحباً</span> <b id="studentName">طالبنا</b> 👋</h1><p class="muted" data-i18n="keepGoing">كل خطوة صغيرة تقرّبك من الاحتراف.</p></div>
         <div class="stats"><div class="stat"><strong id="pointsValue">0</strong><span data-i18n="points">نقطة</span></div><div class="stat"><strong id="completedValue">0/12</strong><span data-i18n="completed">دروس مكتملة</span></div></div>
@@ -67,6 +95,8 @@
         </div>
         <div class="lesson-footer"><div></div><button id="completeLesson" class="primary-btn" data-i18n="markComplete">إكمال الدرس +10 نقاط</button></div>
       </section>
+
+      </div>
     </section>
     <footer><span>© 2026 Python Academy</span><span data-i18n="footer">صُممت لتتعلم بالممارسة.</span></footer>
   </main>
