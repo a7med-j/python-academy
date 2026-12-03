@@ -50,7 +50,7 @@ footer{border-color:#ffffff12;color:#8aab9d}
 .code-explanations h4{margin:0 0 12px;color:var(--cyan);font-size:14px}
 .code-explain-row{padding:9px 0;border-bottom:1px solid #ffffff10}
 .code-explain-row:last-child{border-bottom:0}
-.code-explain-row code{display:block;direction:ltr;unicode-bidi:isolate;text-align:left;white-space:pre-wrap;color:#a7f3d0;font:12px/1.7 ui-monospace,monospace}
+.code-explain-row .code-line-ltr{display:block;width:100%;direction:ltr;unicode-bidi:isolate;text-align:left;white-space:pre-wrap;color:#a7f3d0;font:12px/1.7 ui-monospace,monospace;writing-mode:horizontal-tb}
 .code-explain-row p{direction:rtl;unicode-bidi:isolate;text-align:right;margin:4px 0 0;color:#c1cde0;font-size:12px;line-height:1.8}
 
 .example-editor{width:100%;min-height:105px;margin-top:12px;padding:12px;direction:ltr;text-align:left;background:#07111f;color:#d9e7f7;border:1px solid var(--line);border-radius:10px;font:13px/1.7 ui-monospace,monospace;resize:vertical}
