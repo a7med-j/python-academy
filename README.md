@@ -1,31 +1,69 @@
 # Python Academy | أكاديمية بايثون
 
-A bilingual Arabic/English beginner Python learning website.
+منصة ويب ثنائية اللغة لتعليم Python للمبتدئين، بواجهة عربية RTL وإنجليزية LTR.
 
-## Included in this starter
-- Responsive Arabic RTL / English LTR interface.
-- Firebase Email/Password authentication.
-- Realtime Database student progress storage.
-- Twelve introductory Python lessons.
-- In-browser Python execution powered by Pyodide 0.28.2.
+## ما تم بناؤه
+- واجهة دخول خضراء بطابع برمجي وخلفية أسطر Python.
+- تسجيل حساب وتسجيل دخول بالبريد وكلمة المرور عبر Firebase Authentication.
+- استعادة كلمة المرور بالبريد الإلكتروني.
+- لوحة طالب وملف تقدم محفوظ في Realtime Database.
+- 12 درساً تمهيدياً بالعربية مع أمثلة ومهام.
+- محرر كود وتشغيل Python داخل المتصفح بواسطة Pyodide 0.28.2.
+- دعم إدخال البيانات في أمثلة `input()` عبر نافذة إدخال المتصفح.
 
-## 1. Configure Firebase
-1. Open Firebase Console and select your **Python Academy** project.
-2. Register a Web app if you have not already.
-3. Copy the web app configuration into `js/firebase-config.js`.
-4. Ensure Authentication > Sign-in method > Email/Password is enabled.
-5. In Realtime Database > Rules, review and publish `database.rules.json`.
+## ربط إعدادات Firebase
+1. افتح [Firebase Console](https://console.firebase.google.com/) واختر مشروع Python Academy.
+2. من ⚙️ Project settings ثم General، انزل إلى Your apps.
+3. إذا لم تسجل تطبيق ويب، اضغط أيقونة الويب `</>` وسجّل التطبيق.
+4. اختر SDK setup and configuration ثم Config.
+5. انسخ القيم إلى `js/firebase-config.js` مع الحفاظ على أسماء الحقول.
+6. انسخ databaseURL كما يظهر في صفحة Realtime Database الفعلية، ولا تخمّن عنوانها أو منطقتها.
+7. من Authentication > Sign-in method فعّل Email/Password.
+8. من Authentication > Settings > Authorized domains أضف نطاق GitHub Pages إذا لم يكن موجوداً.
 
-**Important:** These starter rules protect each student's record from other users, but they do not prevent a student from changing their own points or completion values using browser tools. Do not use client-written points as trusted rewards in a public competition. A later secure version should award points through a trusted backend (Cloud Functions / server).
+مثال توضيحي فقط — استبدل القيم بقيم مشروعك:
+```js
+window.firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "YOUR_REAL_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+```
 
-## 2. Run locally
-Open the repository with a local static server (for example VS Code Live Server). Some browsers restrict module/CDN features when opening files directly.
+لا تضع كلمات مرور المستخدمين أو Service Account JSON أو مفاتيح Admin SDK في ملفات الموقع.
 
-## 3. Publish with GitHub Pages
-Repository Settings > Pages > Deploy from a branch > main > /(root) > Save.
-Your site will be published at `https://a7med-j.github.io/python-academy/` after GitHub finishes deployment.
+## نشر قواعد قاعدة البيانات
+ملف القواعد `database.rules.json` جاهز.
+- من Firebase Console افتح Realtime Database > Rules.
+- استبدل القواعد بمحتوى الملف ثم اضغط Publish.
 
-## Notes
-- Pyodide downloads its Python runtime on first use; the first run can take a little time and requires internet access.
-- Code execution happens in the browser. Do not treat this as a hardened sandbox for hostile code.
-- Never commit Firebase Admin SDK service-account credentials or passwords.
+أو عبر Firebase CLI بعد ربط المشروع الصحيح:
+```bash
+firebase use --add
+firebase deploy --only database
+```
+ملف `firebase.json` يربط Firebase CLI بملف القواعد.
+
+## نشر الموقع عبر GitHub Pages
+1. افتح Settings > Pages في المستودع.
+2. اختر Deploy from a branch.
+3. اختر الفرع main والمجلد /(root)، ثم Save.
+4. رابط الموقع بعد اكتمال النشر:
+   https://a7med-j.github.io/python-academy/
+
+## ملاحظات مهمة
+- أول تشغيل لـ Pyodide ينزّل بيئة Python وقد يستغرق وقتاً حسب الاتصال.
+- تشغيل الكود يتم داخل متصفح الطالب. هذا نموذج تعليمي أولي وليس بيئة معزولة بالكامل للأكواد العدائية.
+- قواعد النسخة الأولية تمنع الطالب من قراءة ملف طالب آخر، لكنها تسمح لصاحب الحساب بتعديل نقاطه وتقدم دروسه. لا تعتبر النقاط موثوقة للمنافسات أو الجوائز قبل نقل احتسابها إلى خادم موثوق مثل Cloud Functions.
+- اختبر إنشاء حساب وتسجيل الدخول واستعادة كلمة المرور قبل دعوة الطلاب.
+
+## هيكل المشروع
+- `index.html`: واجهة الدخول ولوحة الطالب ومحرر Python.
+- `css/style.css`: التصميم المتجاوب.
+- `js/app.js`: الدخول واللغة والتقدم وتشغيل الكود.
+- `js/firebase-config.js`: إعدادات Firebase.
+- `js/lessons.js`: محتوى الدروس الاثني عشر.
+- `database.rules.json`: قواعد Realtime Database.
+- `firebase.json`: إعداد نشر القواعد عبر Firebase CLI.
