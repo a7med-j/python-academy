@@ -61,3 +61,7 @@ footer{border-color:#ffffff12;color:#8aab9d}
 .task-panel .output-wrap{margin-top:12px}
 #completeLesson:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.3)}
 @media(max-width:800px){.lesson-columns{grid-template-columns:1fr}}
+
+.task-prompt{padding:14px 16px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:rgba(16,185,129,.06)}
+.task-prompt b{display:block;margin-bottom:8px;color:var(--text)}
+.task-prompt p{margin:0;line-height:1.8;color:var(--text)}
