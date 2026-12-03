@@ -57,8 +57,7 @@
         <div class="profile-page-head"><button id="backFromProfile" class="ghost-btn" type="button">← العودة</button><div><span class="eyebrow">حسابك</span><h2 data-i18n="profile">الملف الشخصي</h2></div></div>
         <div class="profile-card">
           <div class="profile-photo-area">
-            <div class="profile-photo-wrap"><img id="profilePhoto" alt="صورة الملف الشخصي"><span id="profilePhotoInitial">👤</span><button id="changePhotoBtn" type="button" aria-label="تغيير الصورة" title="تغيير الصورة">✎</button></div>
-            <input id="profilePhotoInput" type="file" accept="image/*" aria-label="اختيار صورة الملف الشخصي" class="profile-photo-input-overlay">
+            <div class="profile-photo-wrap"><img id="profilePhoto" alt="صورة الملف الشخصي"><span id="profilePhotoInitial">👤</span><label class="photo-picker-label" for="profilePhotoInput" aria-label="اختيار صورة الملف الشخصي" title="تغيير الصورة"><span aria-hidden="true">✎</span><input id="profilePhotoInput" type="file" accept="image/*"></label></div>
             <h3 id="profileDisplayName">الطالب</h3><p id="profileEmail" class="muted"></p>
             <p class="profile-help">اختر صورة من جهازك لتكون صورتك الشخصية.</p>
           </div>
