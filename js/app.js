@@ -99,6 +99,19 @@ function updateStats(){$("pointsValue").textContent=profile.points||0;$("complet
 function renderLessons(){if(!$("lessonGrid"))return;$("lessonGrid").innerHTML=window.LESSONS.map((l,i)=>{const done=(profile.completedLessons||[]).includes(i);return '<button class="lesson-card" data-lesson="'+i+'"><span class="lesson-number">'+String(i+1).padStart(2,"0")+'</span><h3>'+(lang==="ar"?l.title:l.en)+'</h3><p>'+l.desc+'</p><span class="lesson-meta"><span>'+l.time+'</span><b class="'+(done?"done":"")+'">'+(done?"✓ "+t("done"):t("start"))+'</b></span></button>'}).join("");document.querySelectorAll("[data-lesson]").forEach(b=>b.addEventListener("click",()=>showLesson(Number(b.dataset.lesson))))}
 function showLesson(i){currentLesson=i;taskPassed=false;const l=window.LESSONS[i];$("lessonWorkspace").classList.remove("hidden");$("lessonTitle").textContent=lang==="ar"?l.title:l.en;$("lessonDescription").textContent=l.desc;$("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+x+"</li>").join("")+"</ul>";$("lessonExample").textContent=l.example;$("codeDetails").innerHTML=explainCode(l.example);$("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").textContent=l.task;$("exampleOutput").textContent=t("runFirst");$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=(profile.completedLessons||[]).includes(i)||!taskPassed;$("completeLesson").textContent=$("completeLesson").disabled?(lang==="ar"?"أكمل المهمة أولاً":"Complete the task first"):t("markComplete");$("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
 $("closeLesson").onclick=()=>{$("lessonWorkspace").classList.add("hidden");$("lessonGrid").scrollIntoView({behavior:"smooth"})};
+function friendlyPythonError(raw){
+ const msg=String(raw||"");
+ const nameMatch=msg.match(/NameError: name ['\u0022]([^'\u0022]+)['\u0022] is not defined(?:\\. Did you mean: ['\u0022]([^'\u0022]+)['\u0022]\\?)?/i);
+ if(nameMatch){const wrong=nameMatch[1],suggestion=nameMatch[2];if(suggestion)return lang==="ar"?"لم يتعرّف Python على «"+wrong+"» لأن كتابة الأمر غير صحيحة. هل تقصد «"+suggestion+"»؟\\n\\nفي Python يجب كتابة الأمر print بحروف صغيرة؛ فهي تفرّق بين الحروف الكبيرة والصغيرة. صحّح الكلمة ثم حاول مرة أخرى.":"Python does not recognize '"+wrong+"'. Did you mean '"+suggestion+"'? Python is case-sensitive; write print in lowercase.";return lang==="ar"?"لم يتعرّف Python على الاسم «"+wrong+"». تأكد من صحة كتابته وأنك عرّفته قبل استخدامه.":"Python does not recognize '"+wrong+"'. Check its spelling and define it before use.";}
+ if(/SyntaxError/.test(msg))return lang==="ar"?"هناك خطأ في كتابة الكود. راجع الأقواس وعلامات التنصيص والنقطتين (:)، وتأكد من إغلاق الأقواس.":"There is a syntax mistake. Check brackets, quotation marks and colons.";
+ if(/IndentationError|TabError/.test(msg))return lang==="ar"?"المسافات في بداية السطر غير صحيحة. أزح الأوامر التابعة للشرط أو الحلقة إلى الداخل بمسافات متساوية.":"The indentation is incorrect. Indent statements inside the condition or loop consistently.";
+ if(/ZeroDivisionError/.test(msg))return lang==="ar"?"لا يمكن قسمة عدد على صفر. اجعل العدد الذي تقسم عليه مختلفاً عن صفر.":"You cannot divide by zero. Use a non-zero divisor.";
+ if(/ValueError/.test(msg))return lang==="ar"?"القيمة المدخلة غير مناسبة. إذا استخدمت int() فأدخل رقماً صحيحاً مثل 12.":"The entered value is not suitable. If you use int(), enter a whole number such as 12.";
+ if(/TypeError/.test(msg))return lang==="ar"?"نوع البيانات لا يناسب العملية. تأكد أنك لا تجمع نصاً مع رقم، واستخدم int() لتحويل النص إلى عدد عند الحاجة.":"The data types do not match the operation. Convert text to a number with int() when needed.";
+ if(/IndexError/.test(msg))return lang==="ar"?"طلبت عنصراً غير موجود في القائمة. تذكّر أن ترتيب العناصر يبدأ من الصفر.":"You requested an item that is not in the list. Remember that indexes start at zero.";
+ return lang==="ar"?"لم يتمكن Python من تشغيل الكود. راجع اسم الأمر وطريقة كتابته والأقواس وعلامات التنصيص.":"Python could not run the code. Check command names, brackets and quotation marks.";
+}
+
 async function executePython(code,out){
  out.textContent=t("loading");
  try{
@@ -124,7 +137,7 @@ $("runTask").onclick=async()=>{
  const b=$("runTask"),code=$("taskEditor").value.trim();b.disabled=true;
  if(!code){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
  const r=await executePython(code,$("taskOutput"));
- if(!r.ok){taskPassed=false;$("taskOutput").textContent=(lang==="ar"?"يوجد خطأ في الكود:\n":"There is an error in your code:\n")+r.output;$("completeLesson").disabled=true;b.disabled=false;return}
+ if(!r.ok){taskPassed=false;$("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\n\n":"Not quite yet. Here is the error explained:\n\n")+friendlyPythonError(r.output);$("completeLesson").disabled=true;b.disabled=false;return}
  taskPassed=validateLesson(currentLesson,code,r.output);
  const feedback=taskPassed
   ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
