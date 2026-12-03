@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#063d2c">
   <title>Python Academy | أكاديمية بايثون</title>
   <link rel="stylesheet" href="./css/style.css">
   <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
@@ -22,24 +22,32 @@
   </header>
   <main class="shell">
     <section id="authView" class="auth-layout">
-      <div class="hero-copy">
-        <span class="eyebrow" data-i18n="eyebrow">رحلتك في عالم البرمجة تبدأ هنا</span>
-        <h1 data-i18n="heroTitle">تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span></h1>
-        <p data-i18n="heroText">دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.</p>
-        <div class="hero-points"><span>✦ <i data-i18n="point1">تعلم خطوة بخطوة</i></span><span>⌘ <i data-i18n="point2">جرّب الكود مباشرة</i></span><span>🏆 <i data-i18n="point3">اجمع النقاط والإنجازات</i></span></div>
+      <div class="auth-code-wall" aria-hidden="true">
+        <span>def learn_python():</span><span>for lesson in academy:</span><span>print("Hello, world!")</span><span>if knowledge:</span><span>    keep_learning()</span><span>name = "Future Developer"</span><span>import creativity</span><span>while True:</span><span>    practice()</span><span>class Programmer:</span><span>    def build(self):</span><span>        return "Your idea"</span>
+      </div>
+      <div class="auth-brand">
+        <div class="auth-logo"><span>Py</span><i>✓</i></div>
+        <div class="auth-brand-name">Python</div>
+        <div class="auth-brand-sub">ACADEMY</div>
+        <p data-i18n="brandCaption">تعلّم البرمجة من الصفر واصنع أفكارك بنفسك</p>
       </div>
       <section class="auth-card">
-        <div class="card-icon">⌘</div>
-        <h2 data-i18n="welcome">أهلاً بك!</h2><p class="muted" data-i18n="authSub">سجّل الدخول أو أنشئ حساباً لبدء التعلم.</p>
-        <div class="auth-tabs"><button id="loginTab" class="tab active" data-i18n="login">تسجيل الدخول</button><button id="registerTab" class="tab" data-i18n="register">حساب جديد</button></div>
+        <h1 data-i18n="loginHeading">تسجيل الدخول</h1>
+        <p class="muted auth-subtitle" data-i18n="authSub">أهلاً بعودتك! أدخل بياناتك للمتابعة.</p>
         <form id="authForm">
-          <label data-i18n="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
-          <label data-i18n="password">كلمة المرور</label><input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="••••••••">
-          <label id="nameLabel" class="hidden" data-i18n="yourName">اسمك</label><input id="displayName" class="hidden" type="text" maxlength="32" placeholder="اسم الطالب">
-          <button class="primary-btn full" type="submit" id="authSubmit" data-i18n="login">تسجيل الدخول</button>
+          <label for="email" data-i18n="email">البريد الإلكتروني</label>
+          <div class="field-wrap"><span class="field-icon">✉</span><input id="email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+          <label for="password" data-i18n="password">كلمة المرور</label>
+          <div class="field-wrap"><span class="field-icon">▣</span><input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="••••••••"></div>
+          <label id="nameLabel" class="hidden" for="displayName" data-i18n="yourName">اسمك</label>
+          <div id="nameField" class="field-wrap hidden"><span class="field-icon">☺</span><input id="displayName" type="text" maxlength="32" placeholder="اسم الطالب"></div>
+          <button class="primary-btn full" type="submit" id="authSubmit" data-i18n="login">دخول</button>
+          <button id="resetPassword" class="text-link forgot-link" type="button" data-i18n="forgotPassword">نسيت كلمة المرور؟</button>
           <p id="authMessage" class="message" role="status"></p>
         </form>
-        <small class="safe-note" data-i18n="safeNote">بيانات حسابك محفوظة عبر Firebase.</small>
+        <div class="auth-switch"><span data-i18n="noAccount">ليس لديك حساب؟</span> <button id="registerTab" type="button" data-i18n="createAccount">أنشئ حساباً جديداً</button></div>
+        <button id="loginTab" class="hidden" type="button" data-i18n="login">تسجيل الدخول</button>
+        <small class="safe-note" data-i18n="safeNote">حسابك وتقدمك محفوظان بأمان عبر Firebase.</small>
       </section>
     </section>
 
