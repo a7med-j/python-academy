@@ -28,3 +28,7 @@ jobs:
       - name: Ensure no Cloud Functions dependency remains
         run: |
           ! grep -R -n -E 'firebase-functions|firebase\.functions\(|httpsCallable' index.html js firebase.json
+      - name: Install rules test dependencies
+        run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1
+      - name: Test Realtime Database security rules in emulator
+        run: npx --yes firebase-tools@15.34.1 emulators:exec --only database --project demo-python-academy "node --test tests/database-rules.test.mjs"
