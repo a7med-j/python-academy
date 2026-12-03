@@ -99,3 +99,12 @@ footer{border-color:#ffffff12;color:#8aab9d}
 .profile-version{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
 .profile-version strong{color:var(--cyan);font:700 16px Inter}
 @media(max-width:700px){.profile-card{grid-template-columns:1fr}.profile-photo-area{border-inline-end:0;border-bottom:1px solid var(--line);padding-bottom:22px}.profile-page-head{align-items:flex-start}.profile-top-btn{padding:2px 5px;min-width:54px}.profile-top-btn [data-i18n]{display:block}}
+
+
+/* Elegant creator credit footer */
+.site-credit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-top:38px;padding:25px 12px 18px;border-top:1px solid #ffffff12;text-align:center;color:#8aab9d;font-family:Inter,'IBM Plex Sans Arabic',sans-serif}
+.site-credit .site-credit-tagline{font-size:12px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:#b7d9ca}
+.site-credit .site-credit-author{font-size:12px;letter-spacing:.4px;color:#8aab9d}
+.site-credit .site-credit-author strong{color:#5eead4;font-weight:700}
+.site-credit .site-credit-copyright{margin-top:3px;font-size:10px;letter-spacing:.35px;color:#6f8c80}
+@media(max-width:600px){.site-credit{margin-top:28px;padding:22px 10px 16px}.site-credit .site-credit-tagline{font-size:11px;letter-spacing:1.8px}.site-credit .site-credit-copyright{font-size:9px}}
