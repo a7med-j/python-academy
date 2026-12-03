@@ -45,3 +45,10 @@ footer{border-color:#ffffff12;color:#8aab9d}
 [dir=ltr] .auth-card h1{text-align:left}
 [dir=ltr] .auth-code-wall{transform:rotate(12deg) scale(1.15)}
 @media(max-width:600px){.shell{padding:8px 24px 16px}.topbar{height:54px;padding:0 20px}.auth-layout{min-height:calc(100dvh - 100px);padding:10px 0 20px}.auth-brand{margin:14px 0 40px}.auth-logo{width:88px;height:88px;border-radius:25px}.auth-card{padding:0;width:100%}.auth-card h1{font-size:26px}.auth-card form{margin-top:25px}.field-wrap{height:59px}.primary-btn.full{height:60px;margin-top:28px}.auth-switch{margin-top:34px}footer{font-size:10px;padding:17px 0}}
+
+.code-details{margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#0b1423}
+.code-explanations h4{margin:0 0 12px;color:var(--cyan);font-size:14px}
+.code-explain-row{padding:9px 0;border-bottom:1px solid #ffffff10}
+.code-explain-row:last-child{border-bottom:0}
+.code-explain-row code{display:block;direction:ltr;text-align:left;white-space:pre-wrap;color:#a7f3d0;font:12px/1.7 ui-monospace,monospace}
+.code-explain-row p{margin:4px 0 0;color:#c1cde0;font-size:12px;line-height:1.8}
