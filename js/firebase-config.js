@@ -1,9 +1,11 @@
-// ضع هنا بيانات تطبيق الويب من Firebase Console > Project settings > Your apps.
-// لا تضع كلمات مرور أو Service Account keys في هذا الملف.
+// Firebase Web App configuration
+// Firebase Authentication + Realtime Database (Compat SDK loaded in index.html).
 window.firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_DATABASE_NAME.REGION.firebasedatabase.app",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAxjDjeic5EMmEpmsPlYfheNcRtQLyPBtI",
+  authDomain: "python-academy-6b23f.firebaseapp.com",
+  databaseURL: "https://python-academy-6b23f-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "python-academy-6b23f",
+  storageBucket: "python-academy-6b23f.firebasestorage.app",
+  messagingSenderId: "375766928457",
+  appId: "1:375766928457:web:a1061331dcdd94d9e70398"
 };
