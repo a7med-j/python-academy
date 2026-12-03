@@ -21,46 +21,48 @@ async function handleAuth(u){user=u;if(!u){$("authView").classList.remove("hidde
 $("resetPassword").onclick=async()=>{if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim();if(!email){showMessage(lang==="ar"?"اكتب بريدك الإلكتروني أولاً":"Enter your email address first");return}try{await auth.sendPasswordResetEmail(email);showMessage(lang==="ar"?"أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": "Password reset email sent.",false)}catch(e){showMessage(authError(e.code))}};
 
 function validateLesson(i,code,output){
- const c=code.toLowerCase(), lines=output.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
- const has=(re)=>re.test(code), printed=has(/\\bprint\\s*\\(/);
+ const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const has=(re)=>re.test(code), printed=has(/\bprint\s*\(/);
  switch(i){
- case 0:return printed&&(code.match(/\\bprint\\s*\\(/g)||[]).length>=3&&lines.length>=3;
- case 1:return /\\bname\\s*=/.test(code)&&/\\bage\\s*=/.test(code)&&/\\bcity\\s*=/.test(code)&&printed&&lines.length>=3;
- case 2:return has(/\\+/)&&has(/\\*/)&&printed&&lines.length>=2;
- case 3:return has(/\\binput\\s*\\(/)&&has(/\\bint\\s*\\(/)&&has(/\\+\\s*5\\b/)&&printed&&lines.length>=1;
- case 4:return has(/\\bif\\b/)&&has(/\\belse\\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
- case 5:return has(/\\bif\\b/)&&has(/\\band\\b|\\bor\\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
- case 6:return has(/\\bfor\\b/)&&has(/\\brange\\s*\\(/)&&printed&&lines.length>=10;
- case 7:return has(/\\bwhile\\b/)&&has(/\\bguess\\s*=/)&&has(/\\bsecret\\s*=/)&&printed&&lines.length>=1;
- case 8:return has(/\\[[^\\]]*\\]/)&&has(/\\.append\\s*\\(/)&&has(/\\bfor\\b/)&&printed&&lines.length>=5;
- case 9:return has(/\\bdef\\s+\\w+\\s*\\(/)&&has(/\\breturn\\b/)&&printed&&lines.length>=1;
- case 10:return has(/\\blen\\s*\\(/)&&has(/\\.upper\\s*\\(|\\.lower\\s*\\(/)&&printed&&lines.length>=2;
- case 11:return has(/\\bscore\\s*=/)&&has(/\\binput\\s*\\(/)&&has(/\\bif\\b/)&&printed&&lines.length>=1;
+ case 0:return printed&&(code.match(/\bprint\s*\(/g)||[]).length>=3&&lines.length>=3;
+ case 1:return /\bname\s*=/.test(code)&&/\bage\s*=/.test(code)&&/\bcity\s*=/.test(code)&&printed&&lines.length>=3;
+ case 2:return (code.match(/\binput\s*\(/g)||[]).length>=2&&has(/\+/)&&has(/\*/)&&printed&&lines.length>=2;
+ case 3:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\+\s*5\b/)&&printed&&lines.length>=1;
+ case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
+ case 5:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\band\b|\bor\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
+ case 6:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bfor\b/)&&has(/\brange\s*\(/)&&printed&&lines.length>=10;
+ case 7:return has(/\bwhile\b/)&&has(/\bguess\s*=/)&&has(/\bsecret\s*=/)&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&printed&&lines.length>=1;
+ case 8:{const list=code.match(/\w+\s*=\s*\[([^\]]*)\]/);return !!list&&list[1].split(",").filter(x=>x.trim()).length>=5&&has(/\.append\s*\(/)&&has(/\bfor\b/)&&printed&&lines.length>=5;}
+ case 9:return has(/\bdef\s+\w+\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
+ case 10:return has(/\blen\s*\(/)&&has(/\.upper\s*\(|\.lower\s*\(/)&&printed&&lines.length>=2;
+ case 11:return has(/\bscore\s*=/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;
  default:return false;
  }
 }
 function explainLine(line){
- const s=line.trim();if(!s)return lang==="ar"?"سطر فارغ للفصل بين أجزاء الكود.":"Blank line separates code sections.";
+ const s=line.trim();
+ if(!s)return lang==="ar"?"سطر فارغ للفصل بين أجزاء الكود.":"Blank line separates code sections.";
  if(/^#/.test(s))return lang==="ar"?"تعليق توضيحي: لا ينفذه Python، بل يشرح الكود للقارئ.":"Comment: Python does not execute this; it explains the code.";
- if(/^(if|elif)\\b/.test(s))return lang==="ar"?"شرط: يفحص التعبير، وينفذ الكتلة المزاحة تحته إذا تحقق الشرط.":"Condition: checks an expression and runs the indented block when true.";
- if(/^else\\s*:/.test(s))return lang==="ar"?"فرع بديل: ينفذ عندما لا يتحقق الشرط السابق.":"Alternative branch: runs when the previous condition is false.";
- if(/^for\\b/.test(s))return lang==="ar"?"حلقة تكرار: تمر على عناصر أو أرقام وتكرر الأوامر داخلها.":"For loop: iterates through items or numbers and repeats the indented block.";
- if(/^while\\b/.test(s))return lang==="ar"?"حلقة شرطية: تكرر الأوامر ما دام الشرط صحيحاً؛ تأكد من تغيير قيمة تؤثر في الشرط.":"While loop: repeats while its condition is true; update a value that affects the condition.";
- if(/^def\\b/.test(s))return lang==="ar"?"تعريف دالة: ينشئ أمراً قابلاً لإعادة الاستخدام، وما بين القوسين مدخلات الدالة.":"Function definition: creates reusable code; values in parentheses are its parameters.";
- if(/^return\\b/.test(s))return lang==="ar"?"إرجاع النتيجة من الدالة إلى المكان الذي استدعاها.":"Returns a result from the function to its caller.";
- if(/\\bprint\\s*\\(/.test(s))return lang==="ar"?"print() تعرض القيمة أو النص في نافذة النتائج.":"print() displays a value or text in the output area.";
- if(/\\binput\\s*\\(/.test(s))return lang==="ar"?"input() تطلب من المستخدم إدخال قيمة، وتعيدها كنص.":"input() asks the user for a value and returns it as text.";
- if(/\\bint\\s*\\(/.test(s))return lang==="ar"?"int() يحوّل القيمة إلى عدد صحيح حتى يمكن إجراء العمليات الحسابية.":"int() converts a value to an integer for arithmetic.";
- if(/\\.append\\s*\\(/.test(s))return lang==="ar"?"append() تضيف عنصراً جديداً إلى نهاية القائمة.":"append() adds a new item to the end of a list.";
- if(/\\brange\\s*\\(/.test(s))return lang==="ar"?"range() تنشئ تسلسلاً من الأرقام لاستخدامه غالباً مع حلقات for.":"range() creates a sequence of numbers, commonly used with for loops.";
- if(/\\b(len|upper|lower)\\s*\\(|\\.(upper|lower)\\s*\\(/.test(s))return lang==="ar"?"دالة أو طريقة لمعالجة النص أو معرفة عدد عناصره/حروفه.":"A function or method that processes text or measures its length.";
- if(/^[A-Za-z_][\\w]*\\s*=/.test(s))return lang==="ar"?"إسناد قيمة إلى متغير: الاسم على اليسار والقيمة أو العملية على اليمين.":"Variable assignment: the name is on the left and its value or expression is on the right.";
+ if(/^(if|elif)\b/.test(s))return lang==="ar"?"شرط: يفحص التعبير، وينفذ الكتلة المزاحة تحته إذا تحقق الشرط.":"Condition: checks an expression and runs the indented block when true.";
+ if(/^else\s*:/.test(s))return lang==="ar"?"فرع بديل: ينفذ عندما لا يتحقق الشرط السابق.":"Alternative branch: runs when the previous condition is false.";
+ if(/^for\b/.test(s))return lang==="ar"?"حلقة تكرار: تمر على عناصر أو أرقام وتكرر الأوامر داخلها.":"For loop: iterates through items or numbers and repeats the indented block.";
+ if(/^while\b/.test(s))return lang==="ar"?"حلقة شرطية: تكرر الأوامر ما دام الشرط صحيحاً؛ تأكد من تغيير قيمة تؤثر في الشرط.":"While loop: repeats while its condition is true; update a value that affects the condition.";
+ if(/^def\b/.test(s))return lang==="ar"?"تعريف دالة: ينشئ أمراً قابلاً لإعادة الاستخدام، وما بين القوسين مدخلات الدالة.":"Function definition: creates reusable code; values in parentheses are its parameters.";
+ if(/^return\b/.test(s))return lang==="ar"?"إرجاع النتيجة من الدالة إلى المكان الذي استدعاها.":"Returns a result from the function to its caller.";
+ if(/\bprint\s*\(/.test(s))return lang==="ar"?"print() تعرض القيمة أو النص في نافذة النتائج.":"print() displays a value or text in the output area.";
+ if(/\binput\s*\(/.test(s))return lang==="ar"?"input() تطلب من المستخدم إدخال قيمة، وتعيدها كنص.":"input() asks the user for a value and returns it as text.";
+ if(/\bint\s*\(/.test(s))return lang==="ar"?"int() يحوّل القيمة إلى عدد صحيح حتى يمكن إجراء العمليات الحسابية.":"int() converts a value to an integer for arithmetic.";
+ if(/\.append\s*\(/.test(s))return lang==="ar"?"append() تضيف عنصراً جديداً إلى نهاية القائمة.":"append() adds a new item to the end of a list.";
+ if(/\brange\s*\(/.test(s))return lang==="ar"?"range() تنشئ تسلسلاً من الأرقام لاستخدامه غالباً مع حلقات for.":"range() creates a sequence of numbers, commonly used with for loops.";
+ if(/\b(len|upper|lower)\s*\(|\.(upper|lower)\s*\(/.test(s))return lang==="ar"?"دالة أو طريقة لمعالجة النص أو معرفة عدد عناصره/حروفه.":"A function or method that processes text or measures its length.";
+ if(/^[A-Za-z_][\w]*\s*=/.test(s))return lang==="ar"?"إسناد قيمة إلى متغير: الاسم على اليسار والقيمة أو العملية على اليمين.":"Variable assignment: the name is on the left and its value or expression is on the right.";
  if(/^\s+/.test(line))return lang==="ar"?"سطر داخل كتلة برمجية؛ المسافة البادئة تحدد الأوامر التابعة للشرط أو الحلقة أو الدالة.":"Indented statement: indentation marks code belonging to a condition, loop, or function.";
  return lang==="ar"?"ينفذ هذا السطر تعبيراً أو عملية Python حسب الرموز والكلمات المستخدمة.":"This line evaluates a Python expression or operation.";
 }
-function explainCode(code){return "<div class='code-explanations'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\\n").map((line,i)=>"<div class='code-explain-row'><code>"+escapeHtml(line||" ")+"</code><p>"+escapeHtml(explainLine(line))+"</p></div>").join("")+"</div>"}
+function explainCode(code){return "<div class='code-explanations'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><code>"+escapeHtml(line||" ")+"</code><p>"+escapeHtml(explainLine(line))+"</p></div>").join("")+"</div>"}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-\nfunction updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/12"}
+
+function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/12"}
 function renderLessons(){if(!$("lessonGrid"))return;$("lessonGrid").innerHTML=window.LESSONS.map((l,i)=>{const done=(profile.completedLessons||[]).includes(i);return '<button class="lesson-card" data-lesson="'+i+'"><span class="lesson-number">'+String(i+1).padStart(2,"0")+'</span><h3>'+(lang==="ar"?l.title:l.en)+'</h3><p>'+l.desc+'</p><span class="lesson-meta"><span>'+l.time+'</span><b class="'+(done?"done":"")+'">'+(done?"✓ "+t("done"):t("start"))+'</b></span></button>'}).join("");document.querySelectorAll("[data-lesson]").forEach(b=>b.addEventListener("click",()=>showLesson(Number(b.dataset.lesson))))}
 function showLesson(i){currentLesson=i;taskPassed=false;const l=window.LESSONS[i];$("lessonWorkspace").classList.remove("hidden");$("lessonTitle").textContent=lang==="ar"?l.title:l.en;$("lessonDescription").textContent=l.desc;$("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+x+"</li>").join("")+"</ul>";$("lessonExample").textContent=l.example;$("codeDetails").innerHTML=explainCode(l.example);$("codeEditor").value=l.code;$("lessonTask").textContent=l.task;$("codeOutput").textContent=t("runFirst");$("completeLesson").disabled=(profile.completedLessons||[]).includes(i);$("completeLesson").textContent=$("completeLesson").disabled?(lang==="ar"?"تم إكمال هذا الدرس":"Lesson completed"):t("markComplete");$("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
 $("closeLesson").onclick=()=>{$("lessonWorkspace").classList.add("hidden");$("lessonGrid").scrollIntoView({behavior:"smooth"})};
