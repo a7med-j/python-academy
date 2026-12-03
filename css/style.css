@@ -52,3 +52,12 @@ footer{border-color:#ffffff12;color:#8aab9d}
 .code-explain-row:last-child{border-bottom:0}
 .code-explain-row code{display:block;direction:ltr;text-align:left;white-space:pre-wrap;color:#a7f3d0;font:12px/1.7 ui-monospace,monospace}
 .code-explain-row p{margin:4px 0 0;color:#c1cde0;font-size:12px;line-height:1.8}
+
+.example-editor{width:100%;min-height:105px;margin-top:12px;padding:12px;direction:ltr;text-align:left;background:#07111f;color:#d9e7f7;border:1px solid var(--line);border-radius:10px;font:13px/1.7 ui-monospace,monospace;resize:vertical}
+.task-panel{margin-top:0}
+.task-instructions{font-size:13px;color:var(--muted);line-height:1.7}
+#taskEditor{min-height:210px}
+.lesson-columns{align-items:start}
+.task-panel .output-wrap{margin-top:12px}
+#completeLesson:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.3)}
+@media(max-width:800px){.lesson-columns{grid-template-columns:1fr}}

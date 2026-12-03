@@ -39,6 +39,39 @@ function validateLesson(i,code,output){
  default:return false;
  }
 }
+
+function taskHint(i){
+ const ar=[
+ "اطبع اسمك وعمرك وهوايتك في ثلاثة أسطر منفصلة باستخدام print().",
+ "أنشئ متغيرات باسم name و age و city، ثم اطبع القيم الثلاث.",
+ "استقبل رقمين من المستخدم، ثم اطبع مجموعهما وحاصل ضربهما.",
+ "استقبل العمر كعدد، واطبع العمر بعد إضافة 5 سنوات.",
+ "استقبل الدرجة كعدد واستخدم if و else لطباعة ناجح أو راسب.",
+ "استقبل رقماً وتحقق باستخدام if و and هل يقع بين 1 و100.",
+ "استقبل رقماً واطبع جدول ضربه من 1 إلى 10 باستخدام for و range().",
+ "أنشئ لعبة تخمين تستخدم while و input() و int().",
+ "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() واطبع عناصرها.",
+ "أنشئ دالة تستقبل رقمين وتعيد حاصل ضربهما باستخدام return.",
+ "استقبل اسماً واعرض عدد حروفه وشكله بالأحرف الكبيرة أو الصغيرة.",
+ "أنشئ لعبة من ثلاثة أسئلة، واستقبل الإجابات واحسب النقاط."
+ ];
+ const en=[
+ "Print your name, age and hobby on three separate lines using print().",
+ "Create name, age and city variables, then print all three values.",
+ "Read two numbers, then print their sum and product.",
+ "Read an age as a number and print the age after five years.",
+ "Read a numeric grade and use if/else to print pass or fail.",
+ "Read a number and use if/and to check whether it is between 1 and 100.",
+ "Read a number and print its multiplication table from 1 to 10 using for/range().",
+ "Create a guessing game using while, input() and int().",
+ "Create a list with at least five names, append one name and print its items.",
+ "Create a function that accepts two numbers and returns their product.",
+ "Read a name and display its length and uppercase or lowercase form.",
+ "Create a three-question quiz, read answers and calculate the score."
+ ];
+ return (lang==="ar"?ar:en)[i]||"راجع المطلوب وحاول مرة أخرى.";
+}
+
 function explainLine(line){
  const s=line.trim();
  if(!s)return lang==="ar"?"سطر فارغ للفصل بين أجزاء الكود.":"Blank line separates code sections.";
@@ -64,9 +97,44 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<"
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/12"}
 function renderLessons(){if(!$("lessonGrid"))return;$("lessonGrid").innerHTML=window.LESSONS.map((l,i)=>{const done=(profile.completedLessons||[]).includes(i);return '<button class="lesson-card" data-lesson="'+i+'"><span class="lesson-number">'+String(i+1).padStart(2,"0")+'</span><h3>'+(lang==="ar"?l.title:l.en)+'</h3><p>'+l.desc+'</p><span class="lesson-meta"><span>'+l.time+'</span><b class="'+(done?"done":"")+'">'+(done?"✓ "+t("done"):t("start"))+'</b></span></button>'}).join("");document.querySelectorAll("[data-lesson]").forEach(b=>b.addEventListener("click",()=>showLesson(Number(b.dataset.lesson))))}
-function showLesson(i){currentLesson=i;taskPassed=false;const l=window.LESSONS[i];$("lessonWorkspace").classList.remove("hidden");$("lessonTitle").textContent=lang==="ar"?l.title:l.en;$("lessonDescription").textContent=l.desc;$("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+x+"</li>").join("")+"</ul>";$("lessonExample").textContent=l.example;$("codeDetails").innerHTML=explainCode(l.example);$("codeEditor").value=l.code;$("lessonTask").textContent=l.task;$("codeOutput").textContent=t("runFirst");$("completeLesson").disabled=(profile.completedLessons||[]).includes(i);$("completeLesson").textContent=$("completeLesson").disabled?(lang==="ar"?"تم إكمال هذا الدرس":"Lesson completed"):t("markComplete");$("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
+function showLesson(i){currentLesson=i;taskPassed=false;const l=window.LESSONS[i];$("lessonWorkspace").classList.remove("hidden");$("lessonTitle").textContent=lang==="ar"?l.title:l.en;$("lessonDescription").textContent=l.desc;$("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+x+"</li>").join("")+"</ul>";$("lessonExample").textContent=l.example;$("codeDetails").innerHTML=explainCode(l.example);$("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").textContent=l.task;$("exampleOutput").textContent=t("runFirst");$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=(profile.completedLessons||[]).includes(i)||!taskPassed;$("completeLesson").textContent=$("completeLesson").disabled?(lang==="ar"?"أكمل المهمة أولاً":"Complete the task first"):t("markComplete");$("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
 $("closeLesson").onclick=()=>{$("lessonWorkspace").classList.add("hidden");$("lessonGrid").scrollIntoView({behavior:"smooth"})};
-$("resetCode").onclick=()=>{if(currentLesson!==null)$("codeEditor").value=window.LESSONS[currentLesson].code;taskPassed=false;$("codeOutput").textContent=t("runFirst")};$("codeEditor").addEventListener("input",()=>{taskPassed=false});
-$("runCode").onclick=async()=>{const out=$("codeOutput"),btn=$("runCode");btn.disabled=true;out.textContent=t("loading");try{if(!pyodide)pyodide=await loadPyodide();let output="";let inputChars=[];pyodide.setStdout({batched:(s)=>output+=s+"\n"});pyodide.setStderr({batched:(s)=>output+=s+"\n"});pyodide.setStdin({stdin:()=>{if(!inputChars.length){const answer=window.prompt(lang==="ar"?"أدخل قيمة للبرنامج:":"Enter a value for the program:");if(answer===null)return -1;inputChars=Array.from(answer+"\n")}return inputChars.shift().charCodeAt(0)}});await pyodide.runPythonAsync($("codeEditor").value);const result=output.trim()||"(No output)";taskPassed=validateLesson(currentLesson,$("codeEditor").value,result);out.textContent=result+"\n\n"+(taskPassed?(lang==="ar"?"✓ أحسنت! اجتزت المهمة ويمكنك إكمال الدرس.":"✓ Great! Task passed. You can complete the lesson."):(lang==="ar"?"✗ لم تجتز المهمة بعد. المطلوب في هذا الدرس طباعة اسمك وعمرك وهوايتك، كل معلومة بوضوح. أضفها إلى الكود ثم شغّله مرة أخرى.":"✗ Task not passed yet. Print your name, age, and hobby clearly, then run the code again."));}catch(e){out.textContent=String(e)}finally{btn.disabled=false}};
+async function executePython(code,out){
+ out.textContent=t("loading");
+ try{
+  if(!pyodide)pyodide=await loadPyodide();
+  let output="",inputChars=[];
+  pyodide.setStdout({batched:s=>output+=s+"\n"});
+  pyodide.setStderr({batched:s=>output+=s+"\n"});
+  pyodide.setStdin({stdin:()=>{
+   if(!inputChars.length){
+    const answer=window.prompt(lang==="ar"?"أدخل قيمة للبرنامج:":"Enter a value for the program:");
+    if(answer===null)return -1;
+    inputChars=Array.from(answer+"\n");
+   }
+   return inputChars.shift().charCodeAt(0);
+  }});
+  await pyodide.runPythonAsync(code);
+  return {ok:true,output:output.trim()||"(No output)"};
+ }catch(e){return {ok:false,output:String(e)}}
+}
+$("runExample").onclick=async()=>{const b=$("runExample");b.disabled=true;const r=await executePython($("exampleEditor").value,$("exampleOutput"));$("exampleOutput").textContent=r.output;b.disabled=false};
+$("resetExample").onclick=()=>{$("exampleEditor").value=window.LESSONS[currentLesson].example;$("exampleOutput").textContent=t("runFirst")};
+$("runTask").onclick=async()=>{
+ const b=$("runTask"),code=$("taskEditor").value.trim();b.disabled=true;
+ if(!code){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
+ const r=await executePython(code,$("taskOutput"));
+ if(!r.ok){taskPassed=false;$("taskOutput").textContent=(lang==="ar"?"يوجد خطأ في الكود:\n":"There is an error in your code:\n")+r.output;$("completeLesson").disabled=true;b.disabled=false;return}
+ taskPassed=validateLesson(currentLesson,code,r.output);
+ const feedback=taskPassed
+  ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
+  :(lang==="ar"?"✗ لم تجتز المهمة بعد.\n"+taskHint(currentLesson):"✗ Task not passed yet.\n"+taskHint(currentLesson));
+ $("taskOutput").textContent=r.output+"\n\n"+feedback;
+ $("completeLesson").disabled=!taskPassed||(profile.completedLessons||[]).includes(currentLesson);
+ if(taskPassed)$("completeLesson").textContent=t("markComplete");
+ b.disabled=false;
+};
+$("resetTask").onclick=()=>{$("taskEditor").value="";taskPassed=false;$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
+$("taskEditor").addEventListener("input",()=>{taskPassed=false;$("completeLesson").disabled=true});
 $("completeLesson").onclick=async()=>{if(!user||currentLesson===null)return;const btn=$("completeLesson");if((profile.completedLessons||[]).includes(currentLesson))return;if(!taskPassed){alert(lang==="ar"?"يجب تشغيل الكود واجتياز المهمة أولاً.":"Run your code and pass the task first.");return}btn.disabled=true;btn.textContent=lang==="ar"?"جارٍ حفظ الإنجاز...":"Saving progress...";try{await db.ref("studentProgress/"+user.uid+"/"+currentLesson).set(true);if(!profile.completedLessons.includes(currentLesson))profile.completedLessons.push(currentLesson);profile.completedLessons.sort((a,b)=>a-b);profile.points=profile.completedLessons.length*10;updateStats();renderLessons();if(currentLesson<window.LESSONS.length-1){showLesson(currentLesson+1);alert(lang==="ar"?"رائع! انتقلت إلى الدرس التالي.":"Great! Moving to the next lesson.")}else{btn.textContent=lang==="ar"?"أكملت جميع الدروس!":"All lessons completed!";btn.disabled=true;alert(lang==="ar"?"تهانينا! أكملت أكاديمية بايثون.":"Congratulations! You completed Python Academy.");$("lessonWorkspace").classList.add("hidden")}}catch(e){console.error(e);alert(lang==="ar"?"تعذر حفظ الإنجاز: "+(e.message||e.code):"Could not save progress: "+(e.message||e.code));btn.disabled=false;btn.textContent=t("markComplete")}};applyLanguage();
 })();
