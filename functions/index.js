@@ -17,6 +17,7 @@ exports.completeLesson = functions.https.onCall(async (data, context) => {
   }
 
   const ref = admin.database().ref("students/" + context.auth.uid);
+  let alreadyCompleted = false;
   const result = await ref.transaction((student) => {
     if (!student) return;
 
@@ -24,7 +25,7 @@ exports.completeLesson = functions.https.onCall(async (data, context) => {
     if (!Array.isArray(completed)) completed = Object.values(completed);
     completed = completed.map(Number).filter(Number.isInteger);
 
-    if (completed.includes(lessonIndex)) return student;
+    if (completed.includes(lessonIndex)) { alreadyCompleted = true; return student; }
     if (lessonIndex !== completed.length) return;
 
     completed.push(lessonIndex);
@@ -34,6 +35,13 @@ exports.completeLesson = functions.https.onCall(async (data, context) => {
   });
 
   const latest = result.snapshot.val();
+  if (alreadyCompleted && latest) {
+    const completed = latest.completedLessons
+      ? (Array.isArray(latest.completedLessons) ? latest.completedLessons : Object.values(latest.completedLessons)).map(Number)
+      : [];
+    return { points: Number(latest.points || 0), completedLessons: completed, alreadyCompleted: true };
+  }
+
   if (!result.committed && latest) {
     const completed = latest.completedLessons
       ? (Array.isArray(latest.completedLessons) ? latest.completedLessons : Object.values(latest.completedLessons)).map(Number)
