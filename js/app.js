@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, taskPassed = false;
-const APP_VERSION = "1.1.5";
+const APP_VERSION = "1.1.6";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"أساسيات Python",courseSub:"من أول سطر كود إلى مشروعك الأول.",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Python Fundamentals",courseSub:"From your first line of code to your first project.",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -207,5 +207,59 @@ $("runTask").onclick=async()=>{
 };
 $("resetTask").onclick=()=>{$("taskEditor").value="";taskPassed=false;$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
 $("taskEditor").addEventListener("input",()=>{taskPassed=false;$("completeLesson").disabled=true});
-$("completeLesson").onclick=async()=>{if(!user||currentLesson===null)return;const btn=$("completeLesson");if((profile.completedLessons||[]).includes(currentLesson))return;if(!taskPassed){alert(lang==="ar"?"يجب تشغيل الكود واجتياز المهمة أولاً.":"Run your code and pass the task first.");return}btn.disabled=true;btn.textContent=lang==="ar"?"جارٍ حفظ الإنجاز...":"Saving progress...";try{await db.ref("studentProgress/"+user.uid+"/"+currentLesson).set(true);if(!profile.completedLessons.includes(currentLesson))profile.completedLessons.push(currentLesson);profile.completedLessons.sort((a,b)=>a-b);profile.points=profile.completedLessons.length*10;updateStats();renderLessons();if(currentLesson<window.LESSONS.length-1){showLesson(currentLesson+1);alert(lang==="ar"?"رائع! انتقلت إلى الدرس التالي.":"Great! Moving to the next lesson.")}else{btn.textContent=lang==="ar"?"أكملت جميع الدروس!":"All lessons completed!";btn.disabled=true;alert(lang==="ar"?"تهانينا! أكملت أكاديمية بايثون.":"Congratulations! You completed Python Academy.");$("lessonWorkspace").classList.add("hidden")}}catch(e){console.error(e);alert(lang==="ar"?"تعذر حفظ الإنجاز: "+(e.message||e.code):"Could not save progress: "+(e.message||e.code));btn.disabled=false;btn.textContent=t("markComplete")}};applyLanguage();
+function showLessonCongratulations(){
+ const finalLesson=currentLesson>=window.LESSONS.length-1;
+ $("congratsTitle").textContent=finalLesson
+  ?(lang==="ar"?"🎉 تهانينا! أكملت الأكاديمية":"🎉 Congratulations! You completed the academy")
+  :(lang==="ar"?"🎉 أحسنت! أنهيت الدرس بنجاح":"🎉 Great job! Lesson completed");
+ $("congratsMessage").textContent=finalLesson
+  ?(lang==="ar"?"أكملت جميع دروس أكاديمية بايثون. واصلت التعلم حتى النهاية!":"You completed every Python Academy lesson. Fantastic work!")
+  :(lang==="ar"?"تم حفظ إنجازك وإضافة 10 نقاط إلى رصيدك. مستعد للدرس التالي؟":"Your progress is saved and 10 points have been added. Ready for the next lesson?");
+ $("nextLessonBtn").textContent=lang==="ar"?"انتقل إلى الدرس التالي":"Go to next lesson";
+ $("homeAfterLessonBtn").textContent=lang==="ar"?"الصفحة الرئيسية":"Home";
+ $("nextLessonBtn").classList.toggle("hidden",finalLesson);
+ $("lessonCongrats").classList.remove("hidden");
+ document.body.classList.add("modal-open");
+}
+function closeLessonCongratulations(){
+ $("lessonCongrats").classList.add("hidden");
+ document.body.classList.remove("modal-open");
+}
+$("nextLessonBtn").onclick=()=>{
+ closeLessonCongratulations();
+ if(currentLesson<window.LESSONS.length-1){
+  showLesson(currentLesson+1);
+  $("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
+ }
+};
+$("homeAfterLessonBtn").onclick=()=>{
+ closeLessonCongratulations();
+ $("lessonWorkspace").classList.add("hidden");
+ $("dashboardView").classList.remove("hidden");
+ $("profileView").classList.add("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+$("completeLesson").onclick=async()=>{
+ if(!user||currentLesson===null)return;
+ const btn=$("completeLesson");
+ if((profile.completedLessons||[]).includes(currentLesson))return;
+ if(!taskPassed){alert(lang==="ar"?"يجب تشغيل الكود واجتياز المهمة أولاً.":"Run your code and pass the task first.");return}
+ btn.disabled=true;
+ btn.textContent=lang==="ar"?"جارٍ حفظ الإنجاز...":"Saving progress...";
+ try{
+  await db.ref("studentProgress/"+user.uid+"/"+currentLesson).set(true);
+  if(!profile.completedLessons.includes(currentLesson))profile.completedLessons.push(currentLesson);
+  profile.completedLessons.sort((a,b)=>a-b);
+  profile.points=profile.completedLessons.length*10;
+  updateStats();
+  renderLessons();
+  showLessonCongratulations();
+ }catch(e){
+  console.error(e);
+  alert(lang==="ar"?"تعذر حفظ الإنجاز: "+(e.message||e.code):"Could not save progress: "+(e.message||e.code));
+  btn.disabled=false;
+  btn.textContent=t("markComplete");
+ }
+};
+applyLanguage();
 })();
