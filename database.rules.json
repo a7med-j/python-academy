@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "students": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['email', 'points', 'completedLessons'])",
+        "email": { ".validate": "newData.isString() && newData.val() === auth.token.email" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "points": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "completedLessons": { ".validate": "newData.isArray() || newData.hasChildren()" },
+        "$other": { ".validate": true }
+      }
+    }
+  }
+}
