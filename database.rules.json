@@ -5,14 +5,21 @@
     "students": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.hasChildren(['email', 'name', 'points', 'createdAt'])",
-        ".validate": "newData.hasChildren(['email', 'name', 'points', 'createdAt'])",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.hasChildren(['email', 'name', 'createdAt'])",
+        ".validate": "newData.hasChildren(['email', 'name', 'createdAt'])",
         "email": { ".validate": "newData.isString() && newData.val() === auth.token.email" },
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32" },
-        "points": { ".validate": "newData.isNumber() && newData.val() === 0" },
-        "completedLessons": { ".validate": "!newData.exists()" },
         "createdAt": { ".validate": "newData.isNumber()" },
         "$other": { ".validate": false }
+      }
+    },
+    "studentProgress": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$lessonIndex": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === true",
+          ".validate": "newData.isBoolean() && newData.val() === true"
+        }
       }
     }
   }
