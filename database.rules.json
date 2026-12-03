@@ -5,12 +5,23 @@
     "students": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.hasChildren(['email', 'name', 'createdAt'])",
+        ".write": "auth != null && auth.uid === $uid && ((!data.exists() && newData.hasChildren(['email', 'name', 'createdAt'])) || (data.exists() && newData.child('email').val() === data.child('email').val() && newData.child('name').val() === data.child('name').val() && newData.child('createdAt').val() === data.child('createdAt').val() && (!newData.child('photoData').exists() || (newData.child('photoData').isString() && newData.child('photoData').val().length <= 150000))))",
         ".validate": "newData.hasChildren(['email', 'name', 'createdAt'])",
-        "email": { ".validate": "newData.isString() && newData.val() === auth.token.email" },
-        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32" },
-        "createdAt": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
+        "email": {
+          ".validate": "newData.isString() && newData.val() === auth.token.email"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "photoData": {
+          ".validate": "newData.isString() && newData.val().matches(/^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/) && newData.val().length <= 150000"
+        }
       }
     },
     "studentProgress": {

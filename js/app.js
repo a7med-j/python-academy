@@ -1,6 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, taskPassed = false;
+const APP_VERSION = "1.1.0";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"أساسيات Python",courseSub:"من أول سطر كود إلى مشروعك الأول.",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Python Fundamentals",courseSub:"From your first line of code to your first project.",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -17,7 +18,63 @@ if(configReady()){firebase.initializeApp(window.firebaseConfig);auth=firebase.au
 else showMessage(t("configMissing"));
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim(),password=$("password").value;try{if(mode==="login"){await auth.signInWithEmailAndPassword(email,password)}else{const name=$("displayName").value.trim();if(!name)throw new Error(lang==="ar"?"اكتب اسمك أولاً":"Please enter your name");pendingRegistrationName=name;const cred=await auth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:name})}}catch(err){pendingRegistrationName=null;showMessage(authError(err.code))}});
 function authError(code){const map={"auth/invalid-email":"البريد الإلكتروني غير صحيح","auth/user-not-found":"الحساب غير موجود","auth/wrong-password":"كلمة المرور غير صحيحة","auth/email-already-in-use":"البريد مستخدم مسبقاً","auth/weak-password":"كلمة المرور يجب أن تكون 6 أحرف على الأقل","auth/invalid-credential":"بيانات الدخول غير صحيحة"};return lang==="ar"?(map[code]||"حدث خطأ: "+code):code}
-async function handleAuth(u){user=u;if(!u){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");return}$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("studentName").textContent=u.displayName||u.email.split("@")[0];try{const ref=db.ref("students/"+u.uid);const snap=await ref.once("value");if(!snap.exists()){await ref.set({name:pendingRegistrationName||u.displayName||"Student",email:u.email,createdAt:firebase.database.ServerValue.TIMESTAMP});pendingRegistrationName=null}const fresh=await ref.once("value");profile=fresh.val()||{};const progressSnap=await db.ref("studentProgress/"+u.uid).once("value");const progress=progressSnap.val()||{};profile.completedLessons=Object.keys(progress).filter(k=>progress[k]===true).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);profile.points=profile.completedLessons.length*10;updateStats();renderLessons()}catch(e){console.error(e);showMessage(lang==="ar"?"تعذر تحميل بيانات الطالب. تحقق من قواعد قاعدة البيانات.":"Could not load student data. Check database rules.")}}$("logoutBtn").onclick=()=>auth&&auth.signOut();
+async function handleAuth(u){user=u;if(!u){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("profileBtn").classList.add("hidden");return}$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("profileBtn").classList.remove("hidden");$("studentName").textContent=u.displayName||u.email.split("@")[0];try{const ref=db.ref("students/"+u.uid);const snap=await ref.once("value");if(!snap.exists()){await ref.set({name:pendingRegistrationName||u.displayName||"Student",email:u.email,createdAt:firebase.database.ServerValue.TIMESTAMP});pendingRegistrationName=null}const fresh=await ref.once("value");profile=fresh.val()||{};renderProfilePhoto();const progressSnap=await db.ref("studentProgress/"+u.uid).once("value");const progress=progressSnap.val()||{};profile.completedLessons=Object.keys(progress).filter(k=>progress[k]===true).map(Number).filter(Number.isInteger).sort((a,b)=>a-b);profile.points=profile.completedLessons.length*10;updateStats();renderLessons()}catch(e){console.error(e);showMessage(lang==="ar"?"تعذر تحميل بيانات الطالب. تحقق من قواعد قاعدة البيانات.":"Could not load student data. Check database rules.")}}$("logoutBtn").onclick=()=>auth&&auth.signOut();
+// Profile, password and sharing
+function renderProfilePhoto(){
+ const photo=profile.photoData||"";
+ const top=$("topProfileImage"),large=$("profilePhoto");
+ [top,large].forEach(img=>{img.src=photo;img.classList.toggle("has-photo",!!photo)});
+ $("topProfileInitial").classList.toggle("hidden",!!photo);
+ $("profilePhotoInitial").classList.toggle("hidden",!!photo);
+ $("profileDisplayName").textContent=user?.displayName||profile.name||user?.email?.split("@")[0]||"طالب";
+ $("profileEmail").textContent=user?.email||"";
+ $("appVersion").textContent=APP_VERSION;
+}
+$("profileBtn").onclick=()=>{ $("dashboardView").classList.add("hidden");$("profileView").classList.remove("hidden");renderProfilePhoto();window.scrollTo({top:0,behavior:"smooth"}) };
+$("backFromProfile").onclick=()=>{$("profileView").classList.add("hidden");$("dashboardView").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+$("changePhotoBtn").onclick=()=>$("profilePhotoInput").click();
+$("profilePhotoInput").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith("image/")){alert("يرجى اختيار ملف صورة.");e.target.value="";return}
+ if(file.size>8*1024*1024){alert("حجم الصورة كبير. اختر صورة أقل من 8 ميجابايت.");e.target.value="";return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=async()=>{
+   const canvas=document.createElement("canvas"),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   const data=canvas.toDataURL("image/jpeg",.78);
+   try{await db.ref("students/"+user.uid+"/photoData").set(data);profile.photoData=data;renderProfilePhoto();alert("تم تحديث صورة الملف الشخصي.")}catch(err){console.error(err);alert("تعذر حفظ الصورة. تحقق من صلاحيات قاعدة البيانات.")}finally{$("profilePhotoInput").value=""}
+  };
+  img.onerror=()=>alert("تعذر قراءة الصورة المختارة.");
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+});
+$("changePasswordForm").addEventListener("submit",async e=>{
+ e.preventDefault();const current=$("currentPassword").value,next=$("newPassword").value,confirm=$("confirmPassword").value,msg=$("passwordMessage"),btn=$("savePasswordBtn");
+ msg.textContent="";
+ if(next.length<6){msg.textContent="كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.";return}
+ if(next!==confirm){msg.textContent="كلمتا المرور الجديدتان غير متطابقتين.";return}
+ btn.disabled=true;
+ try{
+  const credential=firebase.auth.EmailAuthProvider.credential(user.email,current);
+  await user.reauthenticateWithCredential(credential);
+  await user.updatePassword(next);
+  $("changePasswordForm").reset();msg.textContent="تم تغيير كلمة المرور بنجاح.";
+ }catch(err){msg.textContent=err.code==="auth/wrong-password"||err.code==="auth/invalid-credential"?"كلمة المرور الحالية غير صحيحة.":err.code==="auth/weak-password"?"كلمة المرور الجديدة ضعيفة.":"تعذر تغيير كلمة المرور: "+(err.message||err.code)}
+ finally{btn.disabled=false}
+});
+const appShareUrl=()=>window.location.origin+window.location.pathname;
+$("shareAppBtn").onclick=async()=>{
+ const data={title:"أكاديمية بايثون",text:"تعلم Python خطوة بخطوة مع أكاديمية بايثون",url:appShareUrl()};
+ try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);alert("تم نسخ رابط التطبيق.")}}catch(err){if(err.name!=="AbortError")alert("تعذر مشاركة الرابط. استخدم زر نسخ الرابط.")}
+};
+$("copyAppLinkBtn").onclick=async()=>{
+ try{await navigator.clipboard.writeText(appShareUrl());alert("تم نسخ رابط التطبيق. يمكنك إرساله عبر واتساب.")}catch(err){const field=document.createElement("textarea");field.value=appShareUrl();document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();alert("تم نسخ رابط التطبيق.")}
+};
+
 $("resetPassword").onclick=async()=>{if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim();if(!email){showMessage(lang==="ar"?"اكتب بريدك الإلكتروني أولاً":"Enter your email address first");return}try{await auth.sendPasswordResetEmail(email);showMessage(lang==="ar"?"أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": "Password reset email sent.",false)}catch(e){showMessage(authError(e.code))}};
 
 function validateLesson(i,code,output){
