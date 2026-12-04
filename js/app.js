@@ -82,8 +82,8 @@ function validateLesson(i,code,output){
  const has=(re)=>re.test(code), printed=has(/\bprint\s*\(/);
  switch(i){
  case 0:return printed&&(code.match(/\bprint\s*\(/g)||[]).length>=3&&lines.length>=3;
- case 1:{const vars=["name","age","city"];const printArgs=[...code.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(m=>m[1]).join(" ");return vars.every(v=>new RegExp("\\b"+v+"\\s*=").test(code))&&vars.every(v=>new RegExp("\\b"+v+"\\b").test(printArgs))&&printed&&lines.length>=1;}
- case 2:return has(/\ba\s*=/)&&has(/\bb\s*=/)&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&printed&&lines.length>=4;
+ case 1:{const vars=["name","age","city"];const printArgs=[...code.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(m=>m[1]).join(" ");return vars.every(v=>new RegExp("\\b"+v+"\\s*=").test(code))&&vars.every(v=>new RegExp("\\b"+v+"\\b").test(printArgs))&&has(/\btype\s*\(/)&&has(/\bint\s*\(/)&&printed&&lines.length>=1;}
+ case 2:return has(/\ba\s*=/)&&has(/\bb\s*=/)&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/\/\/|%|\*\*/)&&printed&&lines.length>=7;
  case 3:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\+\s*5\b/)&&printed&&lines.length>=1;
  case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
  case 5:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\band\b|\bor\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
@@ -102,7 +102,7 @@ function taskHint(i){
  const ar=[
  "اطبع اسمك وعمرك وهوايتك في ثلاثة أسطر منفصلة باستخدام print().",
  "أنشئ متغيرات باسم name و age و city، ثم اطبع القيم الثلاث.",
- "استخدم متغيرين لرقمين، ثم اطبع ناتج الجمع والطرح والضرب والقسمة.",
+ "استخدم a و b واطبع الجمع والطرح والضرب والقسمة والقسمة الصحيحة وباقي القسمة والأس.",
  "استقبل العمر كعدد، واطبع العمر بعد إضافة 5 سنوات.",
  "استقبل الدرجة كعدد واستخدم if و else لطباعة ناجح أو راسب.",
  "استقبل رقماً وتحقق باستخدام if و and هل يقع بين 1 و100.",
