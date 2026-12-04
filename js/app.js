@@ -81,13 +81,39 @@ function validateLesson(i,code,output){
  const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const microLesson=window.LESSONS[i];
  if(microLesson?.taskValidator==="microOperator"){
+  const executable=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/(["'])(?:\\\\.|(?!\\1)[^\\\\])*?\\1/g," ");
   const pattern=new RegExp(microLesson.operatorPattern);
-  return pattern.test(code)&&/\bprint\s*\(/.test(code)&&lines.length>=1;
+  return pattern.test(executable)&&/\bprint\s*\(/.test(executable)&&lines.length>=1;
+ }
+ if(microLesson?.taskValidator==="variablesBasic"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
+  const assigned=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
+  const printed=[...clean.matchAll(/\bprint\s*\(([^)]*)\)/g)].flatMap(m=>[...m[1].matchAll(/\b([A-Za-z_]\w*)\b/g)].map(x=>x[1]));
+  return new Set(assigned).size>=3&&new Set(printed.filter(name=>assigned.includes(name))).size>=3&&lines.length>=3;
+ }
+ if(microLesson?.taskValidator==="basicDataTypes"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
+  const assignments=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*(.+)$/gm)];
+  const values=assignments.map(m=>m[2].trim());
+  const types=[values.some(v=>/^(['"]).*\1$/.test(v)),values.some(v=>/^\d+$/.test(v)),values.some(v=>/^\d+\.\d+$/.test(v)),values.some(v=>/^(True|False)$/.test(v))];
+  const printed=[...clean.matchAll(/\bprint\s*\(([^)]*)\)/g)].flatMap(m=>[...m[1].matchAll(/\b([A-Za-z_]\w*)\b/g)].map(x=>x[1]));
+  return types.every(Boolean)&&assignments.every(m=>printed.includes(m[1]))&&lines.length>=4;
+ }
+ if(microLesson?.taskValidator==="typeFunction"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
+  const assigned=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
+  const typed=[...clean.matchAll(/\btype\s*\(\s*([A-Za-z_]\w*)\s*\)/g)].map(m=>m[1]);
+  const printed=[...clean.matchAll(/\bprint\s*\(\s*type\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\)/g)].map(m=>m[1]);
+  return new Set(assigned).size>=3&&new Set(typed.filter(name=>assigned.includes(name))).size>=3&&new Set(printed).size>=3&&lines.length>=3;
+ }
+ if(microLesson?.taskValidator==="typeConversion"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
+  return /\bint\s*\(/.test(clean)&&/\bfloat\s*\(/.test(clean)&&/\bprint\s*\(/.test(clean)&&lines.length>=2;
  }
  const has=(re)=>re.test(code), printed=has(/\bprint\s*\(/);
  switch(i){
  case 0:return printed&&(code.match(/\bprint\s*\(/g)||[]).length>=3&&lines.length>=3;
- case 1:{const vars=["name","age","city"];const printArgs=[...code.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(m=>m[1]).join(" ");return vars.every(v=>new RegExp("\\b"+v+"\\s*=").test(code))&&vars.every(v=>new RegExp("\\b"+v+"\\b").test(printArgs))&&has(/\btype\s*\(/)&&has(/\bint\s*\(/)&&printed&&lines.length>=1;}
+ case 1:return false;
  case 2:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=2&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/\/\/|%|\*\*/)&&printed&&lines.length>=7;}
  case 3:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\+\s*5\b/)&&printed&&lines.length>=1;
  case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
