@@ -184,8 +184,8 @@ function renderLessons(){
  if(selectedLevel===null){
   selectedSection=null;hideAll();levelsPage.classList.remove("hidden");
   $("levelCards").innerHTML=levels.map((level,i)=>{
-   const locked=!unlocked(level,i),required=level.requires||[],count=required.filter(item=>done.includes(item)).length;
-   return "<button type='button' class='level-card "+(locked?"level-locked":"level-current")+"' data-level='"+i+"' "+(locked?"disabled":"")+"><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3><p>"+escapeHtml(lang==="ar"?level.description:(level.descriptionEn||level.description))+"</p><div class='level-meta'>"+(locked?(lang==="ar"?"أكمل المستوى السابق لفتحه":"Complete the previous level to unlock"):(lang==="ar"?"اضغط لعرض الأقسام":"Tap to view sections"))+" · "+count+"/"+required.length+"</div></button>";
+   const locked=!unlocked(level,i),courseItems=level.lessonIds||[],count=courseItems.filter(item=>done.includes(item)).length;
+   return "<button type='button' class='level-card "+(locked?"level-locked":"level-current")+"' data-level='"+i+"' "+(locked?"disabled":"")+"><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3><p>"+escapeHtml(lang==="ar"?level.description:(level.descriptionEn||level.description))+"</p><div class='level-meta'>"+(locked?(lang==="ar"?"أكمل المستوى السابق لفتحه":"Complete the previous level to unlock"):(lang==="ar"?"اضغط لعرض الأقسام":"Tap to view sections"))+" · "+count+"/"+courseItems.length+"</div></button>";
   }).join("");
   $("levelCards").querySelectorAll("[data-level]").forEach(button=>button.addEventListener("click",()=>{
    const index=Number(button.dataset.level);if(!levels[index]||!unlocked(levels[index],index))return;
@@ -195,7 +195,7 @@ function renderLessons(){
  }
  const level=levels[selectedLevel];
  if(!level){selectedLevel=null;renderLessons();return}
- const allowed=new Set(level.requires||[]);
+ const allowed=new Set(level.lessonIds||level.requires||[]);
  const visible=sections.filter(section=>section.items.some(index=>allowed.has(index)));
  if(selectedSection===null){
   hideAll();sectionsPage.classList.remove("hidden");
@@ -374,7 +374,7 @@ $("nextLessonBtn").onclick=()=>{
  closeLessonCongratulations();
  const order=lessonOrder(),nextIndex=order.find(index=>!(profile.completedLessons||[]).includes(index));
  if(nextIndex!==undefined){
-  const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.requires||[]).includes(nextIndex));
+  const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.lessonIds||[]).includes(nextIndex));
   if(nextLevel>=0){selectedLevel=nextLevel;const nextSection=(window.LESSON_SECTIONS||[]).find(section=>section.items.includes(nextIndex));selectedSection=nextSection?nextSection.id:null;showLesson(nextIndex);window.scrollTo({top:0,behavior:"smooth"});}
  }
 };
