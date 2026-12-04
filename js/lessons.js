@@ -53,15 +53,15 @@ window.LESSON_SECTIONS = [
  ]},
 
  // الدورة الثانية: بايثون للمستوى المتوسط
- {id:"intermediate-data-structures",course:"intermediate",title:"القسم الأول: هياكل البيانات",en:"Section 1: Data Structures",items:[8,10,13,14,15],exam:true},
+ {id:"intermediate-data-structures",course:"intermediate",title:"القسم الأول: هياكل البيانات",en:"Section 1: Data Structures",items:[8,10,13,14,15],exam:true,extraExamQuestions:[{q:"ما وظيفة get() في القاموس؟",o:["قراءة قيمة مفتاح مع قيمة بديلة اختيارية","إضافة عنصر إلى نهاية قائمة","ترتيب الأرقام"],a:0,e:"get() تسمح بالوصول الآمن إلى قيمة المفتاح."}]},
  {id:"intermediate-pythonic",course:"intermediate",title:"القسم الثاني: الكتابة المختصرة",en:"Section 2: Pythonic Code",items:[25],exam:true,manualExamQuestions:[
   {q:"ما الفائدة الأساسية من List Comprehension؟",o:["إنشاء قائمة بطريقة مختصرة","فتح ملف نصي","تعريف فئة Class"],a:0,e:"تسمح ببناء قائمة من عناصر قابلة للتكرار بتعبير موجز."},
   {q:"أين نضع الشرط في List Comprehension لتصفية العناصر؟",o:["بعد for مباشرة وقبل التعبير","داخل print فقط","بعد إنشاء القائمة في سطر منفصل دائماً"],a:0,e:"يمكن إضافة if بعد جزء for لتصفية العناصر."},
   {q:"ما الذي تنتجه List Comprehension؟",o:["قاموس دائماً","قائمة جديدة","ملف JSON"],a:1,e:"الناتج يكون قائمة جديدة."}
  ]},
- {id:"intermediate-functions",course:"intermediate",title:"القسم الثالث: احتراف الدوال",en:"Section 3: Advanced Functions",items:[26,27,28],exam:true},
- {id:"intermediate-errors",course:"intermediate",title:"القسم الرابع: إدارة الأخطاء",en:"Section 4: Error Handling",items:[19,20],exam:true},
- {id:"intermediate-files",course:"intermediate",title:"القسم الخامس: التعامل مع الملفات",en:"Section 5: File I/O",items:[16,17,18],exam:true},
+ {id:"intermediate-functions",course:"intermediate",title:"القسم الثالث: احتراف الدوال",en:"Section 3: Advanced Functions",items:[26,27,28],exam:true,extraExamQuestions:[{q:"ماذا تعني *args في تعريف الدالة؟",o:["استقبال عدد متغير من المعاملات الموضعية","إرجاع قاموس دائماً","إغلاق الدالة"],a:0,e:"*args تجمع المعاملات الموضعية الإضافية في tuple."}]},
+ {id:"intermediate-errors",course:"intermediate",title:"القسم الرابع: إدارة الأخطاء",en:"Section 4: Error Handling",items:[19,20],exam:true,extraExamQuestions:[{q:"أي استثناء يحدث عند تحويل نص غير رقمي باستخدام int()؟",o:["ValueError","KeyError","IndexError"],a:0,e:"ValueError يحدث عندما تكون القيمة غير مناسبة للتحويل."},{q:"ما فائدة finally؟",o:["تنفيذ أوامر سواء حدث استثناء أم لا","التقاط SyntaxError فقط","تعريف دالة"],a:0,e:"finally تنفذ في نهاية بنية try سواء وقع استثناء أم لا."}]},
+ {id:"intermediate-files",course:"intermediate",title:"القسم الخامس: التعامل مع الملفات",en:"Section 5: File I/O",items:[16,17,18],exam:true,extraExamQuestions:[{q:"ما الوضع a عند فتح ملف نصي؟",o:["إضافة محتوى إلى نهاية الملف","قراءة الملف فقط","حذف الملف"],a:0,e:"الوضع a يضيف المحتوى إلى نهاية الملف."}]},
  {id:"intermediate-modules",course:"intermediate",title:"القسم السادس: المكتبات والحزم",en:"Section 6: Modules & Packages",items:[21],exam:true,manualExamQuestions:[
   {q:"ما وظيفة import في Python؟",o:["استيراد وحدة لاستخدام محتوياتها","حذف ملف","إنشاء متغير منطقي"],a:0,e:"import يتيح استخدام وحدات Python."},
   {q:"أي مكتبة قياسية توفر التعامل مع التواريخ والأوقات؟",o:["datetime","random","csv"],a:0,e:"توفر datetime أنواعاً ودوالاً للتاريخ والوقت."},
@@ -74,20 +74,20 @@ window.LESSON_SECTIONS = [
  ]},
 
  // الدورة الثالثة: بايثون للمحترفين
- {id:"advanced-oop-basics",course:"advanced",title:"القسم الأول: البرمجة كائنية التوجه",en:"Section 1: OOP Fundamentals",items:[22,23],exam:true},
+ {id:"advanced-oop-basics",course:"advanced",title:"القسم الأول: البرمجة كائنية التوجه",en:"Section 1: OOP Fundamentals",items:[22,23],exam:true,extraExamQuestions:[{q:"ما دور self داخل دوال الكائن؟",o:["الإشارة إلى الكائن الحالي","إنشاء قاعدة بيانات","استيراد مكتبة"],a:0,e:"self يتيح الوصول إلى خصائص الكائن وطرقه."},{q:"ما اسم دالة التهيئة المعتادة؟",o:["__init__","__main__","__start__"],a:0,e:"__init__ تهيئ بيانات الكائن عند إنشائه."}]},
  {id:"advanced-oop-design",course:"advanced",title:"القسم الثاني: مبادئ OOP المتقدمة",en:"Section 2: Advanced OOP Principles",items:[31],exam:true,manualExamQuestions:[
   {q:"ما الفائدة من composition في تصميم الفئات؟",o:["تركيب كائن من كائنات أخرى","تحويل كل القيم إلى نص","إيقاف الوراثة في Python"],a:0,e:"التركيب يسمح للفئة باحتواء كائنات تتعاون معها."},
   {q:"متى يكون composition مناسباً؟",o:["عندما تمثل العلاقة احتواء أو استخدام كائن آخر","عند طباعة نص فقط","عند مقارنة رقمين"],a:0,e:"يستخدم عندما يتكون الكائن من مكونات أو يعتمد على كائنات أخرى."},
   {q:"ما الميزة من فصل المسؤوليات بين الفئات؟",o:["سهولة الصيانة وإعادة الاستخدام","زيادة تكرار الكود","منع اختبار البرنامج"],a:0,e:"الفئات ذات المسؤوليات الواضحة أسهل في التطوير والاختبار."}
  ]},
- {id:"advanced-features",course:"advanced",title:"القسم الثالث: أدوات بايثون المتقدمة",en:"Section 3: Advanced Python Features",items:[29,30],exam:true},
+ {id:"advanced-features",course:"advanced",title:"القسم الثالث: أدوات بايثون المتقدمة",en:"Section 3: Advanced Python Features",items:[29,30],exam:true,extraExamQuestions:[{q:"ما الكلمة التي تستخدم لإنتاج القيم تدريجياً في Generator؟",o:["yield","return","break"],a:0,e:"yield تنتج قيمة وتحفظ حالة المولد."},{q:"ما فائدة Decorator؟",o:["إضافة سلوك إلى دالة دون تعديل جسمها مباشرة","تحويل القائمة إلى قاموس فقط","إنشاء ملف CSV"],a:0,e:"المزخرف يغلّف الدالة ويضيف سلوكاً حولها."}]},
  {id:"advanced-apis",course:"advanced",title:"القسم الرابع: الإنترنت وواجهات API",en:"Section 4: Internet & APIs",items:[34],exam:true,manualExamQuestions:[
   {q:"ما نوع طلب HTTP المستخدم غالباً لجلب البيانات؟",o:["GET","DELETE","PATCH"],a:0,e:"GET يستخدم لطلب البيانات من الخادم."},
   {q:"ماذا تعني حالة HTTP 404؟",o:["المورد غير موجود","نجاح الطلب","الخادم أعاد بيانات صحيحة"],a:0,e:"404 تعني أن المورد المطلوب لم يتم العثور عليه."},
   {q:"بعد استلام استجابة JSON من API، ما الخطوة المناسبة؟",o:["تحليل JSON والوصول إلى البيانات","تشغيل الملف كصورة","حذف الاستجابة مباشرة"],a:0,e:"نحلل JSON إلى بيانات Python ثم نستخدمها."}
  ]},
- {id:"advanced-databases",course:"advanced",title:"القسم الخامس: قواعد البيانات SQLite",en:"Section 5: SQLite Databases",items:[32,33],exam:true},
- {id:"advanced-quality",course:"advanced",title:"القسم السادس: اختبار الكود وجودته",en:"Section 6: Testing & Code Quality",items:[35,36],exam:true},
+ {id:"advanced-databases",course:"advanced",title:"القسم الخامس: قواعد البيانات SQLite",en:"Section 5: SQLite Databases",items:[32,33],exam:true,extraExamQuestions:[{q:"أي أمر SQL يقرأ السجلات؟",o:["SELECT","INSERT","DELETE"],a:0,e:"SELECT يسترجع البيانات من الجداول."},{q:"ما المقصود بالمفتاح الأساسي؟",o:["قيمة تميز كل سجل في الجدول","اسم قاعدة البيانات","نوع ملف نصي"],a:0,e:"المفتاح الأساسي يحدد السجل بشكل فريد."}]},
+ {id:"advanced-quality",course:"advanced",title:"القسم السادس: اختبار الكود وجودته",en:"Section 6: Testing & Code Quality",items:[35,36],exam:true,extraExamQuestions:[{q:"ما فائدة Type Hints؟",o:["توضيح الأنواع المتوقعة للمدخلات والمخرجات","تشفير قاعدة البيانات","تشغيل البرنامج تلقائياً"],a:0,e:"تلميحات الأنواع توضح التوقعات وتحسن قراءة الكود."},{q:"ما الغرض من Docstring؟",o:["توثيق وظيفة الدالة أو الوحدة","حذف التعليقات","إنشاء كائن"],a:0,e:"Docstring توثق ما تفعله الدالة أو الفئة أو الوحدة."}]},
  {id:"advanced-capstone",course:"advanced",title:"القسم السابع: مشروع التخرج للمحترفين",en:"Section 7: Advanced Capstone",items:[37],exam:true,manualExamQuestions:[
   {q:"في نظام إدارة مكتبة يستخدم SQLite، أين تحفظ سجلات الكتب؟",o:["في جدول داخل قاعدة البيانات","في تعليق داخل الكود","في اسم المتغير فقط"],a:0,e:"تخزن السجلات في جداول قاعدة البيانات."},
   {q:"ما فائدة استخدام معاملات SQL الممررة كقيم parameters؟",o:["تقليل خطر SQL Injection","تغيير نوع قاعدة البيانات","إلغاء الحاجة إلى الاتصال"],a:0,e:"تمرير القيم منفصلة عن نص الاستعلام يساعد على منع حقن SQL."},
@@ -120,4 +120,5 @@ window.LESSON_SECTIONS.forEach(section => {
   seen.add(key);
   return true;
  });
+ if (Array.isArray(section.extraExamQuestions)) section.examQuestions.push(...section.extraExamQuestions);
 });
