@@ -266,3 +266,22 @@ body.modal-open{overflow:hidden}
 .lesson-inline-code{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;margin-inline:.12em;}
 .lesson-inline-code code{direction:ltr;unicode-bidi:isolate;font:600 .95em ui-monospace,SFMono-Regular,Consolas,monospace;color:#a7f3d0;background:#ffffff10;border-radius:5px;padding:1px 5px;}
 #lessonExample,.example-box pre,.output-wrap pre,.example-editor,#taskEditor{direction:ltr;text-align:left;unicode-bidi:isolate;}
+
+/* Keep Python function names and their parentheses together in Arabic explanations. */
+.lesson-inline-code{
+ direction:ltr!important;
+ unicode-bidi:isolate!important;
+ display:inline-flex!important;
+ flex-direction:row;
+ align-items:baseline;
+ writing-mode:horizontal-tb!important;
+ white-space:nowrap;
+ text-align:left!important;
+}
+.lesson-inline-code code{
+ direction:ltr!important;
+ unicode-bidi:isolate!important;
+ display:inline!important;
+ writing-mode:horizontal-tb!important;
+ white-space:nowrap;
+}
