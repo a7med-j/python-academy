@@ -1,0 +1,106 @@
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const window = {};
+const lessonsSource = readFileSync(new URL("../js/lessons.js", import.meta.url), "utf8");
+new Function("window", lessonsSource)(window);
+
+const { LESSONS, LESSON_SECTIONS, LEARNING_LEVELS, LESSON_ORDER } = window;
+
+test("the three courses have the published lesson and section counts", () => {
+  assert.deepEqual(
+    LEARNING_LEVELS.map(({ id, lessons, sections }) => [id, lessons, sections]),
+    [
+      ["beginner", 15, 6],
+      ["intermediate", 21, 7],
+      ["advanced", 13, 7]
+    ]
+  );
+  assert.equal(LESSONS.length, 49);
+  assert.equal(LESSON_SECTIONS.length, 20);
+});
+
+test("every lesson belongs to exactly one section and one course", () => {
+  const sectionIds = LESSON_SECTIONS.flatMap(section => section.items);
+  assert.equal(sectionIds.length, LESSONS.length);
+  assert.equal(new Set(sectionIds).size, LESSONS.length);
+  assert.deepEqual([...sectionIds].sort((a, b) => a - b), LESSONS.map((_, i) => i));
+
+  for (const level of LEARNING_LEVELS) {
+    assert.equal(level.lessonIds.length, level.lessons);
+    assert.equal(
+      LESSON_SECTIONS.filter(section => section.items.some(i => level.lessonIds.includes(i))).length,
+      level.sections
+    );
+    for (const index of level.lessonIds) {
+      assert.equal(LESSONS[index].level, level.id, `lesson ${index} has the wrong course`);
+    }
+  }
+});
+
+test("course prerequisites unlock the next course without requiring its own lessons", () => {
+  const [beginner, intermediate, advanced] = LEARNING_LEVELS;
+  assert.deepEqual(beginner.requires, []);
+  assert.deepEqual(intermediate.requires, beginner.lessonIds);
+  assert.deepEqual(advanced.requires, [...beginner.lessonIds, ...intermediate.lessonIds]);
+});
+
+test("every lesson has complete learning content and at least three valid questions", () => {
+  for (const [index, lesson] of LESSONS.entries()) {
+    assert.ok(lesson.title && lesson.en && lesson.desc && lesson.task && lesson.example, `lesson ${index} is incomplete`);
+    assert.ok(Array.isArray(lesson.learn) && lesson.learn.length >= 3, `lesson ${index} has too few learning points`);
+    assert.ok(Array.isArray(lesson.quiz) && lesson.quiz.length >= 3, `lesson ${index} has too few quiz questions`);
+    assert.equal(new Set(lesson.quiz.map(q => q.q.trim())).size, lesson.quiz.length, `lesson ${index} has duplicate questions`);
+    for (const question of lesson.quiz) {
+      assert.equal(question.o.length, 3, `lesson ${index} question must have three choices`);
+      assert.ok(Number.isInteger(question.a) && question.a >= 0 && question.a < 3);
+      assert.ok(question.e);
+    }
+    for (const pattern of lesson.validation || []) {
+      assert.doesNotThrow(() => new RegExp(pattern), `lesson ${index} has an invalid task pattern`);
+    }
+  }
+});
+
+test("every section has five independent questions", () => {
+  for (const section of LESSON_SECTIONS) {
+    assert.equal(section.manualExamQuestions.length, 5, section.id);
+    assert.equal(section.examQuestions.length, 5, section.id);
+    assert.equal(
+      new Set(section.examQuestions.map(q => q.q.trim())).size,
+      5,
+      `${section.id} has duplicate exam questions`
+    );
+    const lessonQuestions = new Set(
+      section.items.flatMap(index => LESSONS[index].quiz.map(q => q.q.trim()))
+    );
+    for (const question of section.examQuestions) {
+      assert.ok(!lessonQuestions.has(question.q.trim()), `${section.id} repeats a lesson quiz question`);
+      assert.equal(question.o.length, 3);
+      assert.ok(Number.isInteger(question.a) && question.a >= 0 && question.a < 3);
+      assert.ok(question.e);
+    }
+  }
+});
+
+test("each displayed code example satisfies its lesson task checker", () => {
+  const appSource = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+  const start = appSource.indexOf("function validateLesson");
+  const end = appSource.indexOf("function taskHint", start);
+  assert.ok(start >= 0 && end > start, "task validator function was not found");
+  const validateLesson = new Function(
+    "window",
+    "lang",
+    appSource.slice(start, end) + "; return validateLesson;"
+  )(window, "ar");
+
+  const simulatedOutput = Array(30).fill("output").join("\n");
+  for (const [index, lesson] of LESSONS.entries()) {
+    assert.equal(
+      validateLesson(index, lesson.example, simulatedOutput),
+      true,
+      `example for lesson ${index} does not satisfy its task checker`
+    );
+  }
+});
