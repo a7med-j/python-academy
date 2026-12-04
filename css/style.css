@@ -158,3 +158,15 @@ body.modal-open{overflow:hidden}
 /* The lesson grid now contains full-width section groups, each with its own card grid. */
 .lesson-grid{display:block}
 .course-section{display:block;width:100%}
+
+/* Clickable level and section navigation */
+.level-card{width:100%;text-align:right;color:inherit;font:inherit;cursor:pointer;transition:transform .18s,border-color .18s}
+.level-card:not(:disabled):hover,.section-select-card:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.level-card:disabled{cursor:not-allowed}
+.course-navigation{display:flex;align-items:center;gap:16px;margin:24px 0 8px}
+.course-navigation h2{font-size:19px;margin:0 0 4px}
+.course-navigation p{margin:0;font-size:12px}
+.section-select-card{display:block;width:100%;text-align:right;color:inherit;font:inherit;cursor:pointer;padding:20px}
+.section-select-card .course-section-head{margin:0}
+.section-select-card h3{font-size:16px}
+@media(max-width:700px){.level-cards{grid-template-columns:1fr}.course-navigation{align-items:flex-start}.course-navigation .ghost-btn{white-space:nowrap}}
