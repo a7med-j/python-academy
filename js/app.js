@@ -90,7 +90,7 @@ function validateLesson(i,code,output){
  case 6:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bfor\b/)&&has(/\brange\s*\(/)&&printed&&lines.length>=10;
  case 7:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(code);return has(/\bwhile\b/)&&assigned.length>=2&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&counterIncrement&&has(/\bif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=1;}
  case 8:{const list=code.match(/\w+\s*=\s*\[([^\]]*)\]/);return !!list&&list[1].split(",").filter(x=>x.trim()).length>=5&&has(/\.append\s*\(/)&&has(/\bfor\b/)&&printed&&lines.length>=5;}
- case 9:return has(/\bdef\s+\w+\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
+ case 9:return has(/\bdef\s+calculate_area\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
  case 10:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=3&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;}
  case 11:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return assigned.length>=1&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;}
  case 12:return has(/\bmax\s*\(/)&&has(/\bmin\s*\(/)&&has(/\bsum\s*\(/)&&has(/\blen\s*\(/)&&has(/\baverage\s*=/)&&printed&&lines.length>=5;
