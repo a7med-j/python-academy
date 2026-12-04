@@ -259,3 +259,10 @@ body.modal-open{overflow:hidden}
 #nextLessonInlineBtn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.45)}
 #nextLessonInlineBtn:not(:disabled){border-color:#34d399;color:#a7f3d0}
 @media(max-width:520px){.lesson-footer-actions{width:100%}.lesson-footer-actions button{flex:1 1 100%}}
+
+
+/* Bidirectional text: isolate Python fragments inside Arabic lesson content. */
+.lesson-description,#lessonContent li,#lessonTask,.quiz-question legend,.quiz-option span,.quiz-feedback,.task-instructions,#taskOutput,#exampleOutput{direction:rtl;text-align:right;unicode-bidi:plaintext;}
+.lesson-inline-code{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;margin-inline:.12em;}
+.lesson-inline-code code{direction:ltr;unicode-bidi:isolate;font:600 .95em ui-monospace,SFMono-Regular,Consolas,monospace;color:#a7f3d0;background:#ffffff10;border-radius:5px;padding:1px 5px;}
+#lessonExample,.example-box pre,.output-wrap pre,.example-editor,#taskEditor{direction:ltr;text-align:left;unicode-bidi:isolate;}
