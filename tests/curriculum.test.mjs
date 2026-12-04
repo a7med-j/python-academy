@@ -109,12 +109,12 @@ test("each displayed code example satisfies its lesson task checker", () => {
 
   const flexibleTaskIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "formattedNameScore");
   assert.ok(flexibleTaskIndex >= 0, "formatted name/grade task validator is configured");
-  const userStyleSolution = 'name = "احمد"\\nscore = 40\\n# عرض الاسم والدرجة\\nprint(f"اسمي {name} ودرجتي {score} درجة")';
-  const alternateNamesSolution = 'student = "سارة"\\nmark = 98\\n# عرض بيانات الطالبة\\nprint(f"الطالبة {student} حصلت على {mark}")';
+  const userStyleSolution = 'name = "احمد"\nscore = 40\n# عرض الاسم والدرجة\nprint(f"اسمي {name} ودرجتي {score} درجة")';
+  const alternateNamesSolution = 'student = "سارة"\nmark = 98\n# عرض بيانات الطالبة\nprint(f"الطالبة {student} حصلت على {mark}")';
   assert.equal(validateLesson(flexibleTaskIndex, userStyleSolution, "اسمي احمد ودرجتي 40 درجة"), true);
   assert.equal(validateLesson(flexibleTaskIndex, alternateNamesSolution, "الطالبة سارة حصلت على 98"), true);
-  assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\\nscore = 40\\nprint(f"{name} {score}")', "احمد 40"), false);
-  assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\\nscore = 40\\n# تعليق\\nprint(f"{name}")', "احمد"), false);
+  assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\nscore = 40\nprint(f"{name} {score}")', "احمد 40"), false);
+  assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\nscore = 40\n# تعليق\nprint(f"{name}")', "احمد"), false);
 });
 
 test("all lesson Python examples have valid Python syntax", () => {
