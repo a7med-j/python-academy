@@ -53,6 +53,9 @@ test("every lesson has complete learning content and at least three valid questi
   for (const [index, lesson] of LESSONS.entries()) {
     assert.ok(lesson.title && lesson.en && lesson.desc && lesson.task && lesson.example, `lesson ${index} is incomplete`);
     assert.ok(Array.isArray(lesson.learn) && lesson.learn.length >= 3, `lesson ${index} has too few learning points`);
+    for (const [pointIndex, point] of lesson.learn.entries()) {
+      assert.ok(point.includes("`"), `lesson ${index} learning point ${pointIndex} has no concrete code example`);
+    }
     assert.ok(Array.isArray(lesson.quiz) && lesson.quiz.length >= 5, `lesson ${index} has fewer than five quiz questions`);
     assert.notEqual(lesson.example.trim(), lesson.code.trim(), `lesson ${index} repeats its example as the practice code`);
     assert.equal(new Set(lesson.quiz.map(q => q.q.trim())).size, lesson.quiz.length, `lesson ${index} has duplicate questions`);
@@ -149,14 +152,16 @@ test("all lesson Python examples have valid Python syntax", () => {
   const directory = mkdtempSync(join(tmpdir(), "python-academy-examples-"));
   try {
     for (const [index, lesson] of LESSONS.entries()) {
-      const file = join(directory, `lesson-${index}.py`);
-      writeFileSync(file, lesson.example, "utf8");
-      const result = spawnSync("python3", ["-m", "py_compile", file], { encoding: "utf8" });
-      assert.equal(
-        result.status,
-        0,
-        `Python syntax error in lesson ${index} (${lesson.title}): ${result.stderr}`
-      );
+      for (const [kind, source] of [["teaching example", lesson.example], ["practice code", lesson.code]]) {
+        const file = join(directory, `lesson-${index}-${kind.replaceAll(" ", "-")}.py`);
+        writeFileSync(file, source, "utf8");
+        const result = spawnSync("python3", ["-m", "py_compile", file], { encoding: "utf8" });
+        assert.equal(
+          result.status,
+          0,
+          `Python syntax error in lesson ${index} (${lesson.title}, ${kind}): ${result.stderr}`
+        );
+      }
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });
