@@ -88,7 +88,7 @@ function validateLesson(i,code,output){
  case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
  case 5:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\band\b|\bor\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
  case 6:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bfor\b/)&&has(/\brange\s*\(/)&&printed&&lines.length>=10;
- case 7:return has(/\bwhile\b/)&&has(/\bguess\s*=/)&&has(/\bsecret\s*=/)&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&printed&&lines.length>=1;
+ case 7:return has(/\bwhile\b/)&&has(/\bguess\s*=/)&&has(/\bsecret\s*=/)&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\battempts\s*=/)&&has(/\battempts\s*\+=\s*1|attempts\s*=\s*attempts\s*\+\s*1/)&&has(/\bif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=1;
  case 8:{const list=code.match(/\w+\s*=\s*\[([^\]]*)\]/);return !!list&&list[1].split(",").filter(x=>x.trim()).length>=5&&has(/\.append\s*\(/)&&has(/\bfor\b/)&&printed&&lines.length>=5;}
  case 9:return has(/\bdef\s+\w+\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
  case 10:return has(/\bfirst_name\s*=/)&&has(/\blast_name\s*=/)&&has(/\bfull_name\s*=/)&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;
@@ -107,7 +107,7 @@ function taskHint(i){
  "استقبل الدرجة كعدد واستخدم if و else لطباعة ناجح أو راسب.",
  "استقبل رقماً وتحقق باستخدام if و and هل يقع بين 1 و100.",
  "استقبل رقماً واطبع جدول ضربه من 1 إلى 10 باستخدام for و range().",
- "أنشئ لعبة تخمين تستخدم while و input() و int().",
+ "أنشئ لعبة تخمين تستخدم while و input() و int()، وتزيد عداد attempts وتعرض تلميحاً أكبر أو أصغر.",
  "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() ثم اطبع كل اسم باستخدام for.",
  "أنشئ دالة تستقبل رقمين وتعيد حاصل ضربهما باستخدام return.",
  "أنشئ متغيرين للاسم الأول واسم العائلة، وادمجهما، ثم اطبع الاسم الكامل بالأحرف الكبيرة والصغيرة.",
@@ -122,7 +122,7 @@ function taskHint(i){
  "Read a numeric grade and use if/else to print pass or fail.",
  "Read a number and use if/and to check whether it is between 1 and 100.",
  "Read a number and print its multiplication table from 1 to 10 using for/range().",
- "Create a guessing game using while, input() and int().",
+ "Create a guessing game using while, input() and int(), count attempts and show higher/lower hints.",
  "Create a list with at least five names, append one name, then print each name using for.",
  "Create a function that accepts two numbers and returns their product.",
  "Create first and last name variables, combine them, then print the full name in uppercase and lowercase.",
