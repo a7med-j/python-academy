@@ -107,7 +107,7 @@ function taskHint(i){
  "استقبل رقماً وتحقق باستخدام if و and هل يقع بين 1 و100.",
  "استقبل رقماً واطبع جدول ضربه من 1 إلى 10 باستخدام for و range().",
  "أنشئ لعبة تخمين تستخدم while و input() و int().",
- "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() واطبع عناصرها.",
+ "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() ثم اطبع كل اسم باستخدام for.",
  "أنشئ دالة تستقبل رقمين وتعيد حاصل ضربهما باستخدام return.",
  "أنشئ متغيراً للاسم واعرضه بالأحرف الكبيرة والصغيرة.",
  "أنشئ برنامجاً من ثلاثة أسئلة واجمع نقطة لكل إجابة صحيحة."
@@ -121,7 +121,7 @@ function taskHint(i){
  "Read a number and use if/and to check whether it is between 1 and 100.",
  "Read a number and print its multiplication table from 1 to 10 using for/range().",
  "Create a guessing game using while, input() and int().",
- "Create a list with at least five names, append one name and print its items.",
+ "Create a list with at least five names, append one name, then print each name using for.",
  "Create a function that accepts two numbers and returns their product.",
  "Create a name variable and display its uppercase and lowercase forms.",
  "Create a three-question program and add one point for each correct answer."
@@ -188,7 +188,7 @@ function showLesson(i){
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
  $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").textContent=l.task;
- $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;
+ $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[type=radio]").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
  $("exampleOutput").textContent=t("runFirst");
  $("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";
  const alreadyDone=(profile.completedLessons||[]).includes(i);
