@@ -249,7 +249,7 @@ function showLesson(i){
  $("levelsPage").classList.add("hidden");$("sectionsPage").classList.add("hidden");$("lessonsPage").classList.add("hidden");$("lessonWorkspace").classList.remove("hidden");
  $("lessonTitle").textContent=lang==="ar"?l.title:l.en;
  $("lessonDescription").textContent=l.desc;
- $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+escapeHtml(x)+"</li>").join("")+"</ul>";
+ $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+escapeHtml(x).replace(/`([^`]+)`/g,"<code>$1</code>")+"</li>").join("")+"</ul>";
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
  $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").textContent=l.task;
