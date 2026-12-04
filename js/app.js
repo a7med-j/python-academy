@@ -398,7 +398,7 @@ async function finishLesson(goToNext=false){
   if(goToNext){
    const order=lessonOrder(),currentPosition=order.indexOf(currentLesson),nextIndex=order[currentPosition+1];
    if(nextIndex!==undefined){
-    const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.requires||[]).includes(nextIndex));
+    const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.lessonIds||[]).includes(nextIndex));
     if(nextLevel>=0){selectedLevel=nextLevel;const nextSection=(window.LESSON_SECTIONS||[]).find(section=>section.items.includes(nextIndex));selectedSection=nextSection?nextSection.id:null;$("lessonWorkspace").classList.add("hidden");showLesson(nextIndex);window.scrollTo({top:0,behavior:"smooth"});return;}
    }
   }
@@ -419,7 +419,7 @@ $("nextLessonInlineBtn").onclick=()=>{
  if(alreadyDone){
   const order=lessonOrder(),nextIndex=order[order.indexOf(currentLesson)+1];
   if(nextIndex!==undefined){
-   const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.requires||[]).includes(nextIndex));
+   const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.lessonIds||[]).includes(nextIndex));
    if(nextLevel>=0){selectedLevel=nextLevel;const nextSection=(window.LESSON_SECTIONS||[]).find(item=>item.items.includes(nextIndex));selectedSection=nextSection?nextSection.id:null;$("lessonWorkspace").classList.add("hidden");showLesson(nextIndex);window.scrollTo({top:0,behavior:"smooth"});}
   }
   return;
