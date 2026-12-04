@@ -94,7 +94,7 @@ function validateLesson(i,code,output){
  case 10:return has(/\bfirst_name\s*=/)&&has(/\blast_name\s*=/)&&has(/\bfull_name\s*=/)&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;
  case 11:return has(/\bscore\s*=/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;
  case 12:return has(/\bmax\s*\(/)&&has(/\bmin\s*\(/)&&has(/\bsum\s*\(/)&&has(/\blen\s*\(/)&&has(/\baverage\s*=/)&&printed&&lines.length>=5;
- default:return false;
+ default:{const lesson=window.LESSONS[i];if(!lesson||!lesson.validation)return false;return lesson.validation.every(pattern=>new RegExp(pattern).test(code))&&printed&&lines.length>=(lesson.minLines||1);}
  }
 }
 
