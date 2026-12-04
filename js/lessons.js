@@ -117,3 +117,19 @@ Object.entries(EXTRA_LESSON_QUESTIONS).forEach(([index, questions]) => {
  const lesson = window.LESSONS[Number(index)];
  if (lesson) lesson.quiz = [...(lesson.quiz || []), ...questions].slice(0, 3);
 });
+
+/* Build a separate comprehensive exam at the end of every section.
+   Questions are drawn from different lessons in that section, not from one lesson alone. */
+window.LESSON_SECTIONS.forEach(section => {
+ const lessons = section.items.map(index => window.LESSONS[index]).filter(Boolean);
+ const selected = [];
+ lessons.forEach((lesson, lessonIndex) => {
+  const pool = lesson.quiz || [];
+  if (pool.length) selected.push(pool[Math.min(lessonIndex % 2, pool.length - 1)]);
+ });
+ const finalLesson = lessons[lessons.length - 1];
+ if (finalLesson && finalLesson.quiz && finalLesson.quiz.length > 1) {
+  selected.push(finalLesson.quiz[finalLesson.quiz.length - 1]);
+ }
+ section.examQuestions = selected;
+});
