@@ -144,20 +144,20 @@ test("each displayed code example satisfies its lesson task checker", () => {
   assert.equal(validateLesson(58, "age = 20\nready = True\nprint(age > 18 and ready)\nprint(age < 18 or ready)\nprint(not ready)", simulatedOutput), true);
   assert.equal(validateLesson(58, "age = 20\nready = True\nprint(age > 18)", simulatedOutput), false);
   const variablesIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "variablesBasic");
-  const alternateVariableNames = 'learner = "Sara"\\nmark = 95\\nplace = "Yanbu"\\nprint(learner)\\nprint(mark)\\nprint(place)';
-  assert.equal(validateLesson(variablesIndex, alternateVariableNames, "Sara\\n95\\nYanbu"), true);
-  assert.equal(validateLesson(variablesIndex, 'learner = "Sara"\\nmark = 95\\nprint(learner)', "Sara"), false);
+  const alternateVariableNames = 'learner = "Sara"\nmark = 95\nplace = "Yanbu"\nprint(learner)\nprint(mark)\nprint(place)';
+  assert.equal(validateLesson(variablesIndex, alternateVariableNames, "Sara\n95\nYanbu"), true);
+  assert.equal(validateLesson(variablesIndex, 'learner = "Sara"\nmark = 95\nprint(learner)', "Sara"), false);
   for (const [validator, validCode, invalidCode] of [
-    ["basicDataTypes", 'label = "Book"\\ncount = 4\\nprice = 2.5\\nactive = True\\nprint(label)\\nprint(count)\\nprint(price)\\nprint(active)', 'label = "Book"\\ncount = 4\\nprice = 2.5\\nactive = "True"\\nprint(label)\\nprint(count)\\nprint(price)\\nprint(active)'],
-    ["typeFunction", 'first = "A"\\nsecond = 2\\nthird = 3.5\\nprint(type(first))\\nprint(type(second))\\nprint(type(third))', 'first = "A"\\nsecond = 2\\nthird = 3.5\\nprint(type(first))\\nprint(type(second))\\nprint(third)'],
-    ["typeConversion", 'age_text = "15"\\nage = int(age_text)\\nprice = float("2.5")\\nprint(age + 1)\\nprint(price)', 'age_text = "15"\\nprint(age_text)\\nprint("15")']
+    ["basicDataTypes", 'label = "Book"\ncount = 4\nprice = 2.5\nactive = True\nprint(label)\nprint(count)\nprint(price)\nprint(active)', 'label = "Book"\ncount = 4\nprice = 2.5\nactive = "True"\nprint(label)\nprint(count)\nprint(price)\nprint(active)'],
+    ["typeFunction", 'first = "A"\nsecond = 2\nthird = 3.5\nprint(type(first))\nprint(type(second))\nprint(type(third))', 'first = "A"\nsecond = 2\nthird = 3.5\nprint(type(first))\nprint(type(second))\nprint(third)'],
+    ["typeConversion", 'age_text = "15"\nage = int(age_text)\nprice = float("2.5")\nprint(age + 1)\nprint(price)', 'age_text = "15"\nprint(age_text)\nprint("15")']
   ]) {
     const lessonIndex = LESSONS.findIndex(lesson => lesson.taskValidator === validator);
-    assert.equal(validateLesson(lessonIndex, validCode, "one\\ntwo\\nthree\\nfour"), true, validator + " accepts a valid solution");
-    assert.equal(validateLesson(lessonIndex, invalidCode, "one\\ntwo\\nthree\\nfour"), false, validator + " rejects an incomplete solution");
+    assert.equal(validateLesson(lessonIndex, validCode, "one\ntwo\nthree\nfour"), true, validator + " accepts a valid solution");
+    assert.equal(validateLesson(lessonIndex, invalidCode, "one\ntwo\nthree\nfour"), false, validator + " rejects an incomplete solution");
   }
-  assert.equal(validateLesson(2, 'a = 2\\nb = 3\\nprint(a + b)', "5"), true);
-  assert.equal(validateLesson(2, 'a = 2\\nb = 3\\nprint("a + b")', "a + b"), false);
+  assert.equal(validateLesson(2, 'a = 2\nb = 3\nprint(a + b)', "5"), true);
+  assert.equal(validateLesson(2, 'a = 2\nb = 3\nprint("a + b")', "a + b"), false);
   assert.equal(validateLesson(2, "a = 2\nb = 3\nprint(a + b)", simulatedOutput), true);
   assert.equal(validateLesson(2, "a = 2\nb = 3\ntotal = a + b\nprint(total)", simulatedOutput), true);
   assert.equal(validateLesson(2, 'a = 2\nb = 3\nprint("a + b")', simulatedOutput), false);
