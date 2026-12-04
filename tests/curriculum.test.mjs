@@ -15,12 +15,15 @@ test("the three courses have the published lesson and section counts", () => {
   assert.deepEqual(
     LEARNING_LEVELS.map(({ id, lessons, sections }) => [id, lessons, sections]),
     [
-      ["beginner", 24, 6],
-      ["intermediate", 21, 7],
+      ["beginner", 25, 6],
+      ["intermediate", 20, 7],
       ["advanced", 13, 7]
     ]
   );
   assert.equal(LESSONS.length, 58);
+  assert.equal(LESSONS[8].level, "beginner");
+  assert.ok(LEARNING_LEVELS[0].lessonIds.includes(8));
+  assert.ok(!LEARNING_LEVELS[1].lessonIds.includes(8));
   assert.equal(LESSON_SECTIONS.length, 20);
 });
 
