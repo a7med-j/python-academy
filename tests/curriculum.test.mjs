@@ -15,12 +15,12 @@ test("the three courses have the published lesson and section counts", () => {
   assert.deepEqual(
     LEARNING_LEVELS.map(({ id, lessons, sections }) => [id, lessons, sections]),
     [
-      ["beginner", 26, 6],
+      ["beginner", 27, 6],
       ["intermediate", 20, 7],
       ["advanced", 13, 7]
     ]
   );
-  assert.equal(LESSONS.length, 59);
+  assert.equal(LESSONS.length, 60);
   assert.equal(LESSONS[8].level, "beginner");
   assert.ok(LEARNING_LEVELS[0].lessonIds.includes(8));
   assert.ok(!LEARNING_LEVELS[1].lessonIds.includes(8));
@@ -35,6 +35,7 @@ test("beginner foundations are taught before later topics and accept student-cho
   assert.equal(LESSONS[1].task.includes("name و age و city"), false);
   assert.deepEqual(LESSON_SECTIONS[1].items.slice(-1), [44]);
   assert.deepEqual(LESSON_SECTIONS[2].items, [5, 58, 4, 46]);
+  assert.deepEqual(LESSON_SECTIONS.find(section => section.id === "beginner-capstone").items, [11, 47, 59]);
 });
 
 test("every lesson belongs to exactly one section and one course", () => {
@@ -143,6 +144,9 @@ test("each displayed code example satisfies its lesson task checker", () => {
   assert.equal(validateLesson(5, "a = 4\nb = 2\nprint(a > b)\nprint(a < b)\nprint(a == b)", simulatedOutput), true);
   assert.equal(validateLesson(58, "age = 20\nready = True\nprint(age > 18 and ready)\nprint(age < 18 or ready)\nprint(not ready)", simulatedOutput), true);
   assert.equal(validateLesson(58, "age = 20\nready = True\nprint(age > 18)", simulatedOutput), false);
+  assert.equal(validateLesson(47, "while True:\n    op = input('op or q: ')\n    if op == 'q': break\n    a = float(input('a: '))\n    b = float(input('b: '))\n    if op == '+': print(a + b)\n    elif op == '-': print(a - b)\n    elif op == '*': print(a * b)\n    elif op == '/':\n        if b != 0: print(a / b)\n        else: print('zero')", simulatedOutput), true);
+  assert.equal(validateLesson(59, "secret = 7\ntries = 0\nwhile tries < 5:\n    guess = int(input('guess: '))\n    tries += 1\n    if guess == secret: print('win'); break\n    elif guess < secret: print('higher')\n    else: print('lower')", simulatedOutput), true);
+  assert.equal(validateLesson(59, "print('guess')", simulatedOutput), false);
   const variablesIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "variablesBasic");
   const alternateVariableNames = 'learner = "Sara"\nmark = 95\nplace = "Yanbu"\nprint(learner)\nprint(mark)\nprint(place)';
   assert.equal(validateLesson(variablesIndex, alternateVariableNames, "Sara\n95\nYanbu"), true);
