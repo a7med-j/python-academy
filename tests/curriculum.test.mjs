@@ -27,7 +27,7 @@ test("the three courses have the published lesson and section counts", () => {
 
 test("beginner foundations are taught before later topics and accept student-chosen variable names", () => {
   assert.deepEqual(LESSON_SECTIONS[0].items, [0, 1, 55, 56, 57]);
-  assert.ok(!LESSONS[0].quiz.some(q => /[0-9]\\s*[+*/-]\\s*[0-9]/.test(q.q)));
+  assert.ok(!LESSONS[0].quiz.some(q => /[0-9]\s*[+*/-]\s*[0-9]/.test(q.q)));
   assert.equal(LESSONS[1].taskValidator, "variablesBasic");
   assert.equal(LESSONS[1].task.includes("name و age و city"), false);
   assert.deepEqual(LESSON_SECTIONS[1].items.slice(-1), [44]);
