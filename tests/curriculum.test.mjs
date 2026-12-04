@@ -1,4 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -102,5 +105,23 @@ test("each displayed code example satisfies its lesson task checker", () => {
       true,
       `example for lesson ${index} does not satisfy its task checker`
     );
+  }
+});
+
+test("all lesson Python examples have valid Python syntax", () => {
+  const directory = mkdtempSync(join(tmpdir(), "python-academy-examples-"));
+  try {
+    for (const [index, lesson] of LESSONS.entries()) {
+      const file = join(directory, `lesson-${index}.py`);
+      writeFileSync(file, lesson.example, "utf8");
+      const result = spawnSync("python3", ["-m", "py_compile", file], { encoding: "utf8" });
+      assert.equal(
+        result.status,
+        0,
+        `Python syntax error in lesson ${index} (${lesson.title}): ${result.stderr}`
+      );
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 });
