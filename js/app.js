@@ -162,7 +162,7 @@ function isLessonUnlocked(index){const order=lessonOrder(),position=order.indexO
 function renderQuiz(lesson){
  const questions=lesson.quiz||[];
  const section=currentSection();
- const sectionQuestions=(section?.examQuestions||[]).filter((q,index,all)=>!questions.some(lessonQuestion=>lessonQuestion.q.trim()===q.q.trim())&&all.findIndex(item=>item.q.trim()===q.q.trim())===index);
+ const sectionQuestions=section?.manualExamQuestions?.length?(section.examQuestions||section.manualExamQuestions):(section?.examQuestions||[]).filter((q,index,all)=>!questions.some(lessonQuestion=>lessonQuestion.q.trim()===q.q.trim())&&all.findIndex(item=>item.q.trim()===q.q.trim())===index);
  const isSectionFinal=!!section;
  let html="<section class='lesson-quiz' id='lessonQuizPanel'><div class='quiz-heading'><h3>"+(lang==="ar"?"اختبار الدرس":"Lesson quiz")+"</h3><span>"+questions.length+" "+(lang==="ar"?"أسئلة":"questions")+"</span></div>";
  html+=questions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("");
@@ -254,7 +254,7 @@ function checkLessonQuiz(){
  const lesson=window.LESSONS[currentLesson];
  const questions=lesson.quiz||[];
  const section=(window.LESSON_SECTIONS||[]).find(item=>item.items[item.items.length-1]===currentLesson);
- const sectionQuestions=(section?.examQuestions||[]).filter((q,index,all)=>!questions.some(lessonQuestion=>lessonQuestion.q.trim()===q.q.trim())&&all.findIndex(item=>item.q.trim()===q.q.trim())===index);
+ const sectionQuestions=section?.manualExamQuestions?.length?(section.examQuestions||section.manualExamQuestions):(section?.examQuestions||[]).filter((q,index,all)=>!questions.some(lessonQuestion=>lessonQuestion.q.trim()===q.q.trim())&&all.findIndex(item=>item.q.trim()===q.q.trim())===index);
  function grade(list,prefix){
   let correct=0,missing=false,details=[];
   list.forEach((q,index)=>{
@@ -385,7 +385,7 @@ async function finishLesson(goToNext=false){
  if(!user||currentLesson===null)return;
  const btn=$("completeLesson");
  if((profile.completedLessons||[]).includes(currentLesson))return;
- if(!taskPassed||!quizPassed){alert(lang==="ar"?"يجب اجتياز المهمة واختبار الدرس أولاً.":"Pass the task and lesson quiz first.");return}
+ if(!taskPassed||!quizPassed||(currentSection()&&!sectionExamPassed)){alert(lang==="ar"?"يجب اجتياز المهمة واختبار الدرس واختبار القسم أولاً.":"Pass the task, lesson quiz and section exam first.");return}
  btn.disabled=true;
  btn.textContent=lang==="ar"?"جارٍ حفظ الإنجاز...":"Saving progress...";
  try{
