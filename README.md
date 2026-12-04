@@ -11,6 +11,19 @@
 - محرر كود وتشغيل Python داخل المتصفح بواسطة Pyodide 0.28.2.
 - دعم إدخال البيانات في أمثلة `input()` عبر نافذة إدخال المتصفح.
 
+## الاختبارات الآلية
+
+يتحقق GitHub Actions تلقائياً من:
+- سلامة ملفات JavaScript وJSON.
+- اكتمال الدروس والأسئلة والاختبارات وربطها بالدورات.
+- توافق أمثلة الدروس مع شروط التحقق من المهام.
+- قواعد أمان Realtime Database باستخدام Firebase Emulator.
+
+لتشغيل اختبار المنهج محلياً:
+`node --test tests/curriculum.test.mjs`
+
+وتشغيل اختبار قواعد Firebase محلياً يتطلب تثبيت `firebase` و`@firebase/rules-unit-testing` ثم تشغيل Firebase Database Emulator.
+
 ## ربط إعدادات Firebase
 1. افتح [Firebase Console](https://console.firebase.google.com/) واختر مشروع Python Academy.
 2. من ⚙️ Project settings ثم General، انزل إلى Your apps.
