@@ -123,9 +123,9 @@ test("each displayed code example satisfies its lesson task checker", () => {
     'print("الإجمالي:", total)',
     "print(share, full_groups, leftover, area)"
   ].join("\n");
-  assert.equal(validateLesson(2, "a = 2\\nb = 3\\nprint(a + b)", simulatedOutput), true);
-  assert.equal(validateLesson(49, "a = 12\\nb = 5\\nprint(a - b)", simulatedOutput), true);
-  assert.equal(validateLesson(49, "a = 12\\nb = 5\\nprint(a + b)", simulatedOutput), false);
+  assert.equal(validateLesson(2, "a = 2\nb = 3\nprint(a + b)", simulatedOutput), true);
+  assert.equal(validateLesson(49, "a = 12\nb = 5\nprint(a - b)", simulatedOutput), true);
+  assert.equal(validateLesson(49, "a = 12\nb = 5\nprint(a + b)", simulatedOutput), false);
 
   const flexibleTaskIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "formattedNameScore");
   assert.ok(flexibleTaskIndex >= 0, "formatted name/grade task validator is configured");
