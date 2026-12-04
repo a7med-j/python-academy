@@ -336,7 +336,7 @@ function checkLessonQuiz(){
    if(!selected){missing=true;return}
    const ok=Number(selected.value)===q.a;
    if(ok)correct++;
-   details.push((ok?"✓ ":"✗ ")+q.e);
+   details.push((ok?"✓ ":"✗ ")+q.e.replace(/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)/g,match=>"\u2066"+match+"\u2069"));
   });
   return {correct,missing,details};
  }
