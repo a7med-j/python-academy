@@ -83,7 +83,7 @@ function validateLesson(i,code,output){
  switch(i){
  case 0:return printed&&(code.match(/\bprint\s*\(/g)||[]).length>=3&&lines.length>=3;
  case 1:{const vars=["name","age","city"];const printArgs=[...code.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(m=>m[1]).join(" ");return vars.every(v=>new RegExp("\\b"+v+"\\s*=").test(code))&&vars.every(v=>new RegExp("\\b"+v+"\\b").test(printArgs))&&has(/\btype\s*\(/)&&has(/\bint\s*\(/)&&printed&&lines.length>=1;}
- case 2:return has(/\ba\s*=/)&&has(/\bb\s*=/)&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/\/\/|%|\*\*/)&&printed&&lines.length>=7;
+ case 2:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=2&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/\/\/|%|\*\*/)&&printed&&lines.length>=7;}
  case 3:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\+\s*5\b/)&&printed&&lines.length>=1;
  case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
  case 5:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\band\b|\bor\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
