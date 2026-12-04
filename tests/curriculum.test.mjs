@@ -31,6 +31,7 @@ test("beginner foundations are taught before later topics and accept student-cho
   assert.equal(LESSONS[1].taskValidator, "variablesBasic");
   assert.equal(LESSONS[1].task.includes("name و age و city"), false);
   assert.deepEqual(LESSON_SECTIONS[1].items.slice(-1), [44]);
+  assert.deepEqual(LESSON_SECTIONS[2].items, [4, 5, 46]);
 });
 
 test("every lesson belongs to exactly one section and one course", () => {
@@ -151,6 +152,10 @@ test("each displayed code example satisfies its lesson task checker", () => {
   }
   assert.equal(validateLesson(2, 'a = 2\\nb = 3\\nprint(a + b)', "5"), true);
   assert.equal(validateLesson(2, 'a = 2\\nb = 3\\nprint("a + b")', "a + b"), false);
+  assert.equal(validateLesson(2, "a = 2\nb = 3\nprint(a + b)", simulatedOutput), true);
+  assert.equal(validateLesson(2, "a = 2\nb = 3\ntotal = a + b\nprint(total)", simulatedOutput), true);
+  assert.equal(validateLesson(2, 'a = 2\nb = 3\nprint("a + b")', simulatedOutput), false);
+
   const flexibleTaskIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "formattedNameScore");
   assert.ok(flexibleTaskIndex >= 0, "formatted name/grade task validator is configured");
   const userStyleSolution = 'name = "احمد"\nscore = 40\n# عرض الاسم والدرجة\nprint(f"اسمي {name} ودرجتي {score} درجة")';
