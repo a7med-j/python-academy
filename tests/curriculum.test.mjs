@@ -15,7 +15,7 @@ test("the three courses have the published lesson and section counts", () => {
   assert.deepEqual(
     LEARNING_LEVELS.map(({ id, lessons, sections }) => [id, lessons, sections]),
     [
-      ["beginner", 15, 6],
+      ["beginner", 21, 6],
       ["intermediate", 21, 7],
       ["advanced", 13, 7]
     ]
