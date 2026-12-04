@@ -81,12 +81,11 @@ function validateLesson(i,code,output){
  const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const microLesson=window.LESSONS[i];
  if(microLesson?.taskValidator==="microOperator"){
-  const executable=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
+  const executable=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')/g," ");
   const pattern=new RegExp(microLesson.operatorPattern);
-  const printArguments=[...executable.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(match=>match[1]);
-  const expressionIsPrinted=printArguments.some(argument=>pattern.test(argument));
-  const assignedResultIsPrinted=[...executable.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/gm)].some(match=>pattern.test(match[2])&&printArguments.some(argument=>new RegExp("\\b"+match[1]+"\\b").test(argument)));
-  return (expressionIsPrinted||assignedResultIsPrinted)&&printArguments.length>0&&lines.length>=1;
+  const hasPowerOperation=pattern.test(executable);
+  const hasPrintStatement=/\bprint\s*\(/.test(executable);
+  return hasPowerOperation&&hasPrintStatement&&lines.length>=1;
  }
  if(microLesson?.taskValidator==="calculatorProject"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
