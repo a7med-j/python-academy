@@ -115,7 +115,18 @@ test("each displayed code example satisfies its lesson task checker", () => {
   assert.equal(validateLesson(flexibleTaskIndex, alternateNamesSolution, "الطالبة سارة حصلت على 98"), true);
   assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\nscore = 40\nprint(f"{name} {score}")', "احمد 40"), false);
   assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\nscore = 40\n# تعليق\nprint(f"{name}")', "احمد"), false);
-});
+
+  const alternateGuessingNames = 'hidden_number = 7\ntries = 0\nwhile True:\n    player_guess = int(input("Guess: "))\n    tries += 1\n    if player_guess == hidden_number:\n        print("Correct")\n        break\n    elif player_guess < hidden_number:\n        print("Higher")\n    else:\n        print("Lower")';
+  assert.equal(validateLesson(7, alternateGuessingNames, "output"), true);
+
+  const alternateFullNameNames = 'given = "Sara"\nsurname = "Ali"\ncomplete = given + " " + surname\nprint(complete.upper())\nprint(complete.lower())';
+  assert.equal(validateLesson(10, alternateFullNameNames, "Sara Ali\nsara ali"), true);
+
+  const alternateQuizNames = 'points = 0\nanswer1 = input("Q1: ")\nif answer1 == "a": points += 1\nanswer2 = input("Q2: ")\nif answer2 == "b": points += 1\nanswer3 = input("Q3: ")\nif answer3 == "c": points += 1\nprint(points)';
+  assert.equal(validateLesson(11, alternateQuizNames, "2"), true);
+
+  const alternateCapstoneNames = 'while True:\n    operation = input("Operation or q: ")\n    if operation == "q": break\n    first = float(input("First: "))\n    second = float(input("Second: "))\n    if operation == "+": print(first + second)\n    elif operation == "-": print(first - second)\n    elif operation == "*": print(first * second)\n    elif operation == "/":\n        if second != 0: print(first / second)\n        else: print("Cannot divide by zero")\nsecret_value = 8\nattempt_counter = 0\nwhile True:\n    proposed = int(input("Guess: "))\n    attempt_counter += 1\n    if proposed == secret_value: print("Correct"); break\n    elif proposed < secret_value: print("Higher")\n    else: print("Lower")';
+  assert.equal(validateLesson(47, alternateCapstoneNames, "output\noutput"), true);
 
 test("all lesson Python examples have valid Python syntax", () => {
   const directory = mkdtempSync(join(tmpdir(), "python-academy-examples-"));
