@@ -88,6 +88,15 @@ function validateLesson(i,code,output){
   const assignedResultIsPrinted=[...executable.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/gm)].some(match=>pattern.test(match[2])&&printArguments.some(argument=>new RegExp("\\b"+match[1]+"\\b").test(argument)));
   return (expressionIsPrinted||assignedResultIsPrinted)&&printArguments.length>0&&lines.length>=1;
  }
+ if(microLesson?.taskValidator==="comparisonOperators"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
+  const operators=clean.match(/==|!=|>=|<=|(?<![=!<>])>|(?<![=!<>])</g)||[];
+  return operators.length>=3&&/\bprint\s*\(/.test(clean)&&lines.length>=3;
+ }
+ if(microLesson?.taskValidator==="logicalOperators"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
+  return /\band\b/.test(clean)&&/\bor\b/.test(clean)&&/\bnot\b/.test(clean)&&([...clean.matchAll(/\bprint\s*\(/g)].length>=3)&&lines.length>=3;
+ }
  if(microLesson?.taskValidator==="variablesBasic"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
   const assigned=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
