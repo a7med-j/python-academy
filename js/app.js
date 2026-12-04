@@ -78,13 +78,12 @@ $("copyAppLinkBtn").onclick=async()=>{
 $("resetPassword").onclick=async()=>{if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim();if(!email){showMessage(lang==="ar"?"اكتب بريدك الإلكتروني أولاً":"Enter your email address first");return}try{await auth.sendPasswordResetEmail(email);showMessage(lang==="ar"?"أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": "Password reset email sent.",false)}catch(e){showMessage(authError(e.code))}};
 
 function validateLesson(i,code,output){
+ const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const microLesson=window.LESSONS[i];
  if(microLesson?.taskValidator==="microOperator"){
   const pattern=new RegExp(microLesson.operatorPattern);
-  return pattern.test(code)&&/\\bprint\\s*\\(/.test(code)&&lines.length>=1;
+  return pattern.test(code)&&/\bprint\s*\(/.test(code)&&lines.length>=1;
  }
-
- const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const has=(re)=>re.test(code), printed=has(/\bprint\s*\(/);
  switch(i){
  case 0:return printed&&(code.match(/\bprint\s*\(/g)||[]).length>=3&&lines.length>=3;
