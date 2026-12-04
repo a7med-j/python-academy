@@ -21,6 +21,8 @@ jobs:
           node --check js/app.js
           node --check js/lessons.js
           node --check js/firebase-config.js
+      - name: Test curriculum structure and lesson task checks
+        run: node --test tests/curriculum.test.mjs
       - name: Validate Firebase JSON files
         run: |
           node -e "JSON.parse(require('fs').readFileSync('database.rules.json','utf8'))"
