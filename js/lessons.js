@@ -43,9 +43,9 @@ window.LESSON_SECTIONS = [
  {id:"collections-functions",title:"القسم الرابع: القوائم والدوال والمشروع",en:"Section 4: Lists, Functions & Project",items:[8,9,10,12,11],exam:true}
 ];
 window.LEARNING_LEVELS = [
- {id:"beginner",title:"المستوى الأول: المبتدئ",en:"Level 1: Beginner",description:"ابدأ من الصفر وتعلّم أساسيات Python خطوة بخطوة.",status:"available",sections:4,lessons:13},
- {id:"intermediate",title:"المستوى الثاني: المتوسط",en:"Level 2: Intermediate",description:"القواميس والملفات ومعالجة الأخطاء والبرمجة الكائنية.",status:"locked",sections:4,lessons:16},
- {id:"advanced",title:"المستوى الثالث: المتقدم",en:"Level 3: Advanced",description:"مشاريع حقيقية وقواعد بيانات وواجهات وربط الخدمات.",status:"locked",sections:4,lessons:16}
+ {id:"beginner",title:"المستوى الأول: المبتدئ",en:"Level 1: Beginner",description:"ابدأ من الصفر وتعلّم أساسيات Python خطوة بخطوة.",descriptionEn:"Start from zero and learn Python fundamentals step by step.",status:"available",sections:4,lessons:13},
+ {id:"intermediate",title:"المستوى الثاني: المتوسط",en:"Level 2: Intermediate",description:"القواميس والملفات ومعالجة الأخطاء والبرمجة الكائنية.",descriptionEn:"Dictionaries, files, error handling and object-oriented programming.",status:"locked",sections:4,lessons:16},
+ {id:"advanced",title:"المستوى الثالث: المتقدم",en:"Level 3: Advanced",description:"مشاريع حقيقية وقواعد بيانات وواجهات وربط الخدمات.",descriptionEn:"Real projects, databases, application interfaces and service integrations.",status:"locked",sections:4,lessons:16}
 ];
 window.LESSONS.forEach((lesson,index)=>{lesson.id="beginner-"+index;lesson.level="beginner";});
 const lessonQuizzes = [
