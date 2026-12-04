@@ -74,6 +74,7 @@ test("a student can record each valid lesson once", async () => {
   await assertSucceeds(set(ref(db, "studentProgress/student-a/54"), true));
   await assertSucceeds(set(ref(db, "studentProgress/student-a/55"), true));
   await assertSucceeds(set(ref(db, "studentProgress/student-a/57"), true));
+  await assertSucceeds(set(ref(db, "studentProgress/student-a/58"), true));
   await assertSucceeds(get(ref(db, "studentProgress/student-a")));
 });
 
@@ -92,8 +93,8 @@ test("students cannot write another student's progress", async () => {
   await assertFails(get(ref(db, "studentProgress/student-b")));
 });
 
-test("lesson indexes outside 0 through 57 are rejected", async () => {
+test("lesson indexes outside 0 through 58 are rejected", async () => {
   const db = studentDb("student-a");
-  await assertFails(set(ref(db, "studentProgress/student-a/58"), true));
+  await assertFails(set(ref(db, "studentProgress/student-a/59"), true));
   await assertFails(set(ref(db, "studentProgress/student-a/-1"), true));
 });
