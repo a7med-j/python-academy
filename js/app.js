@@ -228,7 +228,7 @@ function syncNextLessonButton(){
  const button=$("nextLessonInlineBtn");
  const section=currentSection();
  const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
- if(button){button.disabled=!(alreadyDone||(taskPassed&&quizPassed));button.textContent=section?(lang==="ar"?"انتقل لاختبار القسم ←":"Go to section exam ←"):(lang==="ar"?"الدرس التالي ←":"Next lesson ←");}
+ if(button){button.disabled=!(alreadyDone||(taskPassed&&quizPassed));button.textContent=section&&!sectionExamPassed?(lang==="ar"?"انتقل لاختبار القسم ←":"Go to section exam ←"):(lang==="ar"?"الدرس التالي ←":"Next lesson ←");}
 }
 function showLesson(i){
  if(!isLessonUnlocked(i)){alert(lang==="ar"?"أكمل الدرس السابق أولاً لفتح هذا الدرس.":"Complete the previous lesson to unlock this one.");return}
@@ -242,7 +242,7 @@ function showLesson(i){
  $("codeDetails").innerHTML=explainCode(l.example);
  $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").textContent=l.task;
  $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[name^='quiz-']").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;syncNextLessonButton();const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
- $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";}));
+ $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");
  $("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";
  const alreadyDone=(profile.completedLessons||[]).includes(i);
@@ -415,7 +415,7 @@ $("nextLessonInlineBtn").onclick=()=>{
  const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
  if(!alreadyDone&&(!taskPassed||!quizPassed))return;
  const section=currentSection();
- if(section){const panel=$("sectionExamPanel");if(panel){panel.scrollIntoView({behavior:"smooth",block:"start"});const first=panel.querySelector("input[type=radio]");if(first)setTimeout(()=>first.focus({preventScroll:true}),450);}return;}
+ if(section&&!sectionExamPassed){const panel=$("sectionExamPanel");if(panel){panel.scrollIntoView({behavior:"smooth",block:"start"});const first=panel.querySelector("input[type=radio]");if(first)setTimeout(()=>first.focus({preventScroll:true}),450);}return;}
  if(alreadyDone){
   const order=lessonOrder(),nextIndex=order[order.indexOf(currentLesson)+1];
   if(nextIndex!==undefined){
