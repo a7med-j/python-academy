@@ -53,7 +53,8 @@ test("every lesson has complete learning content and at least three valid questi
   for (const [index, lesson] of LESSONS.entries()) {
     assert.ok(lesson.title && lesson.en && lesson.desc && lesson.task && lesson.example, `lesson ${index} is incomplete`);
     assert.ok(Array.isArray(lesson.learn) && lesson.learn.length >= 3, `lesson ${index} has too few learning points`);
-    assert.ok(Array.isArray(lesson.quiz) && lesson.quiz.length >= 3, `lesson ${index} has too few quiz questions`);
+    assert.ok(Array.isArray(lesson.quiz) && lesson.quiz.length >= 5, `lesson ${index} has fewer than five quiz questions`);
+    assert.notEqual(lesson.example.trim(), lesson.code.trim(), `lesson ${index} repeats its example as the practice code`);
     assert.equal(new Set(lesson.quiz.map(q => q.q.trim())).size, lesson.quiz.length, `lesson ${index} has duplicate questions`);
     for (const question of lesson.quiz) {
       assert.equal(question.o.length, 3, `lesson ${index} question must have three choices`);
