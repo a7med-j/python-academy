@@ -28,7 +28,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$lessonIndex": {
-          ".write": "auth != null && auth.uid === $uid && $lessonIndex.matches(/^(0|1|2|3|4|5|6|7|8|9|10|11)$/) && !data.exists() && newData.val() === true",
+          ".write": "auth != null && auth.uid === $uid && $lessonIndex.matches(/^(0|1|2|3|4|5|6|7|8|9|10|11|12)$/) && !data.exists() && newData.val() === true",
           ".validate": "newData.isBoolean() && newData.val() === true"
         }
       }
