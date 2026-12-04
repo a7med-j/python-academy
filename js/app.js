@@ -179,18 +179,15 @@ function renderLessons(){
  if(!$("lessonGrid"))return;
  const done=profile.completedLessons||[],order=lessonOrder(),levels=window.LEARNING_LEVELS||[],sections=window.LESSON_SECTIONS||[];
  const unlocked=(level,index)=>index===0||(level.requires||[]).every(item=>done.includes(item));
- const levelCards=$("levelCards"),grid=$("lessonGrid"),nav=$("courseNavigation");
- const back=$("courseBackBtn");
- levelCards.classList.toggle("hidden",selectedLevel!==null);
- nav.classList.toggle("hidden",selectedLevel===null);
- grid.classList.toggle("hidden",selectedLevel===null);
+ const levelsPage=$("levelsPage"),sectionsPage=$("sectionsPage"),lessonsPage=$("lessonsPage"),workspace=$("lessonWorkspace");
+ const hideAll=()=>{levelsPage.classList.add("hidden");sectionsPage.classList.add("hidden");lessonsPage.classList.add("hidden");workspace.classList.add("hidden");};
  if(selectedLevel===null){
-  selectedSection=null;nav.classList.add("hidden");grid.innerHTML="";
-  levelCards.innerHTML=levels.map((level,i)=>{
+  selectedSection=null;hideAll();levelsPage.classList.remove("hidden");
+  $("levelCards").innerHTML=levels.map((level,i)=>{
    const locked=!unlocked(level,i),required=level.requires||[],count=required.filter(item=>done.includes(item)).length;
    return "<button type='button' class='level-card "+(locked?"level-locked":"level-current")+"' data-level='"+i+"' "+(locked?"disabled":"")+"><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3><p>"+escapeHtml(lang==="ar"?level.description:(level.descriptionEn||level.description))+"</p><div class='level-meta'>"+(locked?(lang==="ar"?"أكمل المستوى السابق لفتحه":"Complete the previous level to unlock"):(lang==="ar"?"اضغط لعرض الأقسام":"Tap to view sections"))+" · "+count+"/"+required.length+"</div></button>";
   }).join("");
-  levelCards.querySelectorAll("[data-level]").forEach(button=>button.addEventListener("click",()=>{
+  $("levelCards").querySelectorAll("[data-level]").forEach(button=>button.addEventListener("click",()=>{
    const index=Number(button.dataset.level);if(!levels[index]||!unlocked(levels[index],index))return;
    selectedLevel=index;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});
   }));
@@ -201,39 +198,36 @@ function renderLessons(){
  const allowed=new Set(level.requires||[]);
  const visible=sections.filter(section=>section.items.some(index=>allowed.has(index)));
  if(selectedSection===null){
-  $("courseNavigationTitle").textContent=lang==="ar"?level.title:level.en;
-  $("courseNavigationSubtitle").textContent=lang==="ar"?"اختر القسم الذي تريد البدء به.":"Choose a section to begin.";
-  grid.innerHTML=visible.map(section=>{
+  hideAll();sectionsPage.classList.remove("hidden");
+  $("sectionsPageTitle").textContent=lang==="ar"?level.title:level.en;
+  $("sectionsGrid").innerHTML=visible.map(section=>{
    const items=section.items.filter(i=>allowed.has(i)),finished=items.filter(i=>done.includes(i)).length,complete=finished===items.length;
    return "<button type='button' class='course-section section-select-card' data-section='"+escapeHtml(section.id)+"'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?section.title:section.en)+"</h3><p>"+finished+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(complete?"section-done":"")+"'>"+(complete?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"عرض الدروس ←":"View lessons →"))+"</span></div></button>";
   }).join("");
-  grid.querySelectorAll("[data-section]").forEach(button=>button.addEventListener("click",()=>{
+  $("sectionsGrid").querySelectorAll("[data-section]").forEach(button=>button.addEventListener("click",()=>{
    selectedSection=button.dataset.section;renderLessons();window.scrollTo({top:0,behavior:"smooth"});
   }));
- }else{
-  const section=visible.find(item=>item.id===selectedSection);
-  if(!section){selectedSection=null;renderLessons();return}
-  $("courseNavigationTitle").textContent=lang==="ar"?section.title:section.en;
-  $("courseNavigationSubtitle").textContent=lang==="ar"?"اختر درساً للمتابعة بالترتيب.":"Choose a lesson and continue in order.";
-  const items=section.items.filter(index=>allowed.has(index)).map(index=>({lesson:window.LESSONS[index],index})).filter(x=>x.lesson);
-  const sectionDone=items.every(x=>done.includes(x.index));
-  grid.innerHTML="<section class='course-section'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?"دروس القسم":"Section lessons")+"</h3><p>"+items.filter(x=>done.includes(x.index)).length+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(sectionDone?"section-done":"")+"'>"+(sectionDone?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"اختبار في نهاية القسم":"Section exam at the end"))+"</span></div><div class='section-lessons'>"+items.map(({lesson,index})=>{
-   const isDone=done.includes(index),canOpen=isLessonUnlocked(index);
-   return "<button class='lesson-card "+(!canOpen?"lesson-locked":"")+"' data-lesson='"+index+"' "+(!canOpen?"disabled":"")+"><span class='lesson-number'>"+String(order.indexOf(index)+1).padStart(2,"0")+"</span><h3>"+escapeHtml(lang==="ar"?lesson.title:lesson.en)+"</h3><p>"+escapeHtml(lesson.desc)+"</p><span class='lesson-meta'><span>"+escapeHtml(lesson.time)+"</span><b class='"+(isDone?"done":"")+"'>"+(isDone?"✓ "+t("done"):(!canOpen?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):t("start")))+"</b></span></button>";
-  }).join("")+"</div></section>";
-  grid.querySelectorAll("[data-lesson]").forEach(button=>button.addEventListener("click",()=>showLesson(Number(button.dataset.lesson))));
+  return;
  }
+ const section=visible.find(item=>item.id===selectedSection);
+ if(!section){selectedSection=null;renderLessons();return}
+ hideAll();lessonsPage.classList.remove("hidden");
+ $("lessonsPageTitle").textContent=lang==="ar"?section.title:section.en;
+ const items=section.items.filter(index=>allowed.has(index)).map(index=>({lesson:window.LESSONS[index],index})).filter(x=>x.lesson);
+ const sectionDone=items.every(x=>done.includes(x.index));
+ $("lessonGrid").innerHTML="<section class='course-section'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?"دروس القسم":"Section lessons")+"</h3><p>"+items.filter(x=>done.includes(x.index)).length+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(sectionDone?"section-done":"")+"'>"+(sectionDone?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"اختبار في نهاية القسم":"Section exam at the end"))+"</span></div><div class='section-lessons'>"+items.map(({lesson,index})=>{
+  const isDone=done.includes(index),canOpen=isLessonUnlocked(index);
+  return "<button class='lesson-card "+(!canOpen?"lesson-locked":"")+"' data-lesson='"+index+"' "+(!canOpen?"disabled":"")+"><span class='lesson-number'>"+String(order.indexOf(index)+1).padStart(2,"0")+"</span><h3>"+escapeHtml(lang==="ar"?lesson.title:lesson.en)+"</h3><p>"+escapeHtml(lesson.desc)+"</p><span class='lesson-meta'><span>"+escapeHtml(lesson.time)+"</span><b class='"+(isDone?"done":"")+"'>"+(isDone?"✓ "+t("done"):(!canOpen?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):t("start")))+"</b></span></button>";
+ }).join("")+"</div></section>";
+ $("lessonGrid").querySelectorAll("[data-lesson]").forEach(button=>button.addEventListener("click",()=>showLesson(Number(button.dataset.lesson))));
 }
-$("courseBackBtn").onclick=()=>{
- if(selectedSection!==null)selectedSection=null;
- else selectedLevel=null;
- renderLessons();window.scrollTo({top:0,behavior:"smooth"});
-};
+$("backToLevelsBtn").onclick=()=>{selectedLevel=null;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
+$("backToSectionsBtn").onclick=()=>{selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
 function showLesson(i){
  if(!isLessonUnlocked(i)){alert(lang==="ar"?"أكمل الدرس السابق أولاً لفتح هذا الدرس.":"Complete the previous lesson to unlock this one.");return}
  currentLesson=i;taskPassed=false;quizPassed=false;
  const l=window.LESSONS[i];
- $("lessonWorkspace").classList.remove("hidden");
+ $("levelsPage").classList.add("hidden");$("sectionsPage").classList.add("hidden");$("lessonsPage").classList.add("hidden");$("lessonWorkspace").classList.remove("hidden");
  $("lessonTitle").textContent=lang==="ar"?l.title:l.en;
  $("lessonDescription").textContent=l.desc;
  $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+escapeHtml(x)+"</li>").join("")+"</ul>";
@@ -295,7 +289,7 @@ function checkLessonQuiz(){
  $("completeLesson").disabled=!taskPassed||!quizPassed||alreadyDone;
  if(taskPassed&&quizPassed&&!alreadyDone)$("completeLesson").textContent=t("markComplete");
 }
-$("closeLesson").onclick=()=>{$("lessonWorkspace").classList.add("hidden");renderLessons();$("lessonGrid").scrollIntoView({behavior:"smooth",block:"start"})};
+$("closeLesson").onclick=()=>{ $("lessonWorkspace").classList.add("hidden");renderLessons();window.scrollTo({top:0,behavior:"smooth"}); };
 function friendlyPythonError(raw){
  const msg=String(raw||"");
  const nameMatch=msg.match(/NameError:\s*name\s+['"]([^'"]+)['"]\s+is not defined/i);
@@ -370,11 +364,7 @@ $("nextLessonBtn").onclick=()=>{
  const order=lessonOrder(),nextIndex=order.find(index=>!(profile.completedLessons||[]).includes(index));
  if(nextIndex!==undefined){
   const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.requires||[]).includes(nextIndex));
-  if(nextLevel>=0&&nextLevel!==selectedLevel){
-   $("lessonWorkspace").classList.add("hidden");selectedLevel=nextLevel;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});
-  }else{
-   showLesson(nextIndex);$("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  if(nextLevel>=0){selectedLevel=nextLevel;const nextSection=(window.LESSON_SECTIONS||[]).find(section=>section.items.includes(nextIndex));selectedSection=nextSection?nextSection.id:null;showLesson(nextIndex);window.scrollTo({top:0,behavior:"smooth"});}
  }
 };
 $("homeAfterLessonBtn").onclick=()=>{
