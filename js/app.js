@@ -298,6 +298,17 @@ function renderLessons(){
 $("backToLevelsBtn").onclick=()=>{selectedLevel=null;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
 $("backToSectionsBtn").onclick=()=>{selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
 function currentSection(){return (window.LESSON_SECTIONS||[]).find(item=>item.items[item.items.length-1]===currentLesson)||null;}
+function syncCompletionButton(){
+ const button=$("completeLesson");
+ if(!button)return;
+ const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
+ const section=currentSection();
+ const ready=taskPassed&&quizPassed&&(!section||sectionExamPassed);
+ button.disabled=alreadyDone||!ready;
+ if(alreadyDone)button.textContent=lang==="ar"?"الدرس مكتمل":"Lesson completed";
+ else if(ready)button.textContent=t("markComplete");
+ else button.textContent=lang==="ar"?"اجتز المهمة والاختبار أولاً":"Pass the task and quiz first";
+}
 function syncNextLessonButton(){
  const button=$("nextLessonInlineBtn");
  const section=currentSection();
@@ -306,7 +317,7 @@ function syncNextLessonButton(){
 }
 function showLesson(i){
  if(!isLessonUnlocked(i)){alert(lang==="ar"?"أكمل الدرس السابق أولاً لفتح هذا الدرس.":"Complete the previous lesson to unlock this one.");return}
- currentLesson=i;taskPassed=false;quizPassed=false;sectionExamPassed=false;syncNextLessonButton();
+ currentLesson=i;taskPassed=false;quizPassed=false;sectionExamPassed=false;syncCompletionButton();syncNextLessonButton();
  const l=window.LESSONS[i];
  $("levelsPage").classList.add("hidden");$("sectionsPage").classList.add("hidden");$("lessonsPage").classList.add("hidden");$("lessonWorkspace").classList.remove("hidden");
  $("lessonTitle").textContent=lang==="ar"?l.title:l.en;
@@ -319,9 +330,7 @@ function showLesson(i){
  $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");
  $("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";
- const alreadyDone=(profile.completedLessons||[]).includes(i);
- $("completeLesson").disabled=true;
- $("completeLesson").textContent=alreadyDone?(lang==="ar"?"الدرس مكتمل":"Lesson completed"):(lang==="ar"?"اجتز المهمة والاختبار أولاً":"Pass the task and quiz first");
+ syncCompletionButton();
  $("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function checkLessonQuiz(){
@@ -368,10 +377,8 @@ function checkLessonQuiz(){
  }else{
   quizPassed=!lessonResult.missing&&lessonResult.correct===questions.length;
  }
- const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
- $("completeLesson").disabled=!taskPassed||!quizPassed||(!!section&&!sectionExamPassed)||alreadyDone;
+ syncCompletionButton();
  syncNextLessonButton();
- if(taskPassed&&quizPassed&&!alreadyDone)$("completeLesson").textContent=t("markComplete");
 }
 $("closeLesson").onclick=()=>{ $("lessonWorkspace").classList.add("hidden");renderLessons();window.scrollTo({top:0,behavior:"smooth"}); };
 function friendlyPythonError(raw){
@@ -413,19 +420,18 @@ $("runTask").onclick=async()=>{
  const b=$("runTask"),code=$("taskEditor").value.trim();b.disabled=true;
  if(!code){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
  const r=await executePython(code,$("taskOutput"));
- if(!r.ok){taskPassed=false;syncNextLessonButton();$("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\n\n":"Not quite yet. Here is the error explained:\n\n")+friendlyPythonError(r.output);$("completeLesson").disabled=true;b.disabled=false;return}
+ if(!r.ok){taskPassed=false;syncCompletionButton();syncNextLessonButton();$("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\n\n":"Not quite yet. Here is the error explained:\n\n")+friendlyPythonError(r.output);$("completeLesson").disabled=true;b.disabled=false;return}
  taskPassed=validateLesson(currentLesson,code,r.output);
  const feedback=taskPassed
   ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
   :(lang==="ar"?"✗ لم تجتز المهمة بعد.\n"+taskHint(currentLesson):"✗ Task not passed yet.\n"+taskHint(currentLesson));
  $("taskOutput").textContent=r.output+"\n\n"+feedback;
- $("completeLesson").disabled=!taskPassed||!quizPassed||(!!currentSection()&&!sectionExamPassed)||(profile.completedLessons||[]).includes(currentLesson);
+ syncCompletionButton();
  syncNextLessonButton();
- if(taskPassed&&quizPassed)$("completeLesson").textContent=t("markComplete");
  b.disabled=false;
 };
-$("resetTask").onclick=()=>{$("taskEditor").value="";taskPassed=false;syncNextLessonButton();$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
-$("taskEditor").addEventListener("input",()=>{taskPassed=false;$("completeLesson").disabled=true;syncNextLessonButton()});
+$("resetTask").onclick=()=>{$("taskEditor").value="";taskPassed=false;syncCompletionButton();syncNextLessonButton();$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
+$("taskEditor").addEventListener("input",()=>{taskPassed=false;syncCompletionButton();syncNextLessonButton()});
 function showLessonCongratulations(){
  const order=lessonOrder();const finalLesson=order.every(index=>(profile.completedLessons||[]).includes(index));
  $("congratsTitle").textContent=finalLesson
