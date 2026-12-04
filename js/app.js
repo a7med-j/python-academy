@@ -158,7 +158,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<"
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/"+window.LESSONS.length}
 function lessonOrder(){return window.LESSON_ORDER||window.LESSONS.map((_,i)=>i)}
-function isLessonUnlocked(index){const order=lessonOrder(),position=order.indexOf(index);if(position<=0)return true;return (profile.completedLessons||[]).includes(order[position-1])}
+function isLessonUnlocked(index){const order=lessonOrder(),position=order.indexOf(index),done=profile.completedLessons||[];if(done.includes(index)||position<=0)return true;return done.includes(order[position-1])}
 function renderQuiz(lesson){
  const questions=lesson.quiz||[];
  const title=questions.length>1?(lang==="ar"?"اختبار الدرس واختبار القسم":"Lesson & section exam"):(lang==="ar"?"اختبر فهمك":"Check your understanding");
