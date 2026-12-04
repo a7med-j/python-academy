@@ -120,3 +120,37 @@ body.modal-open{overflow:hidden}
 .congrats-actions button{width:100%;min-height:49px;font-size:14px}
 @keyframes congratsPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.lesson-congrats-card{padding:29px 20px;border-radius:20px}.congrats-icon{width:68px;height:68px}}
+
+/* Structured learning paths, course sections and lesson assessments */
+.level-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 32px}
+.level-card{padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#17283e,#101c2d);min-width:0}
+.level-current{border-color:#5eead477;box-shadow:0 12px 34px #5eead40b}
+.level-locked{opacity:.76;background:linear-gradient(145deg,#182337,#111a29)}
+.level-card-top,.level-meta,.course-section-head,.quiz-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.level-number{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#5eead41a;color:var(--cyan);font:800 14px Inter}
+.level-status{font-size:11px;color:var(--cyan)}
+.level-locked .level-status{color:#aab8ca}
+.level-card h3{font-size:16px;margin:15px 0 8px}
+.level-card p{font-size:12px;line-height:1.9;color:var(--muted);min-height:46px;margin:0 0 14px}
+.level-meta{padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:#9aabc1}
+.course-section{margin:28px 0 36px}
+.course-section-head{margin-bottom:14px}
+.course-section-head h3{margin:0 0 5px;font-size:17px}
+.course-section-head p{margin:0;color:var(--muted);font-size:11px}
+.section-progress{font-size:11px;color:#d9c58b;background:#d9c58b12;border-radius:20px;padding:7px 11px;white-space:nowrap}
+.section-progress.section-done{color:var(--cyan);background:#5eead414}
+.section-lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lesson-card.lesson-locked{opacity:.42;cursor:not-allowed;transform:none}
+.lesson-card:disabled{pointer-events:none}
+.lesson-quiz{margin-top:18px;padding:17px;border:1px solid #5eead444;border-radius:14px;background:#071827}
+.quiz-heading h3{margin:0;color:var(--cyan);font-size:15px}
+.quiz-heading span{font-size:11px;color:var(--muted)}
+.quiz-question{border:0;border-top:1px solid #ffffff12;padding:14px 0 5px;margin:14px 0 0;min-width:0}
+.quiz-question legend{padding:0 0 9px;color:#e3edf8;font-size:13px;line-height:1.8;font-weight:700}
+.quiz-option{display:flex;align-items:center;gap:9px;padding:8px 10px;margin:6px 0;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05;color:#c7d5e8;font-size:12px;cursor:pointer}
+.quiz-option input{width:16px;height:16px;margin:0;accent-color:#5eead4;flex:0 0 auto}
+.quiz-option:has(input:checked){border-color:#5eead477;background:#5eead410}
+.quiz-submit{margin-top:12px}
+.quiz-feedback{font-size:12px;line-height:1.9;color:#b9d8ce;white-space:pre-wrap;margin:12px 0 0}
+@media(max-width:850px){.level-cards{grid-template-columns:1fr}.level-card p{min-height:0}.section-lessons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.section-lessons{grid-template-columns:1fr}.course-section-head{align-items:flex-start;flex-direction:column}.level-card{padding:17px}}
