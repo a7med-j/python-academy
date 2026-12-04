@@ -169,7 +169,7 @@ function renderLessons(){
  const done=profile.completedLessons||[],order=lessonOrder();
  if($("levelCards"))$("levelCards").innerHTML=(window.LEARNING_LEVELS||[]).map((level,i)=>{
   const locked=level.status!=="available";
-  return "<article class='level-card "+(locked?"level-locked":"level-current")+"'><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 قيد الإعداد":"🔒 Coming soon"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3><p>"+escapeHtml(level.description)+"</p><div class='level-meta'><span>"+level.sections+" "+(lang==="ar"?"أقسام":"sections")+"</span><span>"+level.lessons+" "+(lang==="ar"?"درساً":"lessons")+"</span></div></article>";
+  return "<article class='level-card "+(locked?"level-locked":"level-current")+"'><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 قيد الإعداد":"🔒 Coming soon"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3><p>"+escapeHtml(lang==="ar"?level.description:(level.descriptionEn||level.description))+"</p><div class='level-meta'>"+(locked?(lang==="ar"?"محتوى المستوى قيد الإعداد":"Course content is being prepared"):level.sections+" "+(lang==="ar"?"أقسام":"sections")+" · "+level.lessons+" "+(lang==="ar"?"درساً":"lessons"))+"</div></article>";
  }).join("");
  $("lessonGrid").innerHTML=(window.LESSON_SECTIONS||[]).map(section=>{
   const items=section.items.map(index=>({lesson:window.LESSONS[index],index})).filter(x=>x.lesson);
