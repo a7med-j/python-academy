@@ -15,12 +15,12 @@ test("the three courses have the published lesson and section counts", () => {
   assert.deepEqual(
     LEARNING_LEVELS.map(({ id, lessons, sections }) => [id, lessons, sections]),
     [
-      ["beginner", 25, 6],
+      ["beginner", 26, 6],
       ["intermediate", 20, 7],
       ["advanced", 13, 7]
     ]
   );
-  assert.equal(LESSONS.length, 58);
+  assert.equal(LESSONS.length, 59);
   assert.equal(LESSONS[8].level, "beginner");
   assert.ok(LEARNING_LEVELS[0].lessonIds.includes(8));
   assert.ok(!LEARNING_LEVELS[1].lessonIds.includes(8));
@@ -34,7 +34,7 @@ test("beginner foundations are taught before later topics and accept student-cho
   assert.equal(LESSONS[1].taskValidator, "variablesBasic");
   assert.equal(LESSONS[1].task.includes("name و age و city"), false);
   assert.deepEqual(LESSON_SECTIONS[1].items.slice(-1), [44]);
-  assert.deepEqual(LESSON_SECTIONS[2].items, [4, 5, 46]);
+  assert.deepEqual(LESSON_SECTIONS[2].items, [5, 58, 4, 46]);
 });
 
 test("every lesson belongs to exactly one section and one course", () => {
@@ -140,6 +140,9 @@ test("each displayed code example satisfies its lesson task checker", () => {
   assert.equal(validateLesson(49, "a = 12\nb = 5\nprint(a - b)", simulatedOutput), true);
   assert.equal(validateLesson(49, "a = 12\nb = 5\nprint(a + b)", simulatedOutput), false);
 
+  assert.equal(validateLesson(5, "a = 4\nb = 2\nprint(a > b)\nprint(a < b)\nprint(a == b)", simulatedOutput), true);
+  assert.equal(validateLesson(58, "age = 20\nready = True\nprint(age > 18 and ready)\nprint(age < 18 or ready)\nprint(not ready)", simulatedOutput), true);
+  assert.equal(validateLesson(58, "age = 20\nready = True\nprint(age > 18)", simulatedOutput), false);
   const variablesIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "variablesBasic");
   const alternateVariableNames = 'learner = "Sara"\\nmark = 95\\nplace = "Yanbu"\\nprint(learner)\\nprint(mark)\\nprint(place)';
   assert.equal(validateLesson(variablesIndex, alternateVariableNames, "Sara\\n95\\nYanbu"), true);
