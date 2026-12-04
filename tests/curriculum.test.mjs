@@ -207,3 +207,18 @@ test("all lesson Python examples have valid Python syntax", () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test("mixed Arabic and Python lesson text uses isolated bidirectional rendering", () => {
+  const appSource = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+  const cssSource = readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(appSource, /function formatLessonText/);
+  assert.match(appSource, /lesson-inline-code/);
+  assert.match(appSource, /formatLessonText\(q\.q\)/);
+  assert.match(appSource, /formatLessonText\(option\)/);
+  assert.match(appSource, /formatLessonText\(l\.task\)/);
+  assert.match(appSource, /code-line-ltr/);
+  assert.match(cssSource, /lesson-inline-code/);
+  assert.match(cssSource, /unicode-bidi:\s*isolate/);
+  assert.match(cssSource, /#taskEditor/);
+});
