@@ -369,8 +369,12 @@ $("nextLessonBtn").onclick=()=>{
  closeLessonCongratulations();
  const order=lessonOrder(),nextIndex=order.find(index=>!(profile.completedLessons||[]).includes(index));
  if(nextIndex!==undefined){
-  showLesson(nextIndex);
-  $("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
+  const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.requires||[]).includes(nextIndex));
+  if(nextLevel>=0&&nextLevel!==selectedLevel){
+   $("lessonWorkspace").classList.add("hidden");selectedLevel=nextLevel;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});
+  }else{
+   showLesson(nextIndex);$("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
+  }
  }
 };
 $("homeAfterLessonBtn").onclick=()=>{
