@@ -107,6 +107,21 @@ test("each displayed code example satisfies its lesson task checker", () => {
     );
   }
 
+  const arithmeticProgram = [
+    "participants = 23",
+    "capacity = 10",
+    "ticket_cost = 12",
+    "total = participants * ticket_cost + 80 - 20",
+    "share = total / 2",
+    "full_groups = participants // capacity",
+    "leftover = participants % capacity",
+    "area = 4 ** 2",
+    'print("الإجمالي:", total)',
+    "print(share, full_groups, leftover, area)"
+  ].join("\n");
+  assert.equal(validateLesson(2, arithmeticProgram, simulatedOutput), true);
+  assert.equal(validateLesson(2, "x = 2\\ny = 3\\nprint(x + y)", simulatedOutput), false);
+
   const flexibleTaskIndex = LESSONS.findIndex(lesson => lesson.taskValidator === "formattedNameScore");
   assert.ok(flexibleTaskIndex >= 0, "formatted name/grade task validator is configured");
   const userStyleSolution = 'name = "احمد"\nscore = 40\n# عرض الاسم والدرجة\nprint(f"اسمي {name} ودرجتي {score} درجة")';
