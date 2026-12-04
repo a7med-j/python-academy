@@ -222,7 +222,7 @@ function formatLessonText(value){
  let html=escapeHtml(value);
  // Unicode LTR isolate marks are preserved by the browser's bidi algorithm,
  // even inside RTL paragraphs and across different Android browser engines.
- const isolateLTR=text=>"\u2066"+text+"\u2069";
+ const isolateLTR=text=>"<bdi class='lesson-inline-code' dir='ltr'>\u2066"+text+"\u2069</bdi>";
  html=html.replace(/\x60([^\x60]+)\x60/g,(_,match)=>isolateLTR(match));
  // Isolate Python calls (including their parentheses) as one left-to-right unit.
  const pythonCalls=/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)/g;
