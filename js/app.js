@@ -111,7 +111,8 @@ function taskHint(i){
  "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() ثم اطبع كل اسم باستخدام for.",
  "أنشئ دالة تستقبل رقمين وتعيد حاصل ضربهما باستخدام return.",
  "أنشئ متغيرين للاسم الأول واسم العائلة، وادمجهما، ثم اطبع الاسم الكامل بالأحرف الكبيرة والصغيرة.",
- "أنشئ برنامجاً من ثلاثة أسئلة واجمع نقطة لكل إجابة صحيحة."
+ "أنشئ برنامجاً من ثلاثة أسئلة واجمع نقطة لكل إجابة صحيحة.",
+ "أنشئ قائمة بأسعار خمسة منتجات، وخزّن المتوسط في average، ثم اطبع max وmin وsum وlen والمتوسط."
  ];
  const en=[
  "Print your name, age and hobby on three separate lines using print().",
@@ -125,7 +126,8 @@ function taskHint(i){
  "Create a list with at least five names, append one name, then print each name using for.",
  "Create a function that accepts two numbers and returns their product.",
  "Create first and last name variables, combine them, then print the full name in uppercase and lowercase.",
- "Create a three-question program and add one point for each correct answer."
+ "Create a three-question program and add one point for each correct answer.",
+ "Create a list of five product prices, store the average in average, then print max, min, sum, len and the average."
  ];
  return (lang==="ar"?ar:en)[i]||"راجع المطلوب وحاول مرة أخرى.";
 }
@@ -145,7 +147,8 @@ function explainLine(line){
  if(/\bint\s*\(/.test(s))return lang==="ar"?"int() يحوّل القيمة إلى عدد صحيح حتى يمكن إجراء العمليات الحسابية.":"int() converts a value to an integer for arithmetic.";
  if(/\.append\s*\(/.test(s))return lang==="ar"?"append() تضيف عنصراً جديداً إلى نهاية القائمة.":"append() adds a new item to the end of a list.";
  if(/\brange\s*\(/.test(s))return lang==="ar"?"range() تنشئ تسلسلاً من الأرقام لاستخدامه غالباً مع حلقات for.":"range() creates a sequence of numbers, commonly used with for loops.";
- if(/\b(len|upper|lower)\s*\(|\.(upper|lower)\s*\(/.test(s))return lang==="ar"?"دالة أو طريقة لمعالجة النص أو معرفة عدد عناصره/حروفه.":"A function or method that processes text or measures its length.";
+ if(/\b(max|min|sum|len|abs|round|sorted)\s*\(/.test(s))return lang==="ar"?"استدعاء دالة جاهزة في Python لتنفيذ عملية محددة وإرجاع نتيجة يمكن تخزينها أو طباعتها.":"Calling a built-in Python function that returns a value you can store or print.";
+ if(/\.(upper|lower)\s*\(/.test(s))return lang==="ar"?"طريقة نصية تعيد النص بحروف إنجليزية كبيرة أو صغيرة.":"A string method that returns uppercase or lowercase text.";
  if(/^[A-Za-z_][\w]*\s*=/.test(s))return lang==="ar"?"إسناد قيمة إلى متغير: الاسم على اليسار والقيمة أو العملية على اليمين.":"Variable assignment: the name is on the left and its value or expression is on the right.";
  if(/^\s+/.test(line))return lang==="ar"?"سطر داخل كتلة برمجية؛ المسافة البادئة تحدد الأوامر التابعة للشرط أو الحلقة أو الدالة.":"Indented statement: indentation marks code belonging to a condition, loop, or function.";
  return lang==="ar"?"ينفذ هذا السطر تعبيراً أو عملية Python حسب الرموز والكلمات المستخدمة.":"This line evaluates a Python expression or operation.";
@@ -280,8 +283,9 @@ function closeLessonCongratulations(){
 }
 $("nextLessonBtn").onclick=()=>{
  closeLessonCongratulations();
- if(currentLesson<window.LESSONS.length-1){
-  showLesson(currentLesson+1);
+ const order=lessonOrder(),nextIndex=order[order.indexOf(currentLesson)+1];
+ if(nextIndex!==undefined){
+  showLesson(nextIndex);
   $("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
  }
 };
