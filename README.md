@@ -66,3 +66,15 @@ window.firebaseConfig = {
 - `js/lessons.js`: محتوى المستويات الثلاثة والأقسام والاختبارات.
 - `database.rules.json`: قواعد Realtime Database.
 - `firebase.json`: إعداد نشر القواعد عبر Firebase CLI.
+
+## النشر التلقائي إلى Firebase
+
+لتمكين النشر من GitHub، أضف سرّين في:
+GitHub repository → Settings → Secrets and variables → Actions → New repository secret.
+
+- `FIREBASE_PROJECT_ID`: قيمة `python-academy-6b23f`.
+- `FIREBASE_SERVICE_ACCOUNT`: محتوى ملف JSON لحساب خدمة لديه صلاحية نشر Firebase Hosting وتحديث Realtime Database Rules.
+
+لإنشاء ملف حساب الخدمة: Firebase Console → Project settings → Service accounts → Generate new private key. انسخ محتوى ملف JSON إلى السر `FIREBASE_SERVICE_ACCOUNT` ولا ترفع الملف إلى المستودع أو تشاركه في المحادثات.
+
+بعد إضافة السرّين، أي تحديث إلى فرع `main` يشغّل نشر Hosting وقواعد قاعدة البيانات معاً. إذا لم تكن الأسرار موجودة، ستظهر رسالة تحذير بأن النشر تم تخطيه.
