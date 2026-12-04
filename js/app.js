@@ -173,7 +173,7 @@ function renderQuiz(lesson){
   html+=sectionQuestions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='section-quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("");
   html+="<div class='quiz-feedback' id='sectionQuizFeedback' aria-live='polite'>"+(lang==="ar"?"هذا الاختبار يراجع أهم أفكار جميع دروس القسم.":"This exam reviews key ideas from every lesson in this section.")+"</div></section>";
  }
- html+="<button type='button' class='primary-btn quiz-submit' id='checkLessonQuiz'>"+(lang==="ar"?"تحقق من اختبار الدرس":"Check lesson quiz")+"</button>";
+ html+="<button type='button' class='primary-btn quiz-submit' id='checkLessonQuiz'>"+(lang==="ar"?(isSectionFinal?"تحقق من اختبار الدرس والقسم":"تحقق من اختبار الدرس"):(isSectionFinal?"Check lesson and section exams":"Check lesson quiz"))+"</button>";
  return html;
 }
 function renderLessons(){
