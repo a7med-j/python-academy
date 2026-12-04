@@ -1,8 +1,19 @@
 {
-  "database": { "rules": "database.rules.json" },
+  "database": {
+    "rules": "database.rules.json"
+  },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "database.rules.json", "README.md", "**/.*", "**/node_modules/**", ".github/**", "functions/**"],
+    "ignore": [
+      "firebase.json",
+      "database.rules.json",
+      "README.md",
+      "**/.*",
+      "**/node_modules/**",
+      ".github/**",
+      "functions/**",
+      "tests/**"
+    ],
     "cleanUrls": true,
     "trailingSlash": false
   }
