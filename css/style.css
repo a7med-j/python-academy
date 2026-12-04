@@ -154,3 +154,7 @@ body.modal-open{overflow:hidden}
 .quiz-feedback{font-size:12px;line-height:1.9;color:#b9d8ce;white-space:pre-wrap;margin:12px 0 0}
 @media(max-width:850px){.level-cards{grid-template-columns:1fr}.level-card p{min-height:0}.section-lessons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.section-lessons{grid-template-columns:1fr}.course-section-head{align-items:flex-start;flex-direction:column}.level-card{padding:17px}}
+
+/* The lesson grid now contains full-width section groups, each with its own card grid. */
+.lesson-grid{display:block}
+.course-section{display:block;width:100%}
