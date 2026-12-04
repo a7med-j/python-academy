@@ -91,7 +91,7 @@ function validateLesson(i,code,output){
  case 7:return has(/\bwhile\b/)&&has(/\bguess\s*=/)&&has(/\bsecret\s*=/)&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&printed&&lines.length>=1;
  case 8:{const list=code.match(/\w+\s*=\s*\[([^\]]*)\]/);return !!list&&list[1].split(",").filter(x=>x.trim()).length>=5&&has(/\.append\s*\(/)&&has(/\bfor\b/)&&printed&&lines.length>=5;}
  case 9:return has(/\bdef\s+\w+\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
- case 10:return has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;
+ case 10:return has(/\bfirst_name\s*=/)&&has(/\blast_name\s*=/)&&has(/\bfull_name\s*=/)&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;
  case 11:return has(/\bscore\s*=/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;
  case 12:return has(/\bmax\s*\(/)&&has(/\bmin\s*\(/)&&has(/\bsum\s*\(/)&&has(/\blen\s*\(/)&&has(/\baverage\s*=/)&&printed&&lines.length>=5;
  default:return false;
@@ -110,7 +110,7 @@ function taskHint(i){
  "أنشئ لعبة تخمين تستخدم while و input() و int().",
  "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() ثم اطبع كل اسم باستخدام for.",
  "أنشئ دالة تستقبل رقمين وتعيد حاصل ضربهما باستخدام return.",
- "أنشئ متغيراً للاسم واعرضه بالأحرف الكبيرة والصغيرة.",
+ "أنشئ متغيرين للاسم الأول واسم العائلة، وادمجهما، ثم اطبع الاسم الكامل بالأحرف الكبيرة والصغيرة.",
  "أنشئ برنامجاً من ثلاثة أسئلة واجمع نقطة لكل إجابة صحيحة."
  ];
  const en=[
@@ -124,7 +124,7 @@ function taskHint(i){
  "Create a guessing game using while, input() and int().",
  "Create a list with at least five names, append one name, then print each name using for.",
  "Create a function that accepts two numbers and returns their product.",
- "Create a name variable and display its uppercase and lowercase forms.",
+ "Create first and last name variables, combine them, then print the full name in uppercase and lowercase.",
  "Create a three-question program and add one point for each correct answer."
  ];
  return (lang==="ar"?ar:en)[i]||"راجع المطلوب وحاول مرة أخرى.";
