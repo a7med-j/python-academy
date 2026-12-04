@@ -227,7 +227,8 @@ function currentSection(){return (window.LESSON_SECTIONS||[]).find(item=>item.it
 function syncNextLessonButton(){
  const button=$("nextLessonInlineBtn");
  const section=currentSection();
- if(button){button.disabled=!(taskPassed&&quizPassed);button.textContent=section?(lang==="ar"?"انتقل لاختبار القسم ←":"Go to section exam ←"):(lang==="ar"?"الدرس التالي ←":"Next lesson ←");}
+ const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
+ if(button){button.disabled=!(alreadyDone||(taskPassed&&quizPassed));button.textContent=section?(lang==="ar"?"انتقل لاختبار القسم ←":"Go to section exam ←"):(lang==="ar"?"الدرس التالي ←":"Next lesson ←");}
 }
 function showLesson(i){
  if(!isLessonUnlocked(i)){alert(lang==="ar"?"أكمل الدرس السابق أولاً لفتح هذا الدرس.":"Complete the previous lesson to unlock this one.");return}
@@ -411,9 +412,18 @@ async function finishLesson(goToNext=false){
 }
 $("completeLesson").onclick=()=>finishLesson(false);
 $("nextLessonInlineBtn").onclick=()=>{
- if(!taskPassed||!quizPassed)return;
+ const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
+ if(!alreadyDone&&(!taskPassed||!quizPassed))return;
  const section=currentSection();
  if(section){const panel=$("sectionExamPanel");if(panel){panel.scrollIntoView({behavior:"smooth",block:"start"});const first=panel.querySelector("input[type=radio]");if(first)setTimeout(()=>first.focus({preventScroll:true}),450);}return;}
+ if(alreadyDone){
+  const order=lessonOrder(),nextIndex=order[order.indexOf(currentLesson)+1];
+  if(nextIndex!==undefined){
+   const levels=window.LEARNING_LEVELS||[],nextLevel=levels.findIndex(level=>(level.requires||[]).includes(nextIndex));
+   if(nextLevel>=0){selectedLevel=nextLevel;const nextSection=(window.LESSON_SECTIONS||[]).find(item=>item.items.includes(nextIndex));selectedSection=nextSection?nextSection.id:null;$("lessonWorkspace").classList.add("hidden");showLesson(nextIndex);window.scrollTo({top:0,behavior:"smooth"});}
+  }
+  return;
+ }
  finishLesson(true);
 };
 applyLanguage();
