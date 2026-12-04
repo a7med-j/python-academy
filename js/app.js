@@ -88,13 +88,13 @@ function validateLesson(i,code,output){
  case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
  case 5:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\band\b|\bor\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
  case 6:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bfor\b/)&&has(/\brange\s*\(/)&&printed&&lines.length>=10;
- case 7:return has(/\bwhile\b/)&&has(/\bguess\s*=/)&&has(/\bsecret\s*=/)&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\battempts\s*=/)&&has(/\battempts\s*\+=\s*1|attempts\s*=\s*attempts\s*\+\s*1/)&&has(/\bif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=1;
+ case 7:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(code);return has(/\bwhile\b/)&&assigned.length>=2&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&counterIncrement&&has(/\bif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=1;}
  case 8:{const list=code.match(/\w+\s*=\s*\[([^\]]*)\]/);return !!list&&list[1].split(",").filter(x=>x.trim()).length>=5&&has(/\.append\s*\(/)&&has(/\bfor\b/)&&printed&&lines.length>=5;}
  case 9:return has(/\bdef\s+\w+\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
- case 10:return has(/\bfirst_name\s*=/)&&has(/\blast_name\s*=/)&&has(/\bfull_name\s*=/)&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;
- case 11:return has(/\bscore\s*=/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;
+ case 10:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=3&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;}
+ case 11:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return assigned.length>=1&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;}
  case 12:return has(/\bmax\s*\(/)&&has(/\bmin\s*\(/)&&has(/\bsum\s*\(/)&&has(/\blen\s*\(/)&&has(/\baverage\s*=/)&&printed&&lines.length>=5;
- case 47:return has(/\binput\s*\(/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bfloat\s*\(/)&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/if\s+\w+\s*!=\s*0/)&&(code.match(/\bwhile\b/g)||[]).length>=2&&has(/\bbreak\b/)&&has(/\bguess\s*=/)&&has(/\bsecret\s*=/)&&has(/\battempts\s*=/)&&has(/\battempts\s*\+=\s*1/)&&has(/\bif\b/)&&has(/\belif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=2;
+ case 47:{const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(code);return has(/\binput\s*\(/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bfloat\s*\(/)&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/if\s+[A-Za-z_]\w*\s*!=\s*0/)&&(code.match(/\bwhile\b/g)||[]).length>=2&&has(/\bbreak\b/)&&counterIncrement&&has(/\bif\b/)&&has(/\belif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=2;}
  default:{const lesson=window.LESSONS[i];if(!lesson)return false;
  if(lesson.taskValidator==="formattedNameScore"){
   const assignments=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
