@@ -170,3 +170,72 @@ body.modal-open{overflow:hidden}
 .section-select-card .course-section-head{margin:0}
 .section-select-card h3{font-size:16px}
 @media(max-width:700px){.level-cards{grid-template-columns:1fr}.course-navigation{align-items:flex-start}.course-navigation .ghost-btn{white-space:nowrap}}
+
+
+/* Clear, high-contrast section selection cards */
+.section-select-card{
+  position:relative;
+  overflow:hidden;
+  min-height:142px;
+  padding:22px 24px;
+  border:1px solid #d8e2ed;
+  border-inline-start:6px solid var(--section-accent,#2878c7);
+  border-radius:18px;
+  background:linear-gradient(115deg,#ffffff 0%,#f3f7fb 100%);
+  color:#172b42;
+  box-shadow:0 7px 22px #06142618;
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+}
+.section-select-card:nth-child(4n+1){--section-accent:#1677b8;--section-soft:#e4f2fc;--section-ink:#155b8a}
+.section-select-card:nth-child(4n+2){--section-accent:#16866c;--section-soft:#e2f5ee;--section-ink:#12634f}
+.section-select-card:nth-child(4n+3){--section-accent:#8756bd;--section-soft:#f0e9fa;--section-ink:#674098}
+.section-select-card:nth-child(4n){--section-accent:#c17a24;--section-soft:#fff1df;--section-ink:#895316}
+.section-select-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--section-accent);
+  box-shadow:0 13px 28px #06142624;
+}
+.section-select-card .course-section-head{align-items:center;gap:18px}
+.section-select-card .course-section-head>div{min-width:0}
+.section-select-card h3{
+  margin:0 0 9px;
+  color:#172b42;
+  font-size:18px;
+  font-weight:700;
+}
+.section-select-card .course-section-head p{
+  margin:0;
+  color:#53677e;
+  font-size:13px;
+  font-weight:500;
+}
+.section-select-card .section-progress{
+  flex:0 0 auto;
+  padding:9px 13px;
+  border:1px solid color-mix(in srgb,var(--section-accent) 22%,white);
+  border-radius:12px;
+  background:var(--section-soft);
+  color:var(--section-ink);
+  font-size:12px;
+  font-weight:700;
+}
+.section-select-card .section-progress.section-done{
+  border-color:#b9e5d3;
+  background:#e1f5eb;
+  color:#146344;
+}
+.course-navigation h2{color:#f5f8ff;font-weight:700}
+.course-navigation p{color:#bdcadb}
+#courseBackBtn{
+  border:1px solid #8fa5bf;
+  background:#ffffff14;
+  color:#f5f8ff;
+  font-weight:700;
+}
+#courseBackBtn:hover{background:#ffffff24;border-color:#d2e2f5}
+@media(max-width:520px){
+  .section-select-card{min-height:0;padding:18px 16px}
+  .section-select-card .course-section-head{align-items:flex-start;flex-direction:column}
+  .section-select-card .section-progress{align-self:flex-start}
+  .section-select-card h3{font-size:16px}
+}
