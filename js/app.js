@@ -88,6 +88,15 @@ function validateLesson(i,code,output){
   const assignedResultIsPrinted=[...executable.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$/gm)].some(match=>pattern.test(match[2])&&printArguments.some(argument=>new RegExp("\\b"+match[1]+"\\b").test(argument)));
   return (expressionIsPrinted||assignedResultIsPrinted)&&printArguments.length>0&&lines.length>=1;
  }
+ if(microLesson?.taskValidator==="calculatorProject"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
+  return /\bwhile\b/.test(clean)&&([...clean.matchAll(/\binput\s*\(/g)].length>=3)&&/\bfloat\s*\(/.test(clean)&&/\bbreak\b/.test(clean)&&/\bif\b/.test(clean)&&/\belif\b/.test(clean)&&/\+/.test(clean)&&/-/.test(clean)&&/(?<!\*)\*(?!\*)/.test(clean)&&/(?<!\/)\/(?!\/)/.test(clean)&&/if\s+[A-Za-z_]\w*\s*!=\s*0/.test(clean)&&/\bprint\s*\(/.test(clean)&&lines.length>=1;
+ }
+ if(microLesson?.taskValidator==="guessingGameProject"){
+  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
+  const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(clean);
+  return /\bwhile\b/.test(clean)&&/\binput\s*\(/.test(clean)&&/\bint\s*\(/.test(clean)&&counterIncrement&&/\bif\b/.test(clean)&&/\belif\b/.test(clean)&&/[<>]/.test(clean)&&/\bprint\s*\(/.test(clean)&&lines.length>=1;
+ }
  if(microLesson?.taskValidator==="comparisonOperators"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
   const operators=clean.match(/==|!=|>=|<=|(?<![=!<>])>|(?<![=!<>])</g)||[];
@@ -137,7 +146,7 @@ function validateLesson(i,code,output){
  case 10:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=3&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;}
  case 11:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return assigned.length>=1&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;}
  case 12:return has(/\bmax\s*\(/)&&has(/\bmin\s*\(/)&&has(/\bsum\s*\(/)&&has(/\blen\s*\(/)&&has(/\baverage\s*=/)&&printed&&lines.length>=5;
- case 47:{const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(code);return has(/\binput\s*\(/)&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bfloat\s*\(/)&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/if\s+[A-Za-z_]\w*\s*!=\s*0/)&&(code.match(/\bwhile\b/g)||[]).length>=2&&has(/\bbreak\b/)&&counterIncrement&&has(/\bif\b/)&&has(/\belif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=2;}
+ case 47:return false;
  default:{const lesson=window.LESSONS[i];if(!lesson)return false;
  if(lesson.taskValidator==="formattedNameScore"){
   const assignments=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
