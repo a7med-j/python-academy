@@ -79,23 +79,22 @@
         </div>
       </section>
       <div id="dashboardView">
-      <div class="dashboard-head">
-        <div><span class="eyebrow" data-i18n="learningPath">مسارك التعليمي</span><h1><span data-i18n="hello">مرحباً</span> <b id="studentName">طالبنا</b> 👋</h1><p class="muted" data-i18n="keepGoing">كل خطوة صغيرة تقرّبك من الاحتراف.</p></div>
-        <div class="stats"><div class="stat"><strong id="pointsValue">0</strong><span data-i18n="points">نقطة</span></div><div class="stat"><strong id="completedValue">0/38</strong><span data-i18n="completed">دروس مكتملة</span></div></div>
-      </div>
-      <div class="section-title"><div><h2 data-i18n="courseTitle">مستويات التعلم</h2><p class="muted" data-i18n="courseSub">اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.</p></div><span class="level-pill" data-i18n="beginner">مبتدئ</span></div>
-      <div id="levelCards" class="level-cards"></div>
-      <div id="courseNavigation" class="course-navigation hidden"><button id="courseBackBtn" type="button" class="ghost-btn">← رجوع</button><div><h2 id="courseNavigationTitle"></h2><p id="courseNavigationSubtitle" class="muted"></p></div></div>
-      <div id="lessonGrid" class="lesson-grid"></div>
-      <section id="lessonWorkspace" class="workspace hidden">
-        <div class="workspace-head"><div><span class="eyebrow" data-i18n="nowLearning">تتعلم الآن</span><h2 id="lessonTitle"></h2></div><button id="closeLesson" class="ghost-btn" data-i18n="backToLessons">العودة للدروس</button></div>
-        <p id="lessonDescription" class="lesson-description"></p>
-        <div class="lesson-columns">
-          <article class="lesson-panel"><h3 data-i18n="whatYouLearn">ماذا ستتعلم؟</h3><div id="lessonContent"></div><div class="example-box"><b data-i18n="example">مثال توضيحي</b><pre id="lessonExample"></pre><textarea id="exampleEditor" class="example-editor" spellcheck="false" aria-label="Example code"></textarea><div class="editor-actions"><button id="runExample" class="primary-btn">▶ <span>تشغيل المثال</span></button><button id="resetExample" class="ghost-btn">إعادة المثال</button></div><div class="output-wrap"><div class="output-title" data-i18n="output">نتيجة المثال</div><pre id="exampleOutput" aria-live="polite">اضغط تشغيل المثال لعرض النتيجة...</pre></div></div><div id="codeDetails" class="code-details"></div><div id="lessonQuiz"></div></article>
-          <article class="editor-panel task-panel"><div class="task-prompt"><b data-i18n="practiceTask">المهمة المطلوبة</b><p id="lessonTask"></p></div><div class="editor-heading"><div><span class="live-dot"></span><b>محرر المهمة</b></div><span class="muted">Python 3</span></div><p class="task-instructions">اكتب حلك للمهمة هنا. تشغيل المثال لا يُكمل المهمة.</p><textarea id="taskEditor" spellcheck="false" placeholder="# اكتب حل المهمة هنا"></textarea><div class="editor-actions"><button id="runTask" class="primary-btn">▶ <span>تحقق من الحل</span></button><button id="resetTask" class="ghost-btn">مسح الحل</button></div><div class="output-wrap"><div class="output-title">نتيجة التحقق من المهمة</div><pre id="taskOutput" aria-live="polite">اكتب الحل ثم اضغط «تحقق من الحل».</pre></div></article>
-        </div>
-        <div class="lesson-footer"><div></div><button id="completeLesson" class="primary-btn" data-i18n="markComplete">إكمال الدرس +10 نقاط</button></div>
-      </section>
+        <section id="levelsPage">
+          <div class="dashboard-head">
+            <div><span class="eyebrow" data-i18n="learningPath">مسارك التعليمي</span><h1><span data-i18n="hello">مرحباً</span> <b id="studentName">طالبنا</b> 👋</h1><p class="muted" data-i18n="keepGoing">كل خطوة صغيرة تقرّبك من الاحتراف.</p></div>
+            <div class="stats"><div class="stat"><strong id="pointsValue">0</strong><span data-i18n="points">نقطة</span></div><div class="stat"><strong id="completedValue">0/38</strong><span data-i18n="completed">دروس مكتملة</span></div></div>
+          </div>
+          <div class="section-title"><div><h2 data-i18n="courseTitle">مستويات التعلم</h2><p class="muted" data-i18n="courseSub">اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.</p></div><span class="level-pill" data-i18n="beginner">مبتدئ</span></div>
+          <div id="levelCards" class="level-cards"></div>
+        </section>
+        <section id="sectionsPage" class="course-page hidden">
+          <div class="course-page-head"><button id="backToLevelsBtn" type="button" class="ghost-btn">← رجوع للمستويات</button><div><span class="eyebrow">المستوى</span><h2 id="sectionsPageTitle"></h2><p class="muted">اختر القسم الذي تريد البدء به.</p></div></div>
+          <div id="sectionsGrid" class="course-sections-grid"></div>
+        </section>
+        <section id="lessonsPage" class="course-page hidden">
+          <div class="course-page-head"><button id="backToSectionsBtn" type="button" class="ghost-btn">← رجوع للأقسام</button><div><span class="eyebrow">القسم</span><h2 id="lessonsPageTitle"></h2><p class="muted">اختر درساً للمتابعة بالترتيب.</p></div></div>
+          <div id="lessonGrid" class="lesson-grid"></div>
+        </section>
 
       </div>
       <div id="lessonCongrats" class="lesson-congrats hidden" role="dialog" aria-modal="true" aria-labelledby="congratsTitle">
