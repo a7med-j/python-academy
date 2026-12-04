@@ -257,8 +257,8 @@ $("runTask").onclick=async()=>{
   ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
   :(lang==="ar"?"✗ لم تجتز المهمة بعد.\n"+taskHint(currentLesson):"✗ Task not passed yet.\n"+taskHint(currentLesson));
  $("taskOutput").textContent=r.output+"\n\n"+feedback;
- $("completeLesson").disabled=!taskPassed||(profile.completedLessons||[]).includes(currentLesson);
- if(taskPassed)$("completeLesson").textContent=t("markComplete");
+ $("completeLesson").disabled=!taskPassed||!quizPassed||(profile.completedLessons||[]).includes(currentLesson);
+ if(taskPassed&&quizPassed)$("completeLesson").textContent=t("markComplete");
  b.disabled=false;
 };
 $("resetTask").onclick=()=>{$("taskEditor").value="";taskPassed=false;$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
