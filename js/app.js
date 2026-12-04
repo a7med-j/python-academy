@@ -217,8 +217,9 @@ function explainLine(line){
  if(/^\s+/.test(line))return lang==="ar"?"سطر داخل كتلة برمجية؛ المسافة البادئة تحدد الأوامر التابعة للشرط أو الحلقة أو الدالة.":"Indented statement: indentation marks code belonging to a condition, loop, or function.";
  return lang==="ar"?"ينفذ هذا السطر تعبيراً أو عملية Python حسب الرموز والكلمات المستخدمة.":"This line evaluates a Python expression or operation.";
 }
-function explainCode(code){return "<div class='code-explanations'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+escapeHtml(explainLine(line))+"</p></div>").join("")+"</div>"}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function formatLessonText(value){return escapeHtml(value).replace(/\x60([^\x60]+)\x60/g,"<bdi class='lesson-inline-code' dir='ltr'><code>$1</code></bdi>")}
+function explainCode(code){return "<div class='code-explanations' dir='rtl'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+formatLessonText(explainLine(line))+"</p></div>").join("")+"</div>"}
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/"+window.LESSONS.length}
 function lessonOrder(){return window.LESSON_ORDER||window.LESSONS.map((_,i)=>i)}
@@ -229,11 +230,11 @@ function renderQuiz(lesson){
  const sectionQuestions=section?.manualExamQuestions?.length?(section.examQuestions||section.manualExamQuestions):(section?.examQuestions||[]).filter((q,index,all)=>!questions.some(lessonQuestion=>lessonQuestion.q.trim()===q.q.trim())&&all.findIndex(item=>item.q.trim()===q.q.trim())===index);
  const isSectionFinal=!!section;
  let html="<section class='lesson-quiz' id='lessonQuizPanel'><div class='quiz-heading'><h3>"+(lang==="ar"?"اختبار الدرس":"Lesson quiz")+"</h3><span>"+questions.length+" "+(lang==="ar"?"أسئلة":"questions")+"</span></div>";
- html+=questions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("");
+ html+=questions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+formatLessonText(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='quiz-"+qi+"' value='"+oi+"'><span>"+formatLessonText(option)+"</span></label>").join("")+"</fieldset>").join("");
  html+="<div class='quiz-feedback' id='quizFeedback' aria-live='polite'>"+(lang==="ar"?"أجب عن أسئلة الدرس ثم تحقق من إجاباتك.":"Answer the lesson questions, then check your answers.")+"</div></section>";
  if(isSectionFinal){
   html+="<section class='lesson-quiz section-exam' id='sectionExamPanel'><div class='quiz-heading'><h3>"+(lang==="ar"?"الاختبار الشامل للقسم: "+escapeHtml(section.title):"Comprehensive section exam: "+escapeHtml(section.en||section.title))+"</h3><span>"+sectionQuestions.length+" "+(lang==="ar"?"أسئلة":"questions")+"</span></div>";
-  html+=sectionQuestions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='section-quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("");
+  html+=sectionQuestions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+formatLessonText(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='section-quiz-"+qi+"' value='"+oi+"'><span>"+formatLessonText(option)+"</span></label>").join("")+"</fieldset>").join("");
   html+="<div class='quiz-feedback' id='sectionQuizFeedback' aria-live='polite'>"+(lang==="ar"?"هذا الاختبار يراجع أهم أفكار جميع دروس القسم.":"This exam reviews key ideas from every lesson in this section.")+"</div></section>";
  }
  html+="<button type='button' class='primary-btn quiz-submit' id='checkLessonQuiz'>"+(lang==="ar"?(isSectionFinal?"تحقق من اختبار الدرس والقسم":"تحقق من اختبار الدرس"):(isSectionFinal?"Check lesson and section exams":"Check lesson quiz"))+"</button>";
@@ -300,11 +301,11 @@ function showLesson(i){
  const l=window.LESSONS[i];
  $("levelsPage").classList.add("hidden");$("sectionsPage").classList.add("hidden");$("lessonsPage").classList.add("hidden");$("lessonWorkspace").classList.remove("hidden");
  $("lessonTitle").textContent=lang==="ar"?l.title:l.en;
- $("lessonDescription").textContent=l.desc;
- $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+escapeHtml(x).replace(/`([^`]+)`/g,"<code>$1</code>")+"</li>").join("")+"</ul>";
+ $("lessonDescription").innerHTML=formatLessonText(l.desc);
+ $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>";
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
- $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").textContent=l.task;
+ $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").innerHTML=formatLessonText(l.task);
  $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[name^='quiz-']").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;syncNextLessonButton();const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
  $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");
