@@ -25,13 +25,14 @@ print("أقل درجة:", lowest)
 print("مجموع الدرجات:", total)
 print("عدد الطلاب:", count)
 print("متوسط الدرجات:", average)`,code:`prices = [12.5, 8, 19.5, 6, 14]
+average = sum(prices) / len(prices)
 
 print("أسعار المنتجات:", prices)
 print("أعلى سعر:", max(prices))
 print("أقل سعر:", min(prices))
 print("إجمالي الأسعار:", sum(prices))
 print("عدد المنتجات:", len(prices))
-print("متوسط السعر:", sum(prices) / len(prices))`,task:"أنشئ قائمة بأسعار خمسة منتجات، وخزّن sum(prices) / len(prices) في متغير average، ثم اطبع max وmin وsum وlen والمتوسط."}
+print("متوسط السعر:", average)`,task:"أنشئ قائمة بأسعار خمسة منتجات، وخزّن sum(prices) / len(prices) في متغير average، ثم اطبع max وmin وsum وlen والمتوسط."}
 ];
 
 // ترتيب العرض يحافظ على أرقام الدروس القديمة المخزنة في Firebase.
