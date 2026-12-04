@@ -161,8 +161,19 @@ function lessonOrder(){return window.LESSON_ORDER||window.LESSONS.map((_,i)=>i)}
 function isLessonUnlocked(index){const order=lessonOrder(),position=order.indexOf(index),done=profile.completedLessons||[];if(done.includes(index)||position<=0)return true;return done.includes(order[position-1])}
 function renderQuiz(lesson){
  const questions=lesson.quiz||[];
- const title=questions.length>1?(lang==="ar"?"اختبار الدرس واختبار القسم":"Lesson & section exam"):(lang==="ar"?"اختبر فهمك":"Check your understanding");
- return "<section class='lesson-quiz' id='lessonQuizPanel'><div class='quiz-heading'><h3>"+title+"</h3><span>"+questions.length+" "+(lang==="ar"?"أسئلة":"questions")+"</span></div>"+questions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("")+"<button type='button' class='primary-btn quiz-submit' id='checkLessonQuiz'>"+(lang==="ar"?"تحقق من الإجابات":"Check answers")+"</button><p class='quiz-feedback' id='quizFeedback' aria-live='polite'>"+(lang==="ar"?"أجب عن الأسئلة ثم تحقق من إجاباتك.":"Answer the questions, then check your answers.")+"</p></section>";
+ const section=(window.LESSON_SECTIONS||[]).find(item=>item.items[item.items.length-1]===currentLesson);
+ const sectionQuestions=section?.examQuestions||[];
+ const isSectionFinal=!!section;
+ let html="<section class='lesson-quiz' id='lessonQuizPanel'><div class='quiz-heading'><h3>"+(lang==="ar"?"اختبار الدرس":"Lesson quiz")+"</h3><span>"+questions.length+" "+(lang==="ar"?"أسئلة":"questions")+"</span></div>";
+ html+=questions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("");
+ html+="<div class='quiz-feedback' id='quizFeedback' aria-live='polite'>"+(lang==="ar"?"أجب عن أسئلة الدرس ثم تحقق من إجاباتك.":"Answer the lesson questions, then check your answers.")+"</div></section>";
+ if(isSectionFinal){
+  html+="<section class='lesson-quiz section-exam' id='sectionExamPanel'><div class='quiz-heading'><h3>"+(lang==="ar"?"الاختبار الشامل للقسم: "+escapeHtml(section.title):"Comprehensive section exam: "+escapeHtml(section.en||section.title))+"</h3><span>"+sectionQuestions.length+" "+(lang==="ar"?"أسئلة":"questions")+"</span></div>";
+  html+=sectionQuestions.map((q,qi)=>"<fieldset class='quiz-question'><legend>"+(qi+1)+". "+escapeHtml(q.q)+"</legend>"+q.o.map((option,oi)=>"<label class='quiz-option'><input type='radio' name='section-quiz-"+qi+"' value='"+oi+"'><span>"+escapeHtml(option)+"</span></label>").join("")+"</fieldset>").join("");
+  html+="<div class='quiz-feedback' id='sectionQuizFeedback' aria-live='polite'>"+(lang==="ar"?"هذا الاختبار يراجع أهم أفكار جميع دروس القسم.":"This exam reviews key ideas from every lesson in this section.")+"</div></section>";
+ }
+ html+="<button type='button' class='primary-btn quiz-submit' id='checkLessonQuiz'>"+(lang==="ar"?(isSectionFinal?"تحقق من الاختبارين":"تحقق من اختبار الدرس"):(isSectionFinal?"Check both exams":"Check lesson quiz"))+"</button>";
+ return html;
 }
 function renderLessons(){
  if(!$("lessonGrid"))return;
@@ -201,12 +212,48 @@ function showLesson(i){
  $("lessonWorkspace").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function checkLessonQuiz(){
- const questions=window.LESSONS[currentLesson].quiz||[];let correct=0,missing=false,details=[];
- questions.forEach((q,index)=>{const selected=document.querySelector("input[name='quiz-"+index+"']:checked");if(!selected){missing=true;return}const ok=Number(selected.value)===q.a;if(ok)correct++;details.push((ok?"✓ ":"✗ ")+q.e)});
+ const lesson=window.LESSONS[currentLesson];
+ const questions=lesson.quiz||[];
+ const section=(window.LESSON_SECTIONS||[]).find(item=>item.items[item.items.length-1]===currentLesson);
+ const sectionQuestions=section?.examQuestions||[];
+ function grade(list,prefix){
+  let correct=0,missing=false,details=[];
+  list.forEach((q,index)=>{
+   const selected=document.querySelector("input[name='"+prefix+index+"']:checked");
+   if(!selected){missing=true;return}
+   const ok=Number(selected.value)===q.a;
+   if(ok)correct++;
+   details.push((ok?"✓ ":"✗ ")+q.e);
+  });
+  return {correct,missing,details};
+ }
+ const lessonResult=grade(questions,"quiz-");
+ const sectionResult=section?grade(sectionQuestions,"section-quiz-"):{correct:0,missing:false,details:[]};
  const feedback=$("quizFeedback");
- if(missing){quizPassed=false;feedback.textContent=lang==="ar"?"أجب عن جميع الأسئلة أولاً.":"Please answer every question first."}
- else if(correct===questions.length){quizPassed=true;feedback.textContent=(lang==="ar"?"✓ إجابات صحيحة! ":"✓ All answers correct! ")+details.join(" ")}
- else{quizPassed=false;feedback.textContent=(lang==="ar"?"لم تجتز الاختبار. راجع الشرح وحاول مرة أخرى. ":"Not passed yet. Review the lesson and try again. ")+correct+"/"+questions.length+" "+details.join(" ")}
+ if(lessonResult.missing){
+  quizPassed=false;
+  feedback.textContent=lang==="ar"?"أجب عن جميع أسئلة الدرس أولاً.":"Please answer every lesson question first.";
+ }else if(lessonResult.correct!==questions.length){
+  quizPassed=false;
+  feedback.textContent=(lang==="ar"?"لم تجتز اختبار الدرس. راجع الشرح وحاول مرة أخرى. ":"Lesson quiz not passed. Review and try again. ")+lessonResult.correct+"/"+questions.length+" "+lessonResult.details.join(" ");
+ }else{
+  feedback.textContent=(lang==="ar"?"✓ اجتزت اختبار الدرس. ":"✓ Lesson quiz passed. ")+lessonResult.details.join(" ");
+ }
+ if(section){
+  const sectionFeedback=$("sectionQuizFeedback");
+  if(sectionResult.missing){
+   quizPassed=false;
+   sectionFeedback.textContent=lang==="ar"?"أجب عن جميع أسئلة الاختبار الشامل للقسم.":"Please answer every section exam question.";
+  }else if(sectionResult.correct!==sectionQuestions.length){
+   quizPassed=false;
+   sectionFeedback.textContent=(lang==="ar"?"لم تجتز الاختبار الشامل للقسم. راجع دروس القسم وحاول مرة أخرى. ":"Section exam not passed. Review the section and try again. ")+sectionResult.correct+"/"+sectionQuestions.length+" "+sectionResult.details.join(" ");
+  }else{
+   sectionFeedback.textContent=(lang==="ar"?"✓ اجتزت الاختبار الشامل للقسم. ":"✓ Comprehensive section exam passed. ")+sectionResult.details.join(" ");
+  }
+  if(!lessonResult.missing&&lessonResult.correct===questions.length&&!sectionResult.missing&&sectionResult.correct===sectionQuestions.length)quizPassed=true;
+ }else{
+  quizPassed=!lessonResult.missing&&lessonResult.correct===questions.length;
+ }
  const alreadyDone=(profile.completedLessons||[]).includes(currentLesson);
  $("completeLesson").disabled=!taskPassed||!quizPassed||alreadyDone;
  if(taskPassed&&quizPassed&&!alreadyDone)$("completeLesson").textContent=t("markComplete");
