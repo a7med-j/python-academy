@@ -127,6 +127,7 @@ test("each displayed code example satisfies its lesson task checker", () => {
 
   const alternateCapstoneNames = 'while True:\n    operation = input("Operation or q: ")\n    if operation == "q": break\n    first = float(input("First: "))\n    second = float(input("Second: "))\n    if operation == "+": print(first + second)\n    elif operation == "-": print(first - second)\n    elif operation == "*": print(first * second)\n    elif operation == "/":\n        if second != 0: print(first / second)\n        else: print("Cannot divide by zero")\nsecret_value = 8\nattempt_counter = 0\nwhile True:\n    proposed = int(input("Guess: "))\n    attempt_counter += 1\n    if proposed == secret_value: print("Correct"); break\n    elif proposed < secret_value: print("Higher")\n    else: print("Lower")';
   assert.equal(validateLesson(47, alternateCapstoneNames, "output\noutput"), true);
+});
 
 test("all lesson Python examples have valid Python syntax", () => {
   const directory = mkdtempSync(join(tmpdir(), "python-academy-examples-"));
