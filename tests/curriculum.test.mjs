@@ -116,7 +116,7 @@ test("each displayed code example satisfies its lesson task checker", () => {
   assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\nscore = 40\nprint(f"{name} {score}")', "احمد 40"), false);
   assert.equal(validateLesson(flexibleTaskIndex, 'name = "احمد"\nscore = 40\n# تعليق\nprint(f"{name}")', "احمد"), false);
 
-  const alternateGuessingNames = 'hidden_number = 7\ntries = 0\nwhile True:\n    player_guess = int(input("Guess: "))\n    tries += 1\n    if player_guess == hidden_number:\n        print("Correct")\n        break\n    elif player_guess < hidden_number:\n        print("Higher")\n    else:\n        print("Lower")';
+  const alternateGuessingNames = 'hidden_number = 7\ntries = 0\nwhile True:\n    player_guess = int(input("Guess: "))\n    tries += 1\n    if player_guess == hidden_number:\n        print("Correct")\n        break\n    elif player_guess < hidden_number:\n        print("Higher")\n    elif player_guess > hidden_number:\n        print("Lower")\n    else:\n        print("Equal")';
   assert.equal(validateLesson(7, alternateGuessingNames, "output"), true);
 
   const alternateFullNameNames = 'given = "Sara"\nsurname = "Ali"\ncomplete = given + " " + surname\nprint(complete.upper())\nprint(complete.lower())';
