@@ -121,16 +121,3 @@ window.LESSON_SECTIONS.forEach(section => {
   return true;
  });
 });
-
- const finalLesson = lessons[lessons.length - 1];
- if (finalLesson && finalLesson.quiz && finalLesson.quiz.length > 1) {
-  selected.push(finalLesson.quiz[finalLesson.quiz.length - 1]);
- }
- const seen = new Set();
- section.examQuestions = selected.filter(q => {
-  const key = q.q.trim();
-  if (seen.has(key)) return false;
-  seen.add(key);
-  return true;
- });
-});
