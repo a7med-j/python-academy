@@ -101,7 +101,7 @@ function validateLesson(i,code,output){
 function taskHint(i){
  const ar=[
  "اطبع اسمك وعمرك وهوايتك في ثلاثة أسطر منفصلة باستخدام print().",
- "أنشئ متغيرات باسم name و age و city، ثم اطبع القيم الثلاث.",
+ "أنشئ name و age و city، واطبع القيم وأنواعها باستخدام type()، ثم حوّل نصاً إلى int.",
  "استخدم a و b واطبع الجمع والطرح والضرب والقسمة والقسمة الصحيحة وباقي القسمة والأس.",
  "استقبل العمر كعدد، واطبع العمر بعد إضافة 5 سنوات.",
  "استقبل الدرجة كعدد واستخدم if و else لطباعة ناجح أو راسب.",
@@ -117,7 +117,7 @@ function taskHint(i){
  const en=[
  "Print your name, age and hobby on three separate lines using print().",
  "Create name, age and city variables, then print all three values.",
- "Use two numeric variables, then print their sum, difference, product and division.",
+ "Use a and b, then print addition, subtraction, multiplication, division, floor division, remainder and power.",
  "Read an age as a number and print the age after five years.",
  "Read a numeric grade and use if/else to print pass or fail.",
  "Read a number and use if/and to check whether it is between 1 and 100.",
