@@ -251,3 +251,11 @@ body.modal-open{overflow:hidden}
 .course-sections-grid .course-section:hover{transform:translateY(-3px);border-color:rgba(52,211,153,.45)}
 @keyframes coursePageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.course-page-head{align-items:flex-start;flex-direction:column;gap:12px;padding:17px}.course-sections-grid{grid-template-columns:1fr}}
+
+
+/* Lesson progression controls */
+.lesson-footer{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.lesson-footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#nextLessonInlineBtn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.45)}
+#nextLessonInlineBtn:not(:disabled){border-color:#34d399;color:#a7f3d0}
+@media(max-width:520px){.lesson-footer-actions{width:100%}.lesson-footer-actions button{flex:1 1 100%}}
