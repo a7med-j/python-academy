@@ -218,7 +218,15 @@ function explainLine(line){
  return lang==="ar"?"ينفذ هذا السطر تعبيراً أو عملية Python حسب الرموز والكلمات المستخدمة.":"This line evaluates a Python expression or operation.";
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function formatLessonText(value){return escapeHtml(value).replace(/\x60([^\x60]+)\x60/g,"<bdi class='lesson-inline-code' dir='ltr'><code>$1</code></bdi>")}
+function formatLessonText(value){
+ let html=escapeHtml(value);
+ // Explicit inline-code markers always take priority and are isolated from Arabic bidi text.
+ html=html.replace(/\x60([^\x60]+)\x60/g,"<bdi class='lesson-inline-code' dir='ltr'><code>$1</code></bdi>");
+ // Automatically isolate Python calls in generated explanations and lesson prose,
+ // even when the lesson author did not wrap them in backticks.
+ const pythonCalls=/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)/g;
+ return html.replace(pythonCalls,match=>"<bdi class='lesson-inline-code' dir='ltr'><code>"+match+"</code></bdi>");
+}
 function explainCode(code){return "<div class='code-explanations' dir='rtl'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+formatLessonText(explainLine(line))+"</p></div>").join("")+"</div>"}
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/"+window.LESSONS.length}
