@@ -292,6 +292,66 @@
   }
   return missing;
  }
+ function collectionItems(raw){
+  const items=splitPrintArguments(raw);
+  return items.map(literalValue).filter(value=>value!==undefined);
+ }
+ function valueAppears(output,value){
+  if(typeof value==="number")return hasNumericOutput(output,value);
+  return String(output||"").includes(String(value));
+ }
+ function collectionOutputCheck(code,output,kind,minimumItems){
+  const source=withoutComments(code);
+  const matcher=kind==="list"?/^\s*[A-Za-z_]\w*\s*=\s*\[([^\]]*)\]/m:kind==="tuple"?/^\s*[A-Za-z_]\w*\s*=\s*\(([^)]*)\)/m:/^\s*[A-Za-z_]\w*\s*=\s*\{([^}]*)\}/m;
+  const match=source.match(matcher);
+  if(!match)return ["أنشئ مجموعة البيانات المطلوبة قبل معالجتها."];
+  const values=collectionItems(match[1]);
+  if(values.length<minimumItems)return ["مجموعة البيانات لا تحتوي على عدد العناصر المطلوب."];
+  const required=[...values];
+  if(kind==="list"){
+   const append=[...source.matchAll(/\.append\s*\(([^()]*)\)/g)].map(item=>literalValue(item[1])).filter(value=>value!==undefined);
+   if(!append.length)return ["أضف عنصراً جديداً إلى القائمة باستخدام append()."];
+   required.push(append[0]);
+  }
+  return required.every(value=>valueAppears(output,value))?[]:["المخرجات لا تعرض جميع عناصر المجموعة بعد تنفيذ المهمة."];
+ }
+ function stringTransformOutputCheck(code,output){
+  const source=withoutComments(code);
+  const assignments=new Map();
+  for(const match of source.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*$/gm)){
+   assignments.set(match[1],literalValue(match[2]));
+  }
+  const combine=source.match(/^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\+\s*(["'])\s*\3\s*\+\s*([A-Za-z_]\w*)\s*$/m);
+  if(!combine)return ["ادمج الاسم الأول واسم العائلة في متغير واحد."];
+  const full=[assignments.get(combine[2]),assignments.get(combine[4])];
+  if(full.some(value=>typeof value!=="string"))return ["تعذر قراءة جزأي الاسم قبل التحقق من التنسيق."];
+  const name=full.join(" ");
+  const text=String(output||"");
+  if(!text.includes(name)||!text.includes(name.toUpperCase())||!text.includes(name.toLowerCase())){
+   return ["يجب طباعة الاسم الكامل بصيغته العادية وبالأحرف الكبيرة والصغيرة."];
+  }
+  return [];
+ }
+ function setOperationsOutputCheck(code,output){
+  const source=withoutComments(code);
+  const matches=[...source.matchAll(/^\s*[A-Za-z_]\w*\s*=\s*\{([^}]*)\}/gm)].slice(0,2);
+  if(matches.length<2)return ["أنشئ مجموعتين للمقارنة بين المشاركين."];
+  const first=collectionItems(matches[0][1]),second=collectionItems(matches[1][1]);
+  if(!first.length||!second.length)return ["تأكد من إضافة عناصر إلى المجموعتين."];
+  const added=[...source.matchAll(/\.add\s*\(([^()]*)\)/g)].map(match=>literalValue(match[1])).filter(value=>value!==undefined);
+  const union=[...new Set([...first,...second,...added])];
+  const intersection=first.filter(value=>second.some(item=>item===value));
+  const required=[...union,...intersection];
+  if(!required.every(value=>valueAppears(output,value)))return ["يجب عرض عناصر اتحاد المجموعتين وتقاطعها بعد الإضافة."];
+  return [];
+ }
+ function csvOutputCheck(code,output){
+  const source=withoutComments(code);
+  const rows=[...source.matchAll(/\.writerow\s*\(\s*\[([^\]]*)\]\s*\)/g)].map(match=>collectionItems(match[1]));
+  if(rows.length<3)return ["يجب كتابة صف العناوين وبيانات طالبين في ملف CSV."];
+  const required=rows.flat();
+  return required.every(value=>valueAppears(output,value))?[]:["يجب قراءة صف العناوين وبيانات الطلاب وطباعتها من ملف CSV."];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -301,6 +361,16 @@
    inputIndex:[...cleanSource.slice(0,match.index).matchAll(/\binput\s*\(/g)].length
   }));
   const numericInput=position=>Number(inputs[position]);
+  if(lessonIndex===8)missing.push(...collectionOutputCheck(code,output,"list",5));
+  if(lessonIndex===10)missing.push(...stringTransformOutputCheck(code,output));
+  if(lessonIndex===35){
+   if(!/\bOK\b/.test(String(output||""))||!/Ran\s+\d+\s+tests/.test(String(output||""))){
+    missing.push("يجب تشغيل اختبارات unittest فعلياً والحصول على نتيجة OK.");
+   }
+  }
+  if(lessonIndex===38)missing.push(...collectionOutputCheck(code,output,"tuple",3));
+  if(lessonIndex===39)missing.push(...setOperationsOutputCheck(code,output));
+  if(lessonIndex===41)missing.push(...csvOutputCheck(code,output));
   if(lessonIndex===1)missing.push(...assignedLiteralOutputCheck(code,output,3));
   if(lessonIndex===9)missing.push(...functionReturnOutputCheck(code,output));
   if(lessonIndex===12)missing.push(...builtInStatisticsOutputCheck(code,output));
