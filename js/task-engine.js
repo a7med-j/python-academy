@@ -468,7 +468,7 @@
   const definition=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*\*args[^)]*\*\*kwargs[^)]*)\)\s*:/m);
   if(!definition)return ["أنشئ دالة تستقبل *args و**kwargs."];
   const defaultValue=definition[2].match(/[A-Za-z_]\w*\s*=\s*(["'])(.*?)\1/)?.[2];
-  const callPattern=new RegExp("\\\\b"+definition[1]+"\\\\s*\\\\(([^()]*)\\\\)","g");
+  const callPattern=new RegExp("\\b"+definition[1]+"\\s*\\(([^()]*)\\)","g");
   const calls=[...source.matchAll(callPattern)].filter(match=>match.index>definition.index+definition[0].length);
   const callValues=calls.flatMap(match=>[...match[1].matchAll(/(["'])(.*?)\1/g)].map(item=>item[2]));
   const required=[...new Set([...(defaultValue?[defaultValue]:[]),...callValues])];
@@ -480,11 +480,11 @@
   if(!factory)return ["أنشئ دالة خارجية تعيد دالة داخلية."];
   const inner=factory[3].match(/^\s+def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:/m);
   if(!inner)return ["يجب تعريف دالة داخلية داخل الدالة الخارجية."];
-  const calls=[...source.matchAll(new RegExp("^\\\\s*([A-Za-z_]\\\\w*)\\\\s*=\\\\s*"+factory[1]+"\\\\s*\\\\(\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*\\\\)","gm"))];
+  const calls=[...source.matchAll(new RegExp("^\\s*([A-Za-z_]\\w*)\\s*=\\s*"+factory[1]+"\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)","gm"))];
   if(calls.length<2)return ["أنشئ دالتين مغلقتين بمعاملين مختلفين."];
   for(const call of calls){
    const variable=call[1],factor=Number(call[2]);
-   const invoke=new RegExp("\\\\b"+variable+"\\\\s*\\\\(\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*\\\\)","g");
+   const invoke=new RegExp("\\b"+variable+"\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)","g");
    const argument=[...source.matchAll(invoke)].find(match=>match.index>call.index+call[0].length);
    if(!argument||!hasNumericOutput(output,factor*Number(argument[1])))return ["يجب طباعة ناتج كل دالة داخلية مع معاملها المحفوظ."];
   }
