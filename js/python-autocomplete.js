@@ -217,7 +217,54 @@
       if (!["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"].includes(event.key)) update();
     });
     editor.addEventListener("keydown", event => {
-      if (menu.classList.contains("hidden") || !items.length) return;
+      const suggestionsOpen = !menu.classList.contains("hidden") && items.length > 0;
+
+      // Tab inserts four spaces; Shift+Tab removes one indentation level.
+      if (event.key === "Tab" && !suggestionsOpen) {
+        event.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const value = editor.value;
+        if (event.shiftKey) {
+          const lineStart = value.lastIndexOf("\\n", start - 1) + 1;
+          const linePrefix = value.slice(lineStart, start);
+          const remove = linePrefix.match(/^ {1,4}/)?.[0].length || 0;
+          if (remove) {
+            editor.setRangeText("", lineStart, lineStart + remove, "end");
+            editor.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        } else if (start !== end && value.slice(start, end).includes("\\n")) {
+          const firstLine = value.lastIndexOf("\\n", start - 1) + 1;
+          const selected = value.slice(firstLine, end);
+          const lines = selected.split("\\n");
+          const updated = lines.map(line => "    " + line).join("\\n");
+          editor.setRangeText(updated, firstLine, end, "select");
+          editor.dispatchEvent(new Event("input", { bubbles: true }));
+        } else {
+          editor.setRangeText("    ", start, end, "end");
+          editor.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        hide();
+        return;
+      }
+
+      // Continue the current indentation after Enter; add one level after a colon.
+      if (event.key === "Enter" && !suggestionsOpen && !event.shiftKey) {
+        const start = editor.selectionStart;
+        const before = editor.value.slice(0, start);
+        const line = before.slice(before.lastIndexOf("\\n") + 1);
+        const indent = (line.match(/^ */) || [""])[0];
+        const extra = /:\\s*(?:#.*)?$/.test(line.trimEnd()) ? "    " : "";
+        if (indent || extra) {
+          event.preventDefault();
+          editor.setRangeText("\\n" + indent + extra, start, editor.selectionEnd, "end");
+          editor.dispatchEvent(new Event("input", { bubbles: true }));
+          hide();
+          return;
+        }
+      }
+
+      if (!suggestionsOpen) return;
       if (event.key === "ArrowDown") {
         event.preventDefault();
         active = (active + 1) % Math.min(items.length, 9);
