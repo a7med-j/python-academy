@@ -420,7 +420,7 @@ test("guessing games display directionally correct hints for submitted guesses",
   const run = (index, code, output, stdinText) => window.TaskEngine.evaluate(index, code, output, {
     ok: true, stdinText
   });
-  const basicGame = 'secret = 7\nguess = 0\nwhile guess != secret:\n    guess = int(input("Guess: "))\n    if guess < secret:\n        print("Higher")\n    if guess > secret:\n        print("Lower")\nprint("Correct")';
+  const basicGame = 'secret = 7\nguess = 0\nattempts = 0\nwhile guess != secret:\n    guess = int(input("Guess: "))\n    attempts += 1\n    if guess < secret:\n        print("Higher")\n    if guess > secret:\n        print("Lower")\nprint("Correct")';
   assert.equal(run(7, basicGame, "Higher\nLower\nCorrect", "5\n9\n7").passed, true);
   assert.equal(run(7, basicGame, "Lower\nHigher\nCorrect", "5\n9\n7").passed, false);
 
