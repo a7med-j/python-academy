@@ -275,14 +275,19 @@
   }
   const guesses=String(stdinText||"").split(/\r?\n/).map(value=>Number(value)).filter(Number.isFinite);
   const missing=[];
+  let outputCursor=0;
   for(const guess of guesses){
    let expected="";
    if(guess<secretValue)expected=branches.get("<")||"";
    else if(guess>secretValue)expected=branches.get(">")||fallbackText;
    else expected=branches.get("==")||"";
-   if(expected&&!String(output||"").includes(expected)){
-    missing.push("تلميح لعبة التخمين لا يطابق كون التخمين أكبر أو أصغر من الرقم السري.");
-    break;
+   if(expected){
+    const position=String(output||"").indexOf(expected,outputCursor);
+    if(position<0){
+     missing.push("تلميحات لعبة التخمين لا تطابق اتجاه التخمينات أو ترتيبها.");
+     break;
+    }
+    outputCursor=position+expected.length;
    }
   }
   return missing;
