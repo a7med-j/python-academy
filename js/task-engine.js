@@ -234,7 +234,7 @@
    const [,indentText,,left,operator,right,inlineBody]=match;
    if(left!==guessName&&right!==guessName)continue;
    const other=left===guessName?right:left;
-   const assigned=source.match(new RegExp("^\\\\s*"+other+"\\\\s*=\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*$","m"));
+   const assigned=source.match(new RegExp("^\\s*"+other+"\\s*=\\s*(-?\\d+(?:\\.\\d+)?)\\s*$","m"));
    if(!assigned)continue;
    secretName=other;secretValue=Number(assigned[1]);
    let body=inlineBody||"";
@@ -251,7 +251,7 @@
    if(text)branches.set(normalized,text);
   }
   if(!Number.isFinite(secretValue))return [];
-  const firstComparison=lines.find(line=>new RegExp("^\\\\s*if\\\\s+.*\\\\b"+guessName+"\\\\b").test(line));
+  const firstComparison=lines.find(line=>new RegExp("^\\s*if\\s+.*\\b"+guessName+"\\b").test(line));
   if(firstComparison){
    const indent=firstComparison.match(/^\s*/)[0].length;
    const elseIndex=lines.findIndex(line=>line.match(/^\s*/)[0].length===indent&&/^else\s*:/.test(line.trim()));
