@@ -1,4 +1,4 @@
-const CACHE_NAME = "python-academy-shell-v44";
+const CACHE_NAME = "python-academy-shell-v45";
 const CORE_FILES = [
   "./",
   "./index.html",
