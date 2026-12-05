@@ -273,7 +273,7 @@
     fallbackText=printText(body);
    }
   }
-  const guesses=String(stdinText||"").split(/\r?\n/).map(value=>Number(value)).filter(Number.isFinite);
+  const guesses=String(stdinText||"").split(/\r?\n/).map(value=>value.trim()).filter(value=>value!=="").map(value=>Number(value)).filter(Number.isFinite);
   const missing=[];
   let outputCursor=0;
   for(const guess of guesses){
