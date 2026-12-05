@@ -153,6 +153,68 @@
  function hasNumericOutput(output,value){
   return Number.isFinite(value)&&numericOutputValues(output).some(actual=>Math.abs(actual-value)<=Math.max(1e-9,Math.abs(value)*1e-9));
  }
+ function literalValue(raw){
+  const value=String(raw||"").trim();
+  if((value.startsWith('"')&&value.endsWith('"'))||(value.startsWith("'")&&value.endsWith("'"))){
+   return value.slice(1,-1).replace(/\\n/g,"\n").replace(/\\t/g,"\t").replace(/\\"/g,'"').replace(/\\'/g,"'");
+  }
+  if(value==="True")return true;
+  if(value==="False")return false;
+  if(/^-?\d+(?:\.\d+)?$/.test(value))return Number(value);
+  return undefined;
+ }
+ function assignedLiteralOutputCheck(code,output,minimum){
+  const source=withoutComments(code);
+  const printed=[...source.matchAll(/\bprint\s*\(([^()]*)\)/g)].map(match=>match[1]);
+  const assigned=[...source.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|-?\d+(?:\.\d+)?|True|False)\s*$/gm)];
+  const required=assigned.filter(match=>printed.some(body=>new RegExp("\\b"+match[1]+"\\b").test(body)));
+  if(required.length<minimum)return ["يجب طباعة القيم التي خزّنتها في المتغيرات المطلوبة."];
+  const missing=required.filter(match=>{
+   const value=literalValue(match[2]);
+   if(typeof value==="number")return !hasNumericOutput(output,value);
+   return !String(output||"").includes(String(value));
+  });
+  return missing.length?["المخرجات لا تعرض جميع القيم المخزنة في المتغيرات."]:[];
+ }
+ function functionReturnOutputCheck(code,output){
+  const source=withoutComments(code);
+  const match=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*:\s*\n((?:[ \t]+.*(?:\r?\n|$))+)/m);
+  if(!match)return ["يجب استدعاء الدالة وطباعة القيمة التي تعيدها."];
+  const [,name,parameters,body]=match;
+  const callPattern=new RegExp("\\\\b"+name+"\\\\s*\\\\(([^()]*)\\\\)","g");
+  const call=[...source.matchAll(callPattern)].find(item=>item.index>match.index+match[0].length);
+  if(!call)return ["يجب استدعاء الدالة بعد تعريفها."];
+  const args=splitPrintArguments(call[1]);
+  const environment=new Map();
+  const params=parameters.split(",").map(item=>item.trim()).filter(Boolean);
+  if(params.length!==args.length)return ["استدعاء الدالة يجب أن يمرر قيم الطول والعرض."];
+  for(let i=0;i<params.length;i++){
+   const value=arithmeticValue(args[i],environment);
+   if(!value)return ["تعذر التحقق من قيم معاملات الدالة."];
+   environment.set(params[i],value);
+  }
+  for(const line of body.split(/\r?\n/)){
+   const assignment=line.match(/^\s+[A-Za-z_]\w*\s*=(?!=)\s*(.+?)\s*$/);
+   if(assignment){
+    const nameMatch=line.match(/^\s+([A-Za-z_]\w*)\s*=/);
+    const value=arithmeticValue(assignment[1],environment);
+    if(nameMatch&&value)environment.set(nameMatch[1],value);
+   }
+  }
+  const returnMatch=body.match(/^\s+return\s+(.+?)\s*$/m);
+  if(!returnMatch)return ["يجب أن تعيد الدالة ناتج مساحة المستطيل باستخدام return."];
+  const returned=arithmeticValue(returnMatch[1],environment);
+  if(!returned||!hasNumericOutput(output,returned.value))return ["يجب طباعة مساحة المستطيل التي أعادتها الدالة."];
+  return [];
+ }
+ function builtInStatisticsOutputCheck(code,output){
+  const match=withoutComments(code).match(/^\s*[A-Za-z_]\w*\s*=\s*\[([^\]]+)\]/m);
+  if(!match)return ["أنشئ قائمة أسعار رقمية لحساب الإحصاءات المطلوبة."];
+  const values=match[1].split(",").map(item=>Number(item.trim()));
+  if(!values.length||values.some(value=>!Number.isFinite(value)))return ["يجب أن تحتوي القائمة على أسعار رقمية."];
+  const expected=[Math.max(...values),Math.min(...values),values.reduce((sum,value)=>sum+value,0),values.length,values.reduce((sum,value)=>sum+value,0)/values.length];
+  return expected.every(value=>hasNumericOutput(output,value))?[]:["المخرجات لا تتضمن max وmin وsum وlen ومتوسط الأسعار بالقيم الصحيحة."];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -162,6 +224,20 @@
    inputIndex:[...cleanSource.slice(0,match.index).matchAll(/\binput\s*\(/g)].length
   }));
   const numericInput=position=>Number(inputs[position]);
+  if(lessonIndex===1)missing.push(...assignedLiteralOutputCheck(code,output,3));
+  if(lessonIndex===9)missing.push(...functionReturnOutputCheck(code,output));
+  if(lessonIndex===12)missing.push(...builtInStatisticsOutputCheck(code,output));
+  if(lessonIndex===5&&((String(output||"").match(/\bTrue\b|\bFalse\b/g)||[]).length<3)){
+   missing.push("يجب طباعة ثلاث نتائج منطقية فعلية لعوامل المقارنة.");
+  }
+  if(lessonIndex===55)missing.push(...assignedLiteralOutputCheck(code,output,4));
+  if(lessonIndex===56){
+   const types=[...String(output||"").matchAll(/<class\s+['"]([A-Za-z_]+)['"]>/g)].map(match=>match[1]);
+   if(new Set(types).size<3)missing.push("يجب أن تعرض type() ثلاثة أنواع بيانات مختلفة فعلياً.");
+  }
+  if(lessonIndex===58&&((String(output||"").match(/\bTrue\b|\bFalse\b/g)||[]).length<3)){
+   missing.push("يجب طباعة نتائج and وor وnot كقيم منطقية فعلية.");
+  }
   if(lessonIndex===3){
    const ageVariable=inputAssignments.map(match=>match.name).find(name=>new RegExp("\\b"+name+"\\s*\\+\\s*5\\b|\\b5\\s*\\+\\s*"+name+"\\b").test(cleanSource));
    const ageIndex=inputAssignments.find(match=>match.name===ageVariable)?.inputIndex ?? -1;
