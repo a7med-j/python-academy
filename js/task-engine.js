@@ -624,6 +624,35 @@
   if(inputs.some(value=>value.toLowerCase()==="abc")&&!/(رقماً صحيحاً|رقم صحيح|invalid)/i.test(String(output||"")))return ["يجب معالجة إدخال رقم مهمة غير صحيح برسالة واضحة."];
   return [];
  }
+ function moduleOutputCheck(output){
+  const text=String(output||"");
+  const root=text.match(/الجذر التربيعي\s*:\s*(-?\d+(?:\.\d+)?)/);
+  const random=text.match(/رقم السحب\s*:\s*(\d+)/);
+  const date=text.match(/تاريخ اليوم\s*:\s*(\d{4}-\d{2}-\d{2})/);
+  if(!root||Number(root[1])!==9||!random||Number(random[1])<1||Number(random[1])>10||!date||!text.includes("monthly.txt")){
+   return ["يجب أن تعرض نتائج math وrandom وdate واسم الملف من os.path.basename."];
+  }
+  return [];
+ }
+ function constructorOutputCheck(code,output,className){
+  const source=withoutComments(code);
+  const escaped=className.replace(/[.*+?^{}()|[\]\\]/g,"\\$&");
+  const pattern=new RegExp("\\\\b"+escaped+"\\\\s*\\\\(([^()]*)\\\\)","g");
+  const calls=[...source.matchAll(pattern)];
+  if(!calls.length)return ["أنشئ كائناً من الفئة المطلوبة."];
+  const values=calls.flatMap(call=>splitPrintArguments(call[1])).map(literalValue).filter(value=>value!==undefined);
+  return values.length&&values.every(value=>valueAppears(output,value))?[]:["المخرجات لا تعرض خصائص الكائن الذي أنشأته."];
+ }
+ function storeOutputCheck(code,output){
+  const source=withoutComments(code);
+  const products=[...source.matchAll(/\badd_product\s*\(\s*(["'])(.*?)\1\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/g)].map(match=>({name:match[2],price:Number(match[3])}));
+  if(products.length<3)return ["أضف ثلاثة منتجات إلى قاموس المخزون."];
+  const count=products.length,total=products.reduce((sum,item)=>sum+item.price,0);
+  if(!products.every(item=>String(output||"").includes(item.name)&&hasNumericOutput(output,item.price))||!hasNumericOutput(output,count)||!hasNumericOutput(output,total)){
+   return ["عدد المنتجات أو مجموع أسعار المخزون لا يطابق المنتجات المضافة."];
+  }
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -640,6 +669,10 @@
   if(lessonIndex===31)missing.push(...compositionOutputCheck(code,output));
   if(lessonIndex===36)missing.push(...securityOutputCheck(code,output));
   if(lessonIndex===57)missing.push(...conversionOutputCheck(code,output));
+  if(lessonIndex===21)missing.push(...moduleOutputCheck(output));
+  if(lessonIndex===22)missing.push(...constructorOutputCheck(code,output,"Book"));
+  if(lessonIndex===23)missing.push(...constructorOutputCheck(code,output,"Student"));
+  if(lessonIndex===24)missing.push(...storeOutputCheck(code,output));
   if(lessonIndex===43)missing.push(...dunderOutputCheck(code,output));
   if(lessonIndex===44)missing.push(...assignedLiteralOutputCheck(code,output,2));
   if(lessonIndex===45)missing.push(...loopControlOutputCheck(code,output));
