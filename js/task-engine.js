@@ -27,7 +27,7 @@
   if(condition.patterns){
    return condition.patterns.every(item=>new RegExp(item,condition.flags||"").test(checkedSource));
   }
-  if(condition.anyPatterns){
+  if(condition.anyGroups){\n   return condition.anyGroups.some(group=>group.every(item=>new RegExp(item,condition.flags||"").test(checkedSource)));\n  }\n  if(condition.anyPatterns){
    return condition.anyPatterns.some(item=>new RegExp(item,condition.flags||"").test(checkedSource));
   }
   if(condition.minDistinct!==undefined){
