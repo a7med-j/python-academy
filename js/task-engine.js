@@ -346,7 +346,7 @@
   const lines=String(output||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   const unionLine=lines.findIndex(line=>union.every(value=>valueAppears(line,value)));
   if(unionLine<0)return ["يجب عرض اتحاد المجموعتين بعد إضافة العنصر الجديد."];
-  const intersectionLine=lines.findIndex((line,index)=>index!==unionLine&&(intersection.length?intersection.every(value=>valueAppears(line,value)):/set\(\)|\{\}/.test(line)));
+  const intersectionLine=lines.findIndex((line,index)=>index>unionLine&&(intersection.length?intersection.every(value=>valueAppears(line,value)):/set\(\)|\{\}/.test(line)));
   if(intersectionLine<0)return ["يجب عرض تقاطع المجموعتين فعلياً."];
   return [];
  }
@@ -384,7 +384,7 @@
   if(!values)return ["أنشئ قائمة أرقام لاستخدام map وfilter."];
   const mapCall=source.match(/\bmap\s*\(\s*([A-Za-z_]\w*|lambda)\s*(?:,\s*([A-Za-z_]\w*))?/);
   if(!mapCall)return ["استخدم map على القائمة الأصلية."];
-  const mapLambda=lambdaExpression(source,mapCall[1]);
+  const mapLambda=mapCall[1]==="lambda"?lambdaExpression(source.slice(mapCall.index),"lambda"):lambdaExpression(source,mapCall[1]);
   if(!mapLambda)return ["تعذر تحديد العملية التي تنفذها map."];
   const doubled=values.map(value=>arithmeticValue(mapLambda.expression,new Map([[mapLambda.parameter,{value,ops:new Set()}]]))?.value);
   if(doubled.some(value=>!Number.isFinite(value))||!doubled.every(value=>hasNumericOutput(output,value))){
@@ -392,7 +392,7 @@
   }
   const filterCall=source.match(/\bfilter\s*\(\s*(lambda|[A-Za-z_]\w*)/);
   if(!filterCall)return ["استخدم filter لاختيار العناصر التي تحقق الشرط."];
-  const filterLambda=lambdaExpression(source,filterCall[1]);
+  const filterLambda=filterCall[1]==="lambda"?lambdaExpression(source.slice(filterCall.index),"lambda"):lambdaExpression(source,filterCall[1]);
   if(!filterLambda)return ["تعذر تحديد شرط filter."];
   const comparison=filterLambda.expression.match(/^([A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*(>=|<=|==|!=|>|<)\s*([A-Za-z_]\w*|-?\d+(?:\.\d+)?)$/);
   if(!comparison)return ["استخدم شرط مقارنة واضحاً داخل filter."];
