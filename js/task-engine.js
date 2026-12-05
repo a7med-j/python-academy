@@ -147,6 +147,102 @@
   const printedCorrectly=printed.some(value=>outputNumbers.some(actual=>Math.abs(actual-value)<=Math.max(1e-9,Math.abs(value)*1e-9)));
   return printedCorrectly?[]:["يجب طباعة ناتج العملية الحسابية الصحيحة، وليس مجرد كتابة رمز العملية."];
  }
+ function numericOutputValues(output){
+  return [...String(output||"").matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)].map(match=>Number(match[0]));
+ }
+ function hasNumericOutput(output,value){
+  return Number.isFinite(value)&&numericOutputValues(output).some(actual=>Math.abs(actual-value)<=Math.max(1e-9,Math.abs(value)*1e-9));
+ }
+ function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
+  const missing=[];
+  const inputs=String(stdinText||"").split(/\r?\n/);
+  const inputAssignments=[...withoutComments(code).matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*(?:int|float)\s*\(\s*input\s*\(/gm)];
+  const numericInput=position=>Number(inputs[position]);
+  if(lessonIndex===3){
+   const ageVariable=inputAssignments.map(match=>match[1]).find(name=>new RegExp("\\b"+name+"\\s*\\+\\s*5\\b|\\b5\\s*\\+\\s*"+name+"\\b").test(withoutComments(code)));
+   const ageIndex=inputAssignments.findIndex(match=>match[1]===ageVariable);
+   if(ageVariable&&Number.isFinite(numericInput(ageIndex))&&!hasNumericOutput(output,numericInput(ageIndex)+5)){
+    missing.push("يجب أن تعرض العمر بعد إضافة خمس سنوات إلى العمر الذي أدخله المستخدم.");
+   }
+  }
+  if(lessonIndex===4){
+   const scoreAssignment=inputAssignments[0];
+   const score=numericInput(0);
+   if(scoreAssignment&&Number.isFinite(score)){
+    const source=withoutComments(code).split(/\r?\n/);
+    const ifIndex=source.findIndex(line=>/^\s*if\s+/.test(line));
+    if(ifIndex>=0){
+     const indent=source[ifIndex].match(/^\s*/)[0].length;
+     const condition=source[ifIndex].trim().match(/^if\s+([A-Za-z_]\w*)\s*(>=|<=|==|!=|>|<)\s*([A-Za-z_]\w*|\d+(?:\.\d+)?)\s*:/);
+     if(condition&&condition[1]===scoreAssignment[1]){
+      const constants=new Map();
+      for(const line of source){
+       const match=line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)/);
+       if(match)constants.set(match[1],Number(match[2]));
+      }
+      const threshold=Number.isFinite(Number(condition[3]))?Number(condition[3]):constants.get(condition[3]);
+      if(Number.isFinite(threshold)){
+       const operators={">=":score>=threshold,"<=":score<=threshold,">":score>threshold,"<":score<threshold,"==":score===threshold,"!=":score!==threshold};
+       const shouldUseIf=operators[condition[2]];
+       let inExpectedBranch=false,branchIndent=indent+1,expectedText="";
+       for(let i=ifIndex+1;i<source.length;i++){
+        const line=source[i],lineIndent=line.match(/^\s*/)[0].length,trimmed=line.trim();
+        if(!trimmed)continue;
+        if(lineIndent<=indent){
+         if(lineIndent===indent&&((shouldUseIf&&trimmed.startsWith("else:"))||(!shouldUseIf&&trimmed.startsWith("else:")))){
+          inExpectedBranch=!shouldUseIf;continue;
+         }
+         break;
+        }
+        if(inExpectedBranch||(!shouldUseIf&&trimmed.startsWith("else:")))continue;
+        if((shouldUseIf&&trimmed.startsWith("else:"))||(!shouldUseIf&&trimmed.startsWith("else:"))){
+         inExpectedBranch=!shouldUseIf;continue;
+        }
+        if((shouldUseIf&&!inExpectedBranch)||(!shouldUseIf&&inExpectedBranch)){
+         const printed=trimmed.match(/\bprint\s*\(\s*(["'])(.*?)\1/);
+         if(printed){expectedText=printed[2];break;}
+        }
+       }
+       if(expectedText&&!String(output||"").includes(expectedText)){
+        missing.push("نتيجة البرنامج لا تطابق فرع النجاح أو الرسوب المناسب للدرجة المدخلة.");
+       }
+      }
+     }
+    }
+   }
+  }
+  if(lessonIndex===6){
+   const multiplier=numericInput(0);
+   if(Number.isFinite(multiplier)){
+    const values=numericOutputValues(output);
+    const complete=Array.from({length:10},(_,i)=>multiplier*(i+1)).every(expected=>values.some(actual=>Math.abs(actual-expected)<1e-9));
+    if(!complete)missing.push("يجب أن يعرض جدول ضرب الرقم المدخل من 1 إلى 10.");
+   }
+  }
+  if(lessonIndex===29){
+   const limit=numericInput(0);
+   if(Number.isFinite(limit)&&limit>=0&&limit<=500){
+    const values=numericOutputValues(output);
+    const complete=Array.from({length:Math.floor(limit/2)+1},(_,i)=>i*2).every(expected=>values.some(actual=>actual===expected));
+    if(!complete)missing.push("يجب أن يعرض المولد جميع الأعداد الزوجية من صفر حتى الحد المدخل.");
+   }
+  }
+  if(lessonIndex===47){
+   const operation=String(inputs[0]||"").trim();
+   if(["+","-","*","/"].includes(operation)){
+    const first=Number(inputs[1]),second=Number(inputs[2]);
+    if(Number.isFinite(first)&&Number.isFinite(second)){
+     if(operation==="/"&&second===0){
+      if(!/(صفر|zero|لا يمكن القسمة|غير مسموح)/i.test(String(output||"")))missing.push("يجب معالجة القسمة على صفر برسالة واضحة دون إيقاف البرنامج.");
+     }else{
+      const expected=operation==="+"?first+second:operation==="-"?first-second:operation==="*"?first*second:first/second;
+      if(!hasNumericOutput(output,expected))missing.push("ناتج العملية لا يطابق العملية الحسابية والمدخلات.");
+     }
+    }
+   }
+  }
+  return missing;
+ }
  function evaluate(lessonIndex,code,output,execution){
   const lesson=window.LESSONS?.[lessonIndex];
   const spec=lesson?.taskSpec;
@@ -155,6 +251,7 @@
   if(execution)missing.push(...arithmeticOutputCheck(lessonIndex,code,output).map(label=>({label})));
   const runtimeMissing=[];
   if(execution){
+   if(execution.ok===true)runtimeMissing.push(...interactiveBehaviorCheck(lessonIndex,code,output,execution.stdinText));
    if(execution.ok!==true)runtimeMissing.push("يجب تشغيل البرنامج دون أخطاء.");
    const actualOutput=String(output||"").trim();
    if(!actualOutput||actualOutput==="(No output)")runtimeMissing.push("يجب أن ينتج البرنامج مخرجات فعلية.");
