@@ -296,7 +296,7 @@ function renderLessons(){
   }));
   return;
   }
-  const section=visible.find(item=>item.id===selectedSection);const section=visible.find(item=>item.id===selectedSection);
+  const section=visible.find(item=>item.id===selectedSection);
  if(!section){selectedSection=null;renderLessons();return}
  hideAll();lessonsPage.classList.remove("hidden");
  $("lessonsPageTitle").textContent=lang==="ar"?section.title:section.en;
