@@ -156,25 +156,29 @@
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
-  const inputAssignments=[...withoutComments(code).matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*(?:int|float)\s*\(\s*input\s*\(/gm)];
+  const cleanSource=withoutComments(code);
+  const inputAssignments=[...cleanSource.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*(?:int|float)\s*\(\s*input\s*\(/gm)].map(match=>({
+   name:match[1],
+   inputIndex:[...cleanSource.slice(0,match.index).matchAll(/\binput\s*\(/g)].length
+  }));
   const numericInput=position=>Number(inputs[position]);
   if(lessonIndex===3){
-   const ageVariable=inputAssignments.map(match=>match[1]).find(name=>new RegExp("\\b"+name+"\\s*\\+\\s*5\\b|\\b5\\s*\\+\\s*"+name+"\\b").test(withoutComments(code)));
-   const ageIndex=inputAssignments.findIndex(match=>match[1]===ageVariable);
+   const ageVariable=inputAssignments.map(match=>match.name).find(name=>new RegExp("\\b"+name+"\\s*\\+\\s*5\\b|\\b5\\s*\\+\\s*"+name+"\\b").test(cleanSource));
+   const ageIndex=inputAssignments.find(match=>match.name===ageVariable)?.inputIndex ?? -1;
    if(ageVariable&&Number.isFinite(numericInput(ageIndex))&&!hasNumericOutput(output,numericInput(ageIndex)+5)){
     missing.push("يجب أن تعرض العمر بعد إضافة خمس سنوات إلى العمر الذي أدخله المستخدم.");
    }
   }
   if(lessonIndex===4){
    const scoreAssignment=inputAssignments[0];
-   const score=numericInput(0);
+   const score=numericInput(scoreAssignment?.inputIndex ?? 0);
    if(scoreAssignment&&Number.isFinite(score)){
     const source=withoutComments(code).split(/\r?\n/);
     const ifIndex=source.findIndex(line=>/^\s*if\s+/.test(line));
     if(ifIndex>=0){
      const indent=source[ifIndex].match(/^\s*/)[0].length;
      const condition=source[ifIndex].trim().match(/^if\s+([A-Za-z_]\w*)\s*(>=|<=|==|!=|>|<)\s*([A-Za-z_]\w*|\d+(?:\.\d+)?)\s*:/);
-     if(condition&&condition[1]===scoreAssignment[1]){
+     if(condition&&condition[1]===scoreAssignment.name){
       const constants=new Map();
       for(const line of source){
        const match=line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)/);
