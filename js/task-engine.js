@@ -313,7 +313,9 @@
    if(!append.length)return ["أضف عنصراً جديداً إلى القائمة باستخدام append()."];
    required.push(append[0]);
   }
-  return required.every(value=>valueAppears(output,value))?[]:["المخرجات لا تعرض جميع عناصر المجموعة بعد تنفيذ المهمة."];
+  const visible=required.filter(value=>valueAppears(output,value)).length;
+  const minimumVisible=kind==="tuple"?Math.max(2,minimumItems-1):required.length;
+  return visible>=minimumVisible?[]:["المخرجات لا تعرض عناصر كافية من المجموعة بعد تنفيذ المهمة."];
  }
  function stringTransformOutputCheck(code,output){
   const source=withoutComments(code);
@@ -341,8 +343,11 @@
   const added=[...source.matchAll(/\.add\s*\(([^()]*)\)/g)].map(match=>literalValue(match[1])).filter(value=>value!==undefined);
   const union=[...new Set([...first,...second,...added])];
   const intersection=first.filter(value=>second.some(item=>item===value));
-  const required=[...union,...intersection];
-  if(!required.every(value=>valueAppears(output,value)))return ["يجب عرض عناصر اتحاد المجموعتين وتقاطعها بعد الإضافة."];
+  const lines=String(output||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const unionLine=lines.findIndex(line=>union.every(value=>valueAppears(line,value)));
+  if(unionLine<0)return ["يجب عرض اتحاد المجموعتين بعد إضافة العنصر الجديد."];
+  const intersectionLine=lines.findIndex((line,index)=>index!==unionLine&&(intersection.length?intersection.every(value=>valueAppears(line,value)):/set\(\)|\{\}/.test(line)));
+  if(intersectionLine<0)return ["يجب عرض تقاطع المجموعتين فعلياً."];
   return [];
  }
  function csvOutputCheck(code,output){
