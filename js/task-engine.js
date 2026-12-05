@@ -31,8 +31,8 @@
    return used.size===condition.exactAssignedPrinted;
   }
   if(condition.minAssignedUsedInExpression!==undefined){
-   const assigned=[...source.matchAll(/^\\s*([A-Za-z_]\\w*)\\s*=(?!=)/gm)].map(match=>match[1]);
-   const expressions=source.split(/\\r?\\n/);
+   const assigned=[...source.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(match=>match[1]);
+   const expressions=source.split(/\r?\n/);
    return expressions.some(line=>assigned.filter(name=>new RegExp("\\b"+name+"\\b").test(line)).length>=condition.minAssignedUsedInExpression);
   }
   if(condition.exactOutputLines!==undefined){
