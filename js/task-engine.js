@@ -21,7 +21,7 @@
   if(condition.pattern){
    return new RegExp(condition.pattern,condition.flags||"").test(checkedSource);
   }
-  if(condition.minCount!==undefined){
+  if(condition.exactCount!==undefined){\n   return countMatches(checkedSource,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)===condition.exactCount;\n  }\n  if(condition.exactAssignedPrinted!==undefined){\n   const assigned=[...source.matchAll(/^\\s*([A-Za-z_]\\w*)\\s*=(?!=)/gm)].map(match=>match[1]);\n   const printBodies=[...source.matchAll(/\\bprint\\s*\\(([^)]*)\\)/g)].map(match=>match[1]);\n   const used=new Set(assigned.filter(name=>printBodies.some(body=>new RegExp("\\\\b"+name+"\\\\b").test(body))));\n   return used.size===condition.exactAssignedPrinted;\n  }\n  if(condition.exactOutputLines!==undefined){\n   const lines=String(output||"").split(/\\r?\\n/).filter(line=>line.trim()&&line.trim()!=="(No output)");\n   return lines.length===condition.exactOutputLines;\n  }\n  if(condition.minCount!==undefined){
    return countMatches(checkedSource,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)>=condition.minCount;
   }
   if(condition.patterns){
@@ -51,7 +51,7 @@
   if(condition.outputLineTypes){
    const lines=String(output||"").split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&line!=="(No output)");
    const normalizeDigits=value=>String(value).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-   if(lines.length<condition.outputLineTypes.length)return false;
+   if(lines.length!==condition.outputLineTypes.length)return false;
    return condition.outputLineTypes.every((type,index)=>{
     const line=normalizeDigits(lines[index]);
     if(type==="number")return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(line);
