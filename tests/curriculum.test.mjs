@@ -459,3 +459,17 @@ test("runtime checks validate collection contents, string transformations, CSV a
   assert.equal(run(35, LESSONS[35].example, unitTestOutput).passed, true);
   assert.equal(run(35, LESSONS[35].example, 'Ran 2 tests\nFAILED').passed, false);
 });
+
+
+test("runtime checks verify list comprehension and map/filter results", () => {
+  const run = (index, code, output) => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText: ""
+  });
+  const comprehensions = 'numbers = [2, 3, 4]\neven = [number for number in numbers if number % 2 == 0]\nsquares = [number ** 2 for number in numbers]\nprint(even)\nprint(squares)';
+  assert.equal(run(25, comprehensions, "[2, 4]\n[4, 9, 16]").passed, true);
+  assert.equal(run(25, comprehensions, "[2, 4]\n[4, 9]").passed, false);
+
+  const mapFilter = 'prices = [20, 35, 50, 15, 80]\ndouble_price = lambda price: price * 2\ndoubled = list(map(double_price, prices))\nexpensive = list(filter(lambda price: price >= 40, prices))\nprint(doubled)\nprint(expensive)';
+  assert.equal(run(26, mapFilter, "[40, 70, 100, 30, 160]\n[50, 80]").passed, true);
+  assert.equal(run(26, mapFilter, "[40, 70, 100, 30]\n[50, 80]").passed, false);
+});
