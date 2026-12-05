@@ -9,7 +9,7 @@
    line.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*$/, (match,quoted)=>quoted||"")
   ).join("\n");
  }
- function countMatches(checkedSource,pattern,flags){
+ function countMatches(source,pattern,flags){
   try{
    const re=new RegExp(pattern,(flags||"")+"g");
    return [...source.matchAll(re)].length;
@@ -22,16 +22,16 @@
    return new RegExp(condition.pattern,condition.flags||"").test(checkedSource);
   }
   if(condition.minCount!==undefined){
-   return countMatches(source,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)>=condition.minCount;
+   return countMatches(checkedSource,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)>=condition.minCount;
   }
   if(condition.patterns){
    return condition.patterns.every(item=>new RegExp(item,condition.flags||"").test(checkedSource));
   }
   if(condition.anyPatterns){
-   return condition.anyPatterns.some(item=>new RegExp(item,condition.flags||"").test(source));
+   return condition.anyPatterns.some(item=>new RegExp(item,condition.flags||"").test(checkedSource));
   }
   if(condition.minDistinct!==undefined){
-   const found=(condition.distinctPatterns||[]).filter(item=>new RegExp(item,condition.flags||"").test(source));
+   const found=(condition.distinctPatterns||[]).filter(item=>new RegExp(item,condition.flags||"").test(checkedSource));
    return found.length>=condition.minDistinct;
   }
   if(condition.minOutputLines!==undefined){
