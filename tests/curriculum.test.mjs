@@ -628,3 +628,26 @@ test("quiz score is calculated from the three actual submitted answers", () => {
   assert.equal(run("12\n14\n13", 3).passed, false);
   assert.equal(run("12\n 15\n13", 3).passed, false);
 });
+
+
+test("encapsulation and polymorphism display the updated balance and both payment behaviors", () => {
+  const index = 42;
+  const directory = mkdtempSync(join(tmpdir(), "python-academy-oop-"));
+  try {
+    const run = spawnSync("python3", ["-c", LESSONS[index].example], {
+      cwd: directory, encoding: "utf8", timeout: 8000
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const output = (run.stdout + run.stderr).trim();
+    const result = window.TaskEngine.evaluate(index, LESSONS[index].example, output, {
+      ok: true, stdinText: ""
+    });
+    assert.equal(result.passed, true, result.missing.join(", "));
+    const wrongOutput = output.replace("750", "500");
+    assert.equal(window.TaskEngine.evaluate(index, LESSONS[index].example, wrongOutput, {
+      ok: true, stdinText: ""
+    }).passed, false);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
