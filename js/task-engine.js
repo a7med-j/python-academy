@@ -184,7 +184,8 @@
   const callPattern=new RegExp("\\b"+name+"\\s*\\(([^()]*)\\)","g");
   const call=[...source.matchAll(callPattern)].find(item=>item.index>match.index+match[0].length);
   if(!call)return ["يجب استدعاء الدالة بعد تعريفها."];
-  const args=splitPrintArguments(call[1]);
+  const calls=[...source.matchAll(callPattern)].filter(item=>item.index>match.index+match[0].length);
+  if(!calls.length)return ["يجب استدعاء الدالة بعد تعريفها."];
   const globalEnvironment=new Map();
   for(const line of source.split(/\r?\n/)){
    if(/^\s+/.test(line))continue;
@@ -194,26 +195,29 @@
     if(value)globalEnvironment.set(assignment[1],value);
    }
   }
-  const environment=new Map();
   const params=parameters.split(",").map(item=>item.trim()).filter(Boolean);
-  if(params.length!==args.length)return ["استدعاء الدالة يجب أن يمرر قيم الطول والعرض."];
-  for(let i=0;i<params.length;i++){
-   const value=arithmeticValue(args[i],globalEnvironment);
-   if(!value)return ["تعذر التحقق من قيم معاملات الدالة."];
-   environment.set(params[i],value);
-  }
-  for(const line of body.split(/\r?\n/)){
-   const assignment=line.match(/^\s+[A-Za-z_]\w*\s*=(?!=)\s*(.+?)\s*$/);
-   if(assignment){
-    const nameMatch=line.match(/^\s+([A-Za-z_]\w*)\s*=/);
-    const value=arithmeticValue(assignment[1],environment);
-    if(nameMatch&&value)environment.set(nameMatch[1],value);
+  for(const call of calls){
+   const args=splitPrintArguments(call[1]);
+   const environment=new Map();
+   if(params.length!==args.length)return ["استدعاء الدالة يجب أن يمرر قيم الطول والعرض."];
+   for(let i=0;i<params.length;i++){
+    const value=arithmeticValue(args[i],globalEnvironment);
+    if(!value)return ["تعذر التحقق من قيم معاملات الدالة."];
+    environment.set(params[i],value);
    }
+   for(const line of body.split(/\r?\n/)){
+    const assignment=line.match(/^\s+[A-Za-z_]\w*\s*=(?!=)\s*(.+?)\s*$/);
+    if(assignment){
+     const nameMatch=line.match(/^\s+([A-Za-z_]\w*)\s*=/);
+     const value=arithmeticValue(assignment[1],environment);
+     if(nameMatch&&value)environment.set(nameMatch[1],value);
+    }
+   }
+   const returnMatch=body.match(/^\s+return\s+(.+?)\s*$/m);
+   if(!returnMatch)return ["يجب أن تعيد الدالة ناتج مساحة المستطيل باستخدام return."];
+   const returned=arithmeticValue(returnMatch[1],environment);
+   if(!returned||!hasNumericOutput(output,returned.value))return ["يجب طباعة نتيجة كل استدعاء للدالة."];
   }
-  const returnMatch=body.match(/^\s+return\s+(.+?)\s*$/m);
-  if(!returnMatch)return ["يجب أن تعيد الدالة ناتج مساحة المستطيل باستخدام return."];
-  const returned=arithmeticValue(returnMatch[1],environment);
-  if(!returned||!hasNumericOutput(output,returned.value))return ["يجب طباعة مساحة المستطيل التي أعادتها الدالة."];
   return [];
  }
  function builtInStatisticsOutputCheck(code,output){
@@ -689,6 +693,18 @@
   }
   return [];
  }
+ function quizOutputCheck(code,output,stdinText){
+  const source=withoutComments(code);
+  const comparisons=[...source.matchAll(/if\s+([A-Za-z_]\w*)\s*==\s*(["'])(.*?)\2\s*:/g)];
+  const reversed=[...source.matchAll(/if\s*(["'])(.*?)\1\s*==\s*([A-Za-z_]\w*)\s*:/g)].map(match=>({answer:match[2]}));
+  const expectedAnswers=[...comparisons.map(match=>match[3]),...reversed.map(match=>match.answer)];
+  if(expectedAnswers.length<3)return ["يجب أن تحتوي اللعبة على ثلاثة إجابات صحيحة قابلة للتحقق."];
+  const inputs=String(stdinText||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+  const expectedScore=expectedAnswers.slice(0,3).filter((answer,index)=>inputs[index]===answer).length;
+  const actual=String(output||"").match(/نتيجتك\s*:\s*(\d+)\s*من\s*3/);
+  if(!actual||Number(actual[1])!==expectedScore)return ["النتيجة النهائية لا تطابق عدد الإجابات الصحيحة التي أدخلها الطالب."];
+  return [];
+ }
  function divisionErrorOutputCheck(output,stdinText){
   const inputs=String(stdinText||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
   if(inputs.length<2)return [];
@@ -735,6 +751,7 @@
   if(lessonIndex===57)missing.push(...conversionOutputCheck(code,output));
   if(lessonIndex===20)missing.push(...priceValidationOutputCheck(code,output));
   if(lessonIndex===13||lessonIndex===14||lessonIndex===15)missing.push(...dictionaryTaskOutputCheck(code,output,lessonIndex));
+  if(lessonIndex===11)missing.push(...quizOutputCheck(code,output,stdinText));
   if(lessonIndex===19)missing.push(...divisionErrorOutputCheck(output,stdinText));
   if(lessonIndex===21)missing.push(...moduleOutputCheck(output));
   if(lessonIndex===22)missing.push(...constructorOutputCheck(code,output,"Book"));
