@@ -414,3 +414,17 @@ test("runtime checks confirm stored values, returned areas, statistics, types an
   assert.equal(run(58, logical, "True\nTrue\nFalse").passed, true);
   assert.equal(run(58, logical, "yes\nyes\nno").passed, false);
 });
+
+
+test("guessing games display directionally correct hints for submitted guesses", () => {
+  const run = (index, code, output, stdinText) => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText
+  });
+  const basicGame = 'secret = 7\nguess = 0\nwhile guess != secret:\n    guess = int(input("Guess: "))\n    if guess < secret:\n        print("Higher")\n    if guess > secret:\n        print("Lower")\nprint("Correct")';
+  assert.equal(run(7, basicGame, "Higher\nLower\nCorrect", "5\n9\n7").passed, true);
+  assert.equal(run(7, basicGame, "Lower\nHigher\nCorrect", "5\n9\n7").passed, false);
+
+  const limitedGame = 'secret_number = 7\nattempts = 0\nwhile attempts < 5:\n    guess = int(input("Guess: "))\n    attempts += 1\n    if guess == secret_number:\n        print("Correct")\n        break\n    elif guess < secret_number:\n        print("Higher")\n    else:\n        print("Lower")\nprint("Attempts:", attempts)';
+  assert.equal(run(59, limitedGame, "Higher\nLower\nCorrect\nAttempts: 3", "5\n9\n7").passed, true);
+  assert.equal(run(59, limitedGame, "Lower\nHigher\nCorrect\nAttempts: 3", "5\n9\n7").passed, false);
+});
