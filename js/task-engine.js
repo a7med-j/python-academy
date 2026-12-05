@@ -33,7 +33,8 @@
   if(condition.exactOutputLines!==undefined){
    const lines=String(output||"").split(/\r?\n/).filter(line=>line.trim()&&line.trim()!=="(No output)");
    return lines.length===condition.exactOutputLines;
-  }\n  if(condition.minCount!==undefined){
+  }
+  if(condition.minCount!==undefined){
    return countMatches(checkedSource,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)>=condition.minCount;
   }
   if(condition.patterns){
@@ -52,7 +53,8 @@
   if(condition.inputValuesIncluded){
    const values=String(arguments.length>3?arguments[3]||"": "").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
    return values.length>=2&&values.slice(0,2).every(value=>String(output||"").includes(value));
-  }\n  if(condition.minAssignedPrinted!==undefined){
+  }
+  if(condition.minAssignedPrinted!==undefined){
    const assigned=[...source.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(match=>match[1]);
    const printBodies=[...source.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(match=>match[1]);
    const used=new Set(assigned.filter(name=>printBodies.some(body=>new RegExp("\\b"+name+"\\b").test(body))));
