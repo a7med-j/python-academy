@@ -29,7 +29,8 @@
   }
   if(condition.anyGroups){
    return condition.anyGroups.some(group=>group.every(item=>new RegExp(item,condition.flags||"").test(checkedSource)));
-  }\n  if(condition.anyPatterns){
+  }
+  if(condition.anyPatterns){
    return condition.anyPatterns.some(item=>new RegExp(item,condition.flags||"").test(checkedSource));
   }
   if(condition.minDistinct!==undefined){
