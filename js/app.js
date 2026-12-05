@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.5.3";
+const APP_VERSION = "2.5.4";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -410,16 +410,27 @@ async function executePython(code,out,stdinText=""){
 function runWithInlineInput(code,out,onResult){
  const oldPanel=out.parentElement.querySelector(".program-input-panel");
  if(oldPanel)oldPanel.remove();
- if(/\binput\s*\(/.test(code)){
+ const inputMatches=Array.from(code.matchAll(/\binput\s*\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')?\s*\)/g));
+ if(inputMatches.length){
   const panel=document.createElement("div");
   panel.className="program-input-panel";
-  const label=document.createElement("label");
-  label.textContent=lang==="ar"?"إدخال البرنامج — اكتب كل قيمة في سطر مستقل":"Program input — enter each value on a separate line";
-  const area=document.createElement("textarea");
-  area.className="program-input-values";
-  area.rows=2;
-  area.placeholder=lang==="ar"?"مثال: أحمد\n20":"Example: Ahmed\n20";
-  area.setAttribute("aria-label",label.textContent);
+  const fields=[];
+  inputMatches.forEach((match,index)=>{
+   const promptText=(match[1]??match[2]??"").replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\\'/g,"'").replace(/\\\\/g,"\\");
+   const fieldWrap=document.createElement("div");
+   fieldWrap.className="program-input-field";
+   const label=document.createElement("label");
+   label.textContent=promptText||((lang==="ar"?"أدخل القيمة ":"Enter value ")+(index+1));
+   const field=document.createElement("input");
+   field.type="text";
+   field.className="program-input-value";
+   field.autocomplete="off";
+   field.setAttribute("aria-label",label.textContent);
+   field.placeholder=lang==="ar"?"اكتب هنا...":"Type here...";
+   fieldWrap.append(label,field);
+   panel.append(fieldWrap);
+   fields.push(field);
+  });
   const actions=document.createElement("div");
   actions.className="program-input-actions";
   const run=document.createElement("button");
@@ -428,12 +439,13 @@ function runWithInlineInput(code,out,onResult){
   const cancel=document.createElement("button");
   cancel.type="button";cancel.className="ghost-btn";
   cancel.textContent=lang==="ar"?"إلغاء":"Cancel";
-  actions.append(run,cancel);panel.append(label,area,actions);
+  actions.append(run,cancel);panel.append(actions);
   out.parentElement.insertBefore(panel,out);
-  out.textContent=lang==="ar"?"أدخل القيم المطلوبة ثم اضغط «إرسال القيم وتشغيل البرنامج».":"Enter the requested values, then run the program.";
+  out.textContent=lang==="ar"?"أدخل القيم أمام التعليمات أعلاه ثم اضغط «إرسال القيم وتشغيل البرنامج».":"Enter each value beside its prompt, then run the program.";
   run.onclick=async()=>{
    run.disabled=true;cancel.disabled=true;
-   const result=await executePython(code,out,area.value);
+   const stdinText=fields.map(field=>field.value).join("\n");
+   const result=await executePython(code,out,stdinText);
    panel.remove();onResult(result);
   };
   cancel.onclick=()=>{
@@ -441,7 +453,7 @@ function runWithInlineInput(code,out,onResult){
    out.textContent=lang==="ar"?"تم إلغاء التشغيل. يمكنك تعديل الكود والمحاولة مرة أخرى.":"Execution cancelled. You can edit the code and try again.";
    onResult({cancelled:true});
   };
-  area.focus();
+  fields[0]?.focus();
   return;
  }
  executePython(code,out).then(onResult);
