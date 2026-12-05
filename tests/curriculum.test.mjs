@@ -604,3 +604,15 @@ test("division task distinguishes text input, division by zero and valid divisio
   assert.equal(run("10\n2", "ناتج القسمة: 5.0").passed, true);
   assert.equal(run("10\n2", "ناتج القسمة: 6.0").passed, false);
 });
+
+
+test("price validation accepts zero and positive values and rejects negative values", () => {
+  const code = LESSONS[20].example;
+  const run = (program, output) => window.TaskEngine.evaluate(20, program, output, {
+    ok: true, stdinText: ""
+  });
+  assert.equal(run(code, "السعر المعتمد: 25\nانتهى فحص السعر").passed, true);
+  const negativeCode = code.replace("validate_price(25)", "validate_price(-25)");
+  assert.equal(run(negativeCode, "تعذر اعتماد السعر: السعر لا يمكن أن يكون سالباً\nانتهى فحص السعر").passed, true);
+  assert.equal(run(negativeCode, "السعر المعتمد: -25\nانتهى فحص السعر").passed, false);
+});
