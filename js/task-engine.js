@@ -653,6 +653,55 @@
   }
   return [];
  }
+ function dictionaryTaskOutputCheck(code,output,lessonIndex){
+  const source=withoutComments(code);
+  const text=String(output||"");
+  if(lessonIndex===13){
+   const employee=source.match(/employee\s*=\s*\{([\s\S]*?)\}/);
+   if(!employee)return ["أنشئ قاموس الموظف بالاسم والعمر والوظيفة."];
+   const name=employee[1].match(/["']name["']\s*:\s*(["'])(.*?)\1/)?.[2];
+   const job=employee[1].match(/["']job["']\s*:\s*(["'])(.*?)\1/)?.[2];
+   const age=source.match(/employee\s*\[\s*["']age["']\s*\]\s*=\s*(\d+)/)?.[1];
+   const salary=source.match(/employee\s*\[\s*["']salary["']\s*\]\s*=\s*(\d+)/)?.[1];
+   if(!name||!job||!age||!salary||!text.includes(name)||!text.includes(job)||!hasNumericOutput(text,Number(age))||!hasNumericOutput(text,Number(salary))||!text.includes("True")){
+    return ["المخرجات لا تعرض بيانات الموظف بعد تحديث العمر وإضافة الراتب."];
+   }
+  }
+  if(lessonIndex===14){
+   const inventory=source.match(/inventory\s*=\s*\{([^{}]+)\}/);
+   if(!inventory)return ["أنشئ قاموس المخزون الأولي."];
+   const entries=[...inventory[1].matchAll(/["']([^"']+)["']\s*:\s*(\d+)/g)].map(match=>({name:match[1],count:Number(match[2])}));
+   const added=source.match(/inventory\s*\[\s*["']bags["']\s*\]\s*=\s*(\d+)/)?.[1];
+   const changed=entries.find(item=>item.name==="pens");
+   if(!entries.length||!entries.every(item=>text.includes(item.name)&&hasNumericOutput(text,item.count))||!added||!hasNumericOutput(text,Number(added))||!changed||!hasNumericOutput(text,changed.count+3)){
+    return ["يجب عرض مفاتيح المخزون وكمياته بعد التعديل وإضافة المنتج الجديد."];
+   }
+  }
+  if(lessonIndex===15){
+   const students=source.match(/students\s*=\s*\{([\s\S]*?)\n\}/);
+   if(!students)return ["أنشئ قاموساً متداخلاً لطالبين."];
+   const names=[...students[1].matchAll(/["']name["']\s*:\s*(["'])(.*?)\1/g)].map(match=>match[2]);
+   const grades=[...students[1].matchAll(/["']grade["']\s*:\s*(\d+)/g)].map(match=>Number(match[1]));
+   const updated=source.match(/students\s*\[\s*["'][^"']+["']\s*\]\s*\[\s*["']grade["']\s*\]\s*=\s*(\d+)/)?.[1];
+   if(names.length<2||grades.length<2||!names.every(name=>text.includes(name))||!grades.every(grade=>hasNumericOutput(text,grade))||!updated||!hasNumericOutput(text,Number(updated))){
+    return ["يجب طباعة أسماء الطالبين ودرجاتهما ثم الدرجة بعد التعديل."];
+   }
+  }
+  return [];
+ }
+ function divisionErrorOutputCheck(output,stdinText){
+  const inputs=String(stdinText||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+  if(inputs.length<2)return [];
+  const first=Number(inputs[0]),second=Number(inputs[1]),text=String(output||"");
+  if(!Number.isFinite(first)||!Number.isFinite(second)){
+   if(!/(أرقاماً وليس حروفاً|ValueError|أدخل أرقام)/i.test(text))return ["يجب معالجة إدخال النص بدلاً من الرقم باستخدام ValueError."];
+  }else if(second===0){
+   if(!/(لا يمكن القسمة على صفر|ZeroDivisionError|القسمة على صفر)/i.test(text))return ["يجب معالجة القسمة على صفر برسالة واضحة."];
+  }else if(!hasNumericOutput(text,first/second)){
+   return ["ناتج القسمة لا يطابق العددين اللذين أدخلهما المستخدم."];
+  }
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -669,6 +718,8 @@
   if(lessonIndex===31)missing.push(...compositionOutputCheck(code,output));
   if(lessonIndex===36)missing.push(...securityOutputCheck(code,output));
   if(lessonIndex===57)missing.push(...conversionOutputCheck(code,output));
+  if(lessonIndex===13||lessonIndex===14||lessonIndex===15)missing.push(...dictionaryTaskOutputCheck(code,output,lessonIndex));
+  if(lessonIndex===19)missing.push(...divisionErrorOutputCheck(output,stdinText));
   if(lessonIndex===21)missing.push(...moduleOutputCheck(output));
   if(lessonIndex===22)missing.push(...constructorOutputCheck(code,output,"Book"));
   if(lessonIndex===23)missing.push(...constructorOutputCheck(code,output,"Student"));
