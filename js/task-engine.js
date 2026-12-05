@@ -57,11 +57,102 @@
   }
   return false;
  }
+ function arithmeticValue(expression,environment){
+  const tokens=[];
+  const source=String(expression||"");
+  const tokenPattern=/\s*(\d+(?:\.\d*)?|\.\d+|[A-Za-z_]\w*|\*\*|\/\/|[+\-*/%()])/y;
+  let position=0;
+  while(position<source.length){
+   tokenPattern.lastIndex=position;
+   const match=tokenPattern.exec(source);
+   if(!match)return null;
+   tokens.push(match[1]);
+   position=tokenPattern.lastIndex;
+  }
+  let cursor=0;
+  const merge=(left,right,operator)=>({value:operator==="+"?left.value+right.value:operator==="-"?left.value-right.value:operator==="*"?left.value*right.value:operator==="/"?left.value/right.value:operator==="//"?Math.floor(left.value/right.value):operator==="%"?left.value%right.value:Math.pow(left.value,right.value),ops:new Set([...left.ops,...right.ops,operator])});
+  const primary=()=>{
+   const token=tokens[cursor++];
+   if(token==="("){
+    const value=additive();
+    if(tokens[cursor++]!==")")throw new Error(")");
+    return value;
+   }
+   if(token==="+"||token==="-"){
+    const value=primary();
+    return {value:token==="-"?-value.value:value.value,ops:value.ops};
+   }
+   if(token===undefined)throw new Error("missing");
+   if(/^(?:\d|\.)/.test(token))return {value:Number(token),ops:new Set()};
+   if(environment.has(token))return environment.get(token);
+   throw new Error("unknown");
+  };
+  const power=()=>{
+   let left=primary();
+   if(tokens[cursor]==="**"){cursor++;left=merge(left,power(),"**");}
+   return left;
+  };
+  const multiplicative=()=>{
+   let left=power();
+   while(["*","/","//","%"].includes(tokens[cursor])){
+    const operator=tokens[cursor++];
+    left=merge(left,power(),operator);
+   }
+   return left;
+  };
+  const additive=()=>{
+   let left=multiplicative();
+   while(tokens[cursor]==="+"||tokens[cursor]==="-"){
+    const operator=tokens[cursor++];
+    left=merge(left,multiplicative(),operator);
+   }
+   return left;
+  };
+  try{
+   const result=additive();
+   if(cursor!==tokens.length||!Number.isFinite(result.value))return null;
+   return result;
+  }catch(error){return null;}
+ }
+ function splitPrintArguments(source){
+  const args=[];let start=0,depth=0;
+  for(let i=0;i<source.length;i++){
+   if(source[i]==="("||source[i]==="["||source[i]==="{")depth++;
+   else if(source[i]===")"||source[i]==="]"||source[i]==="}")depth--;
+   else if(source[i]===","&&depth===0){args.push(source.slice(start,i).trim());start=i+1;}
+  }
+  args.push(source.slice(start).trim());
+  return args;
+ }
+ function arithmeticOutputCheck(lessonIndex,code,output){
+  const expectedOperator=new Map([[2,"+"],[49,"-"],[50,"*"],[51,"/"],[52,"//"],[53,"%"],[54,"**"]]).get(lessonIndex);
+  if(!expectedOperator)return [];
+  const source=withoutComments(code);
+  const environment=new Map();
+  for(const line of source.split(/\r?\n/)){
+   const match=line.match(/^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+?)\s*$/);
+   if(!match)continue;
+   const value=arithmeticValue(match[2],environment);
+   if(value)environment.set(match[1],value);
+  }
+  const printed=[];
+  const printPattern=/\bprint\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+  for(const match of source.matchAll(printPattern)){
+   for(const arg of splitPrintArguments(match[1])){
+    const value=arithmeticValue(arg,environment);
+    if(value&&value.ops.has(expectedOperator))printed.push(value.value);
+   }
+  }
+  const outputNumbers=[...String(output||"").matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)].map(match=>Number(match[0]));
+  const printedCorrectly=printed.some(value=>outputNumbers.some(actual=>Math.abs(actual-value)<=Math.max(1e-9,Math.abs(value)*1e-9)));
+  return printedCorrectly?[]:["يجب طباعة ناتج العملية الحسابية الصحيحة، وليس مجرد كتابة رمز العملية."];
+ }
  function evaluate(lessonIndex,code,output,execution){
   const lesson=window.LESSONS?.[lessonIndex];
   const spec=lesson?.taskSpec;
   if(!spec)return {hasSpec:false,passed:false,missing:[]};
   const missing=(spec.conditions||[]).filter(condition=>!evaluateCondition(condition,code,output));
+  missing.push(...arithmeticOutputCheck(lessonIndex,code,output).map(label=>({label})));
   const runtimeMissing=[];
   if(execution){
    if(execution.ok!==true)runtimeMissing.push("يجب تشغيل البرنامج دون أخطاء.");
