@@ -357,6 +357,54 @@
   const required=rows.flat();
   return required.every(value=>valueAppears(output,value))?[]:["يجب قراءة صف العناوين وبيانات الطلاب وطباعتها من ملف CSV."];
  }
+ function numericListAssignment(source){
+  const match=source.match(/^\s*[A-Za-z_]\w*\s*=\s*\[([^\]]+)\]/m);
+  if(!match)return null;
+  const values=match[1].split(",").map(item=>Number(item.trim()));
+  return values.length&&values.every(Number.isFinite)?values:null;
+ }
+ function listComprehensionSquaresCheck(code,output){
+  const values=numericListAssignment(withoutComments(code));
+  if(!values)return ["أنشئ قائمة أرقام لاشتقاق قائمة المربعات."];
+  const squares=values.map(value=>value**2);
+  return squares.every(value=>hasNumericOutput(output,value))?[]:["يجب أن تعرض قائمة المربعات ناتج تربيع عناصر القائمة الأصلية."];
+ }
+ function lambdaExpression(source,name){
+  if(name==="lambda"){
+   const match=source.match(/\blambda\s+([A-Za-z_]\w*)\s*:\s*([^,\n)]+)/);
+   return match?{parameter:match[1],expression:match[2].trim()}:null;
+  }
+  const escaped=name.replace(/[.*+?^{}()|[\]\\]/g,"\\$&");
+  const match=source.match(new RegExp("^\\s*"+escaped+"\\s*=\\s*lambda\\s+([A-Za-z_]\\w*)\\s*:\\s*(.+?)\\s*$","m"));
+  return match?{parameter:match[1],expression:match[2].trim()}:null;
+ }
+ function mapFilterOutputCheck(code,output){
+  const source=withoutComments(code);
+  const values=numericListAssignment(source);
+  if(!values)return ["أنشئ قائمة أرقام لاستخدام map وfilter."];
+  const mapCall=source.match(/\bmap\s*\(\s*([A-Za-z_]\w*|lambda)\s*(?:,\s*([A-Za-z_]\w*))?/);
+  if(!mapCall)return ["استخدم map على القائمة الأصلية."];
+  const mapLambda=lambdaExpression(source,mapCall[1]);
+  if(!mapLambda)return ["تعذر تحديد العملية التي تنفذها map."];
+  const doubled=values.map(value=>arithmeticValue(mapLambda.expression,new Map([[mapLambda.parameter,{value,ops:new Set()}]]))?.value);
+  if(doubled.some(value=>!Number.isFinite(value))||!doubled.every(value=>hasNumericOutput(output,value))){
+   return ["يجب أن تعرض map نتيجة تطبيق الدالة على كل عنصر من القائمة."];
+  }
+  const filterCall=source.match(/\bfilter\s*\(\s*(lambda|[A-Za-z_]\w*)/);
+  if(!filterCall)return ["استخدم filter لاختيار العناصر التي تحقق الشرط."];
+  const filterLambda=lambdaExpression(source,filterCall[1]);
+  if(!filterLambda)return ["تعذر تحديد شرط filter."];
+  const comparison=filterLambda.expression.match(/^([A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*(>=|<=|==|!=|>|<)\s*([A-Za-z_]\w*|-?\d+(?:\.\d+)?)$/);
+  if(!comparison)return ["استخدم شرط مقارنة واضحاً داخل filter."];
+  const selected=values.filter(value=>{
+   const left=comparison[1]===filterLambda.parameter?value:Number(comparison[1]);
+   const right=comparison[3]===filterLambda.parameter?value:Number(comparison[3]);
+   if(!Number.isFinite(left)||!Number.isFinite(right))return false;
+   return comparison[2]===">="?left>=right:comparison[2]==="<="?left<=right:comparison[2]===">"?left>right:comparison[2]==="<"?left<right:comparison[2]==="=="?left===right:left!==right;
+  });
+  if(!selected.every(value=>hasNumericOutput(output,value)))return ["يجب أن تعرض filter العناصر التي تحقق شرط الاختيار."];
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -366,6 +414,8 @@
    inputIndex:[...cleanSource.slice(0,match.index).matchAll(/\binput\s*\(/g)].length
   }));
   const numericInput=position=>Number(inputs[position]);
+  if(lessonIndex===25)missing.push(...listComprehensionSquaresCheck(code,output));
+  if(lessonIndex===26)missing.push(...mapFilterOutputCheck(code,output));
   if(lessonIndex===8)missing.push(...collectionOutputCheck(code,output,"list",5));
   if(lessonIndex===10)missing.push(...stringTransformOutputCheck(code,output));
   if(lessonIndex===35){
