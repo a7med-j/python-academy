@@ -430,3 +430,32 @@ test("guessing games display directionally correct hints for submitted guesses",
   assert.equal(run(59, limitedGame, "Higher\nLower\nCorrect\nAttempts: 3", "5\n9\n7").passed, true);
   assert.equal(run(59, limitedGame, "Lower\nHigher\nCorrect\nAttempts: 3", "5\n9\n7").passed, false);
 });
+
+
+test("runtime checks validate collection contents, string transformations, CSV and unittest", () => {
+  const run = (index, code, output) => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText: ""
+  });
+  const listCode = 'products = ["pen", "book", "bag", "ruler", "eraser"]\nproducts.append("sharpener")\nfor product in products:\n    print(product)';
+  assert.equal(run(8, listCode, "pen\nbook\nbag\nruler\neraser\nsharpener").passed, true);
+  assert.equal(run(8, listCode, "pen\nbook\nbag\nruler\neraser").passed, false);
+
+  const nameCode = 'first = "Sara"\nfamily = "Ali"\nfull = first + " " + family\nprint(full)\nprint(full.upper())\nprint(full.lower())';
+  assert.equal(run(10, nameCode, "Sara Ali\nSARA ALI\nsara ali").passed, true);
+  assert.equal(run(10, nameCode, "Sara Ali\nSara Ali\nSara Ali").passed, false);
+
+  const tupleCode = 'product = ("Notebook", 12.5, 4)\nname, price, quantity = product\nprint(name)\nprint(price)\nprint(quantity)';
+  assert.equal(run(38, tupleCode, "Notebook\n12.5\n4").passed, true);
+
+  const setsCode = 'morning = {"Sara", "Ali", "Omar"}\nevening = {"Omar", "Mona", "Khalid"}\nmorning.add("Nora")\nprint(morning)\nprint(morning | evening)\nprint(morning & evening)';
+  assert.equal(run(39, setsCode, "{'Sara', 'Ali', 'Omar', 'Nora'}\n{'Sara', 'Ali', 'Omar', 'Nora', 'Mona', 'Khalid'}\n{'Omar'}").passed, true);
+  assert.equal(run(39, setsCode, "{'Sara', 'Ali', 'Omar', 'Nora'}\n{'Sara', 'Ali', 'Omar', 'Nora', 'Mona', 'Khalid'}\nset()").passed, false);
+
+  const csvCode = 'import csv\nwith open("students.csv", "w", newline="", encoding="utf-8") as file:\n    writer = csv.writer(file)\n    writer.writerow(["name", "grade"])\n    writer.writerow(["Sara", 95])\n    writer.writerow(["Ali", 88])\nwith open("students.csv", "r", newline="", encoding="utf-8") as file:\n    reader = csv.reader(file)\n    for row in reader:\n        print(row)';
+  assert.equal(run(41, csvCode, "['name', 'grade']\n['Sara', '95']\n['Ali', '88']").passed, true);
+  assert.equal(run(41, csvCode, "['name', 'grade']\n['Sara', '95']").passed, false);
+
+  const unitTestOutput = '..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK';
+  assert.equal(run(35, LESSONS[35].example, unitTestOutput).passed, true);
+  assert.equal(run(35, LESSONS[35].example, 'Ran 2 tests\nFAILED').passed, false);
+});
