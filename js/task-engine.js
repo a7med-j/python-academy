@@ -37,7 +37,7 @@
    const found=(condition.distinctPatterns||[]).filter(item=>new RegExp(item,condition.flags||"").test(checkedSource));
    return found.length>=condition.minDistinct;
   }
-  if(condition.minAssignedPrinted!==undefined){
+  if(condition.inputValuesIncluded){\n   const values=String(arguments.length>3?arguments[3]||"": "").split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);\n   return values.length>=2&&values.slice(0,2).every(value=>String(output||"").includes(value));\n  }\n  if(condition.minAssignedPrinted!==undefined){
    const assigned=[...source.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(match=>match[1]);
    const printBodies=[...source.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(match=>match[1]);
    const used=new Set(assigned.filter(name=>printBodies.some(body=>new RegExp("\\b"+name+"\\b").test(body))));
@@ -816,7 +816,7 @@
   if(lessonIndex===38)missing.push(...collectionOutputCheck(code,output,"tuple",3));
   if(lessonIndex===39)missing.push(...setOperationsOutputCheck(code,output));
   if(lessonIndex===41)missing.push(...csvOutputCheck(code,output));
-  if(lessonIndex===1)missing.push(...assignedLiteralOutputCheck(code,output,3));
+  if(lessonIndex===1)missing.push(...assignedLiteralOutputCheck(code,output,2));
   if(lessonIndex===9)missing.push(...functionReturnOutputCheck(code,output));
   if(lessonIndex===12)missing.push(...builtInStatisticsOutputCheck(code,output));
   if(lessonIndex===5&&((String(output||"").match(/\bTrue\b|\bFalse\b/g)||[]).length<3)){
@@ -916,7 +916,7 @@
   const lesson=window.LESSONS?.[lessonIndex];
   const spec=lesson?.taskSpec;
   if(!spec)return {hasSpec:false,passed:false,missing:[]};
-  const missing=(spec.conditions||[]).filter(condition=>!evaluateCondition(condition,code,output));
+  const missing=(spec.conditions||[]).filter(condition=>!evaluateCondition(condition,code,output,execution?.stdinText));
   if(execution)missing.push(...arithmeticOutputCheck(lessonIndex,code,output).map(label=>({label})));
   const runtimeMissing=[];
   if(execution){
