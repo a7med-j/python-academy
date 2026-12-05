@@ -733,6 +733,19 @@
   }
   return [];
  }
+ function polymorphismOutputCheck(code,output){
+  const source=withoutComments(code),text=String(output||"");
+  const balance=source.match(/account\s*\.\s*balance\s*=\s*(-?\d+(?:\.\d+)?)/);
+  const cash=source.match(/class\s+CashPayment[\s\S]*?return\s+(["'])(.*?)\1/);
+  const card=source.match(/class\s+CardPayment[\s\S]*?return\s+(["'])(.*?)\1/);
+  if(!source.includes("__balance")||!source.includes("@property")||!source.includes("@balance.setter")||!balance||!cash||!card){
+   return ["يجب تطبيق التغليف باستخدام property وتعدد الأشكال في طريقتي الدفع."];
+  }
+  if(!hasNumericOutput(text,Number(balance[1]))||!text.includes(cash[2])||!text.includes(card[2])){
+   return ["يجب عرض الرصيد المحدّث ونتيجة الدفع النقدي ونتيجة الدفع بالبطاقة."];
+  }
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -757,6 +770,7 @@
   if(lessonIndex===22)missing.push(...constructorOutputCheck(code,output,"Book"));
   if(lessonIndex===23)missing.push(...constructorOutputCheck(code,output,"Student"));
   if(lessonIndex===24)missing.push(...storeOutputCheck(code,output));
+  if(lessonIndex===42)missing.push(...polymorphismOutputCheck(code,output));
   if(lessonIndex===43)missing.push(...dunderOutputCheck(code,output));
   if(lessonIndex===44)missing.push(...assignedLiteralOutputCheck(code,output,2));
   if(lessonIndex===45)missing.push(...loopControlOutputCheck(code,output));
