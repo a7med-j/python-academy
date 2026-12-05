@@ -616,3 +616,15 @@ test("price validation accepts zero and positive values and rejects negative val
   assert.equal(run(negativeCode, "تعذر اعتماد السعر: السعر لا يمكن أن يكون سالباً\nانتهى فحص السعر").passed, true);
   assert.equal(run(negativeCode, "السعر المعتمد: -25\nانتهى فحص السعر").passed, false);
 });
+
+
+test("quiz score is calculated from the three actual submitted answers", () => {
+  const code = LESSONS[11].example;
+  const run = (stdinText, score) => window.TaskEngine.evaluate(11, code, "نتيجتك: " + score + " من 3", {
+    ok: true, stdinText
+  });
+  assert.equal(run("12\n15\n13", 3).passed, true);
+  assert.equal(run("12\n14\n13", 2).passed, true);
+  assert.equal(run("12\n14\n13", 3).passed, false);
+  assert.equal(run("12\n 15\n13", 3).passed, false);
+});
