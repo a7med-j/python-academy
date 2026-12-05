@@ -228,8 +228,13 @@ function formatLessonText(value){
  // Keep Python calls and their parentheses together from left to right.
  const pythonCalls=/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)/g;
  html=html.replace(pythonCalls,match=>isolateLTR(match));
- // Isolate mixed numeric comparisons such as "10 > 5 and 3 < 1" as one LTR expression.
- const logicalExpressions=/\bnot\s+(?:True|False)\b|\b(?:True|False)\s+(?:and|or)\s+(?:True|False)\b|\b\d+(?:\.\d+)?\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\s*\d+(?:\.\d+)?(?:\s+(?:and|or)\s+\d+(?:\.\d+)?\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\s*\d+(?:\.\d+)?)?/g;
+ // Keep Python conditional expressions (including an optional assignment) as one LTR unit.
+ // Quotes are HTML-escaped at this point, so match &quot; and &#39;.
+ const quotedString=String.raw\`(?:&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)\`;
+ const conditionalExpression=new RegExp(String.raw\`(?:[A-Za-z_]\\w*\\s*=\\s*)?\${quotedString}\\s+if\\s+[^\\n]*?\\s+else\\s+\${quotedString}\`,"g");
+ // Also isolate logical expressions and comparisons when they appear on their own.
+ const logicalExpressions=/\\bnot\\s+(?:True|False)\\b|\\b(?:True|False)\\s+(?:and|or)\\s+(?:True|False)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\\s*\\d+(?:\\.\\d+)?(?:\\s+(?:and|or)\\s+\\d+(?:\\.\\d+)?\\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\\s*\\d+(?:\\.\\d+)?)?/g;
+ html=html.replace(conditionalExpression,match=>isolateLTR(match));
  return html.replace(logicalExpressions,match=>isolateLTR(match));
 }
 
