@@ -181,7 +181,7 @@
   const match=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*:\s*\n((?:[ \t]+.*(?:\r?\n|$))+)/m);
   if(!match)return ["يجب استدعاء الدالة وطباعة القيمة التي تعيدها."];
   const [,name,parameters,body]=match;
-  const callPattern=new RegExp("\\\\b"+name+"\\\\s*\\\\(([^()]*)\\\\)","g");
+  const callPattern=new RegExp("\\b"+name+"\\s*\\(([^()]*)\\)","g");
   const call=[...source.matchAll(callPattern)].find(item=>item.index>match.index+match[0].length);
   if(!call)return ["يجب استدعاء الدالة بعد تعريفها."];
   const args=splitPrintArguments(call[1]);
