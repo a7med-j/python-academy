@@ -1,10 +1,11 @@
-const CACHE_NAME = "python-academy-shell-v49";
+const CACHE_NAME = "python-academy-shell-v50";
 const CORE_FILES = [
   "./",
   "./index.html",
   "./css/style.css",
   "./js/firebase-config.js",
   "./js/lessons.js",
+  "./js/task-engine.js",
   "./js/app.js",
   "./js/python-autocomplete.js"
 ];
