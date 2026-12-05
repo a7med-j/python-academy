@@ -393,6 +393,8 @@ test("runtime checks confirm stored values, returned areas, statistics, types an
   const area = 'def calculate_area(length, width):\n    area = length * width\n    return area\nroom_area = calculate_area(5, 4)\nprint(room_area)';
   assert.equal(run(9, area, "20").passed, true);
   assert.equal(run(9, area, "25").passed, false);
+  const areaWithVariables = 'length = 5\nwidth = 4\ndef calculate_area(side_a, side_b):\n    return side_a * side_b\nprint(calculate_area(length, width))';
+  assert.equal(run(9, areaWithVariables, "20").passed, true);
 
   const statistics = 'prices = [12, 8, 20, 10, 15]\nhighest = max(prices)\nlowest = min(prices)\ntotal = sum(prices)\ncount = len(prices)\naverage = total / count\nprint(highest, lowest, total, count, round(average, 2))';
   assert.equal(run(12, statistics, "20 8 65 5 13.0").passed, true);
