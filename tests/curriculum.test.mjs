@@ -233,3 +233,13 @@ test("all lesson examples satisfy explicit task conditions", () => {
     assert.equal(result.passed, true, `lesson ${index} example fails: ${result.missing.join(", ")}`);
   }
 });
+
+test("task conditions allow alternative variable names and valid alternative branches", () => {
+  const output = Array(30).fill("sample").join("\n");
+  const validate = (index, code, result = output) => window.TaskEngine.evaluate(index, code, result).passed;
+  assert.equal(validate(1, 'learner = "Sara"\nmark = 95\nplace = "Yanbu"\nprint(learner)\nprint(mark)\nprint(place)', "Sara\n95\nYanbu"), true);
+  assert.equal(validate(7, 'hidden_number = 7\ntries = 0\nwhile tries < 5:\n    player_guess = int(input("Guess: "))\n    tries += 1\n    if player_guess == hidden_number: print("Correct"); break\n    elif player_guess < hidden_number: print("Higher")\n    else: print("Lower")'), true);
+  assert.equal(validate(2, 'a = 2\nb = 3\nprint("a + b")', "a + b"), false);
+  assert.equal(validate(2, "a = 2\nb = 3\nprint(a + b)", "5"), true);
+  assert.equal(validate(4, 'grade = int(input("Grade: "))\nif grade >= 60:\n    print("Pass")\nelse:\n    print("Try again")'), true);
+});
