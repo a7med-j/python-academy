@@ -351,3 +351,113 @@ body.modal-open{overflow:hidden}
     box-shadow:0 8px 28px #000b;
   }
 }
+
+
+/* Lesson workspace layout repair: prevent nested panels and code blocks
+   from exceeding the viewport, especially on narrow mobile screens. */
+#lessonWorkspace,
+#lessonWorkspace *{
+  min-width:0;
+}
+#lessonWorkspace{
+  width:100%;
+  max-width:100%;
+  overflow:hidden;
+}
+#lessonWorkspace .workspace-head,
+#lessonWorkspace .lesson-columns,
+#lessonWorkspace .lesson-panel,
+#lessonWorkspace .editor-panel,
+#lessonWorkspace .example-box,
+#lessonWorkspace .output-wrap,
+#lessonWorkspace .task-prompt{
+  width:100%;
+  max-width:100%;
+}
+#lessonWorkspace .lesson-columns{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:start;
+  gap:18px;
+}
+#lessonWorkspace .lesson-panel,
+#lessonWorkspace .editor-panel{
+  min-width:0;
+  overflow:hidden;
+}
+#lessonWorkspace .lesson-description,
+#lessonWorkspace #lessonContent,
+#lessonWorkspace #lessonTask,
+#lessonWorkspace .task-instructions{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+#lessonWorkspace .example-box pre,
+#lessonWorkspace .output-wrap pre{
+  max-width:100%;
+  overflow-x:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+#lessonWorkspace .example-editor,
+#lessonWorkspace #taskEditor{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+@media(max-width:800px){
+  #lessonWorkspace .lesson-columns{
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+  #lessonWorkspace .lesson-panel,
+  #lessonWorkspace .editor-panel{
+    padding:16px;
+    border-radius:17px;
+  }
+}
+@media(max-width:520px){
+  #lessonWorkspace{
+    padding:14px;
+    border-radius:18px;
+  }
+  #lessonWorkspace .workspace-head{
+    align-items:stretch;
+    gap:12px;
+  }
+  #lessonWorkspace .workspace-head h2{
+    font-size:22px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+  }
+  #lessonWorkspace .workspace-head>.ghost-btn{
+    align-self:flex-start;
+    max-width:100%;
+  }
+  #lessonWorkspace .lesson-description{
+    margin:12px 0;
+    font-size:14px;
+    line-height:1.9;
+  }
+  #lessonWorkspace .lesson-panel,
+  #lessonWorkspace .editor-panel{
+    padding:14px;
+  }
+  #lessonWorkspace .example-box{
+    padding:11px;
+    margin-top:14px;
+  }
+  #lessonWorkspace .editor-actions{
+    flex-wrap:wrap;
+  }
+  #lessonWorkspace .editor-actions button{
+    flex:1 1 auto;
+  }
+  #lessonWorkspace .lesson-footer-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+  }
+}
