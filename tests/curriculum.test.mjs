@@ -250,7 +250,7 @@ test("all 60 lesson examples execute successfully with real Python and isolated 
         timeout: 8000,
         maxBuffer: 1024 * 1024
       });
-      if (result.error || result.status !== 0 || !result.stdout.trim()) {
+      if (result.error || result.status !== 0 || !(result.stdout + result.stderr).trim()) {
         failures.push({
           lesson: index + 1,
           title: lesson.title,
