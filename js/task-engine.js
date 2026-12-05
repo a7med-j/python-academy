@@ -449,7 +449,7 @@
   try{data=JSON.parse(literalValue(response[1]+response[2]+response[1]));}catch(error){return ["نص JSON غير صالح للتحليل."];}
   const name=data?.user?.name,active=data?.user?.active,points=data?.points;
   if(name===undefined||active===undefined||points===undefined)return ["يجب أن يحتوي JSON على الاسم وحالة الحساب والنقاط."];
-  if(!String(output||"").includes(String(name))||!String(output||"").includes(String(active))||!hasNumericOutput(output,Number(points))){
+  if(!String(output||"").includes(String(name))||!String(output||"").includes(active===true?"True":"False")||!hasNumericOutput(output,Number(points))){
    return ["يجب طباعة الاسم وحالة الحساب وعدد النقاط من بيانات JSON المقروءة."];
   }
   return [];
