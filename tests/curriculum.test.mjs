@@ -536,3 +536,39 @@ test("runtime validates advanced function patterns and handled errors", () => {
     }
   }
 });
+
+
+test("runtime validates dunder methods, formatted invoices, loop control, grading and task menus", () => {
+  const run = (index, code, output, stdinText = "") => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText
+  });
+  const basket = 'class ProductBasket:\n    def __init__(self, products):\n        self.products = products\n    def __str__(self):\n        return "Basket: " + ", ".join(self.products)\n    def __len__(self):\n        return len(self.products)\n    def __add__(self, other):\n        return ProductBasket(self.products + other.products)\nfirst = ProductBasket(["pen", "book"])\nsecond = ProductBasket(["bag"])\ncombined = first + second\nprint(combined)\nprint(len(combined))';
+  assert.equal(run(43, basket, "Basket: pen, book, bag\n3").passed, true);
+  assert.equal(run(43, basket, "Basket: pen, book, bag\n2").passed, false);
+
+  const invoice = LESSONS[44].example;
+  assert.equal(run(44, invoice, "الطالبة: Sara - الدرجة: 95\nسعر القطعة: 12.50 ريال\nالإجمالي: 37.50 ريال").passed, true);
+
+  const loops = LESSONS[45].example;
+  assert.equal(run(45, loops, "1\n2\n4\n5\n6\nصف: 1 عمود: 1\nصف: 1 عمود: 2\nصف: 1 عمود: 3\nصف: 2 عمود: 1\nصف: 2 عمود: 2\nصف: 2 عمود: 3").passed, true);
+  assert.equal(run(45, loops, "1\n2\n3\n4\n5\n6\nصف: 1 عمود: 1").passed, false);
+
+  const advanced = LESSONS[46].example;
+  assert.equal(run(46, advanced, "التقدير: جيد جداً\nيسمح بالدخول\nالحالة: بالغ").passed, true);
+  assert.equal(run(46, advanced, "التقدير: ممتاز\nيسمح بالدخول\nالحالة: بالغ").passed, false);
+
+  const taskManager = LESSONS[48].example;
+  const directory = mkdtempSync(join(tmpdir(), "python-academy-menu-"));
+  try {
+    const stdinText = "1\nDemo task\n2\n5\n";
+    const executed = spawnSync("python3", ["-c", taskManager], {
+      cwd: directory, input: stdinText, encoding: "utf8", timeout: 8000
+    });
+    assert.equal(executed.status, 0, executed.stderr);
+    const output = (executed.stdout + executed.stderr).trim();
+    assert.equal(run(48, taskManager, output, stdinText).passed, true);
+    assert.equal(run(48, taskManager, output.replace("Demo task", "Other task"), stdinText).passed, false);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
