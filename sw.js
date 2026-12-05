@@ -1,11 +1,12 @@
-const CACHE_NAME = "python-academy-shell-v38";
+const CACHE_NAME = "python-academy-shell-v39";
 const CORE_FILES = [
   "./",
   "./index.html",
   "./css/style.css",
   "./js/firebase-config.js",
   "./js/lessons.js",
-  "./js/app.js"
+  "./js/app.js",
+  "./js/python-autocomplete.js"
 ];
 
 self.addEventListener("install", event => {
