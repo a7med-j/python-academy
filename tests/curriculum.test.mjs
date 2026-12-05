@@ -247,14 +247,26 @@ test("task conditions allow alternative variable names and valid alternative bra
 
 test("runtime-aware validation rejects failed executions and empty output", () => {
   const validCode = 'a = 2\nb = 3\nprint(a + b)';
-  const failed = window.TaskEngine.evaluate(2, validCode, "5", { ok: false, stdinText: "" });
+  const pythonRun = spawnSync("python3", ["-c", validCode], { encoding: "utf8" });
+  assert.equal(pythonRun.status, 0, pythonRun.stderr);
+  const actualOutput = pythonRun.stdout.trim();
+  assert.equal(actualOutput, "5");
+
+  const failed = window.TaskEngine.evaluate(2, validCode, actualOutput, { ok: false, stdinText: "" });
   assert.equal(failed.passed, false);
   assert.ok(failed.missing.some(item => item.includes("دون أخطاء")));
+
   const empty = window.TaskEngine.evaluate(2, validCode, "(No output)", { ok: true, stdinText: "" });
   assert.equal(empty.passed, false);
   assert.ok(empty.missing.some(item => item.includes("مخرجات فعلية")));
-  const actual = window.TaskEngine.evaluate(2, validCode, "5", { ok: true, stdinText: "" });
+
+  const actual = window.TaskEngine.evaluate(2, validCode, actualOutput, { ok: true, stdinText: "" });
   assert.equal(actual.passed, true);
-  const inputTask = window.TaskEngine.evaluate(3, 'age = int(input("Age: "))\nprint(age + 5)', "20", { ok: true, stdinText: "15" });
-  assert.equal(inputTask.passed, true);
+
+  const inputCode = 'age = int(input("Age: "))\nprint(age + 5)';
+  const inputRun = spawnSync("python3", ["-c", inputCode], { input: "15\n", encoding: "utf8" });
+  assert.equal(inputRun.status, 0, inputRun.stderr);
+  const inputResult = window.TaskEngine.evaluate(3, inputCode, inputRun.stdout.trim(), { ok: true, stdinText: "15\n" });
+  assert.equal(inputRun.stdout.trim(), "Age: 20");
+  assert.equal(inputResult.passed, true);
 });
