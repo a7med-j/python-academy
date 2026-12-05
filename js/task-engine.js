@@ -548,6 +548,82 @@
   }
   return printed.length>=3&&printed.every(value=>hasNumericOutput(output,value))?[]:["يجب طباعة القيم بعد تحويل النصوص إلى int وfloat وتنفيذ العمليات عليها."];
  }
+ function dunderOutputCheck(code,output){
+  const source=withoutComments(code);
+  const products=[...source.matchAll(/\bProductBasket\s*\(\s*\[([^\]]*)\]\s*\)/g)].flatMap(match=>collectionItems(match[1]));
+  if(products.length<3)return ["أضف ثلاثة منتجات على الأقل إلى سلة المنتجات."];
+  if(!products.every(value=>String(output||"").includes(String(value)))||!hasNumericOutput(output,products.length)){
+   return ["يجب أن تعرض __str__ أسماء المنتجات وأن يعرض __len__ عددها الصحيح."];
+  }
+  return [];
+ }
+ function loopControlOutputCheck(code,output){
+  const source=withoutComments(code);
+  const loop=source.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*:/m);
+  if(!loop)return ["استخدم range لطباعة الأرقام المطلوبة."];
+  const variable=loop[1],start=Number(loop[2]),stop=Number(loop[3]);
+  const skip=source.match(new RegExp("if\\\\s+"+variable+"\\\\s*==\\\\s*(\\\\d+)\\\\s*:\\\\s*\\\\n\\\\s+continue"));
+  const stopAt=source.match(new RegExp("if\\\\s+"+variable+"\\\\s*==\\\\s*(\\\\d+)\\\\s*:\\\\s*\\\\n\\\\s+break"));
+  if(!skip||!stopAt)return ["يجب تجاوز الرقم المحدد باستخدام continue والتوقف باستخدام break."];
+  const expected=[];
+  for(let value=start;value<stop&&value<Number(stopAt[1]);value++)if(value!==Number(skip[1]))expected.push(value);
+  const numericLines=String(output||"").split(/\r?\n/).map(line=>line.trim()).filter(line=>/^-?\d+(?:\.\d+)?$/.test(line)).map(Number);
+  return expected.length===numericLines.length&&expected.every((value,index)=>numericLines[index]===value)?[]:["الأرقام المطبوعة لا تطابق أثر continue وbreak في الحلقة."];
+ }
+ function advancedConditionOutputCheck(code,output){
+  const source=withoutComments(code);
+  const scoreMatch=source.match(/^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*$/m);
+  if(!scoreMatch)return ["حدد درجة رقمية لتصنيفها."];
+  const scoreName=scoreMatch[1],score=Number(scoreMatch[2]);
+  const lines=source.split(/\r?\n/);
+  const firstIf=lines.findIndex(line=>new RegExp("^\\\\s*if\\\\s+"+scoreName+"\\\\s*(>=|<=|>|<)\\\\s*\\\\d+").test(line));
+  if(firstIf<0)return ["صنف الدرجة باستخدام if وelif وelse."];
+  let selected="";
+  for(let i=firstIf;i<lines.length;i++){
+   const line=lines[i],indent=line.match(/^\s*/)[0].length,trimmed=line.trim();
+   const condition=trimmed.match(/^(if|elif)\s+([A-Za-z_]\w*)\s*(>=|<=|>|<)\s*(-?\d+(?:\.\d+)?)\s*:/);
+   if(condition&&condition[2]===scoreName){
+    const threshold=Number(condition[4]);
+    const passes=condition[3]===">="?score>=threshold:condition[3]==="<="?score<=threshold:condition[3]===">"?score>threshold:score<threshold;
+    if(passes){
+     for(let j=i+1;j<lines.length;j++){
+      if(lines[j].trim()&&lines[j].match(/^\s*/)[0].length<=indent)break;
+      const assignment=lines[j].match(/^\s+([A-Za-z_]\w*)\s*=\s*(["'])(.*?)\2/);
+      if(assignment){selected=assignment[3];break;}
+     }
+     break;
+    }
+   }else if(trimmed==="else:"){
+    for(let j=i+1;j<lines.length;j++){
+     if(lines[j].trim()&&lines[j].match(/^\s*/)[0].length<=indent)break;
+     const assignment=lines[j].match(/^\s+([A-Za-z_]\w*)\s*=\s*(["'])(.*?)\2/);
+     if(assignment){selected=assignment[3];break;}
+    }
+    break;
+   }
+  }
+  if(!selected||!String(output||"").includes(selected))return ["التقدير المطبوع لا يطابق الدرجة الفعلية."];
+  const ternary=source.match(/^\s*[A-Za-z_]\w*\s*=\s*(["'])(.*?)\1\s+if\s+([A-Za-z_]\w*)\s*>=\s*(\d+)\s+else\s*(["'])(.*?)\5/m);
+  if(ternary){
+   const age=source.match(new RegExp("^\\\\s*"+ternary[3]+"\\\\s*=\\\\s*(\\\\d+)\\\\s*$","m"));
+   if(age){
+    const expected=Number(age[1])>=Number(ternary[4])?ternary[2]:ternary[6];
+    if(!String(output||"").includes(expected))return ["حالة التعبير الشرطي المختصر غير صحيحة."];
+   }
+  }
+  return [];
+ }
+ function taskManagerOutputCheck(code,output,stdinText){
+  const source=withoutComments(code);
+  const inputs=String(stdinText||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+  const choiceIndex=inputs.findIndex(value=>value==="1");
+  if(choiceIndex>=0&&inputs[choiceIndex+1]&&!String(output||"").includes(inputs[choiceIndex+1])){
+   return ["يجب أن تظهر المهمة التي أضافها المستخدم عند عرض قائمة المهام."];
+  }
+  if(inputs.includes("5")&&!/(تم الحفظ|saved)/i.test(String(output||"")))return ["يجب حفظ ملف المهام قبل الخروج."];
+  if(inputs.some(value=>value.toLowerCase()==="abc")&&!/(رقماً صحيحاً|رقم صحيح|invalid)/i.test(String(output||"")))return ["يجب معالجة إدخال رقم مهمة غير صحيح برسالة واضحة."];
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -564,6 +640,11 @@
   if(lessonIndex===31)missing.push(...compositionOutputCheck(code,output));
   if(lessonIndex===36)missing.push(...securityOutputCheck(code,output));
   if(lessonIndex===57)missing.push(...conversionOutputCheck(code,output));
+  if(lessonIndex===43)missing.push(...dunderOutputCheck(code,output));
+  if(lessonIndex===44)missing.push(...assignedLiteralOutputCheck(code,output,2));
+  if(lessonIndex===45)missing.push(...loopControlOutputCheck(code,output));
+  if(lessonIndex===46)missing.push(...advancedConditionOutputCheck(code,output));
+  if(lessonIndex===48)missing.push(...taskManagerOutputCheck(code,output,execution?.stdinText));
   if(lessonIndex===16||lessonIndex===17)missing.push(...fileContentOutputCheck(code,output));
   if(lessonIndex===18||lessonIndex===34)missing.push(...jsonContentOutputCheck(code,output,lessonIndex));
   if(lessonIndex===32||lessonIndex===33||lessonIndex===37)missing.push(...sqlRowsOutputCheck(code,output));
