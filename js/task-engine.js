@@ -1,0 +1,67 @@
+/* Declarative task validation engine for Python Academy.
+ * A task passes only when every required condition in its taskSpec is met.
+ * Variable names are intentionally not prescribed unless the task explicitly requires one.
+ */
+(function(){
+ "use strict";
+ function withoutComments(source){
+  return String(source||"").split(/\r?\n/).map(line=>
+   line.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*$/, (match,quoted)=>quoted||"")
+  ).join("\n");
+ }
+ function countMatches(source,pattern,flags){
+  try{
+   const re=new RegExp(pattern,(flags||"")+"g");
+   return [...source.matchAll(re)].length;
+  }catch(error){return 0;}
+ }
+ function evaluateCondition(condition,code,output){
+  const source=withoutComments(code);
+  if(condition.pattern){
+   return new RegExp(condition.pattern,condition.flags||"").test(source);
+  }
+  if(condition.minCount!==undefined){
+   return countMatches(source,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)>=condition.minCount;
+  }
+  if(condition.patterns){
+   return condition.patterns.every(item=>new RegExp(item,condition.flags||"").test(source));
+  }
+  if(condition.anyPatterns){
+   return condition.anyPatterns.some(item=>new RegExp(item,condition.flags||"").test(source));
+  }
+  if(condition.minDistinct!==undefined){
+   const found=(condition.distinctPatterns||[]).filter(item=>new RegExp(item,condition.flags||"").test(source));
+   return found.length>=condition.minDistinct;
+  }
+  if(condition.minOutputLines!==undefined){
+   const lines=String(output||"").split(/\r?\n/).filter(line=>line.trim()&&line.trim()!=="(No output)");
+   return lines.length>=condition.minOutputLines;
+  }
+  if(condition.minLines!==undefined){
+   return String(code||"").split(/\r?\n/).filter(line=>line.trim()).length>=condition.minLines;
+  }
+  return false;
+ }
+ function evaluate(lessonIndex,code,output){
+  const lesson=window.LESSONS?.[lessonIndex];
+  const spec=lesson?.taskSpec;
+  if(!spec)return {hasSpec:false,passed:false,missing:[]};
+  const missing=(spec.conditions||[]).filter(condition=>!evaluateCondition(condition,code,output));
+  return {hasSpec:true,passed:missing.length===0,missing:missing.map(item=>item.label||"أحد شروط المهمة")};
+ }
+ window.TaskEngine={
+  hasSpec(index){return !!window.LESSONS?.[index]?.taskSpec;},
+  evaluate,
+  validate(index,code,output){
+   const result=evaluate(index,code,output);
+   window.__taskEvaluation={lessonIndex:index,...result};
+   return result;
+  },
+  feedback(index){
+   const result=window.__taskEvaluation;
+   if(!result||result.lessonIndex!==index||result.passed||!result.missing?.length)return "";
+   const heading=document.documentElement.lang==="en"?"Requirements still missing:":"الشروط التي لم تتحقق بعد:";
+   return heading+"\n"+result.missing.map(item=>"• "+item).join("\n");
+  }
+ };
+})();
