@@ -296,3 +296,7 @@ body.modal-open{overflow:hidden}
 .program-input-field{margin:8px 0 12px;}
 .program-input-field label{display:block;margin:0 0 6px;color:#dbe7f7;font-size:13px;line-height:1.8;}
 .program-input-value{display:block;width:100%;min-height:44px;direction:auto;text-align:start;font:14px/1.6 inherit;background:#080f1b;color:#d8e8ff;}
+
+.resume-learning-wrap{display:flex;justify-content:flex-start;margin:18px 0 8px}
+.resume-learning-btn{min-height:48px;padding:12px 22px;font-size:15px;box-shadow:0 8px 24px #5eead422}
+@media(max-width:520px){.resume-learning-wrap{margin:14px 0 6px}.resume-learning-btn{width:100%;min-height:52px}}
