@@ -10,6 +10,8 @@ const lessonsSource = readFileSync(new URL("../js/lessons.js", import.meta.url),
 new Function("window", lessonsSource)(window);
 
 const { LESSONS, LESSON_SECTIONS, LEARNING_LEVELS, LESSON_ORDER } = window;
+const taskEngineSource = readFileSync(new URL("../js/task-engine.js", import.meta.url), "utf8");
+new Function("window", taskEngineSource)(window);
 
 test("the three courses have the published lesson and section counts", () => {
   assert.deepEqual(
@@ -221,4 +223,13 @@ test("mixed Arabic and Python lesson text uses isolated bidirectional rendering"
   assert.match(cssSource, /lesson-inline-code/);
   assert.match(cssSource, /unicode-bidi:\s*isolate/);
   assert.match(cssSource, /#taskEditor/);
+});
+
+test("all lesson examples satisfy explicit task conditions", () => {
+  assert.equal(LESSONS.filter(lesson => Array.isArray(lesson.taskSpec?.conditions) && lesson.taskSpec.conditions.length).length, 60);
+  const output = Array(30).fill("sample output").join("\n");
+  for (const [index, lesson] of LESSONS.entries()) {
+    const result = window.TaskEngine.evaluate(index, lesson.example, output);
+    assert.equal(result.passed, true, `lesson ${index} example fails: ${result.missing.join(", ")}`);
+  }
 });
