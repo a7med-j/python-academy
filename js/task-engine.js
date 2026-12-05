@@ -433,7 +433,7 @@
   const listValues=listMatch?collectionItems(listMatch[1]).filter(value=>typeof value==="string"):[];
   const required=[...new Set([...written,...listValues])];
   if(!required.length)return ["اكتب محتوى واضحاً إلى الملف قبل قراءته."];
-  return required.every(value=>String(output||"").includes(value))?[]:["المحتوى المقروء من الملف لا يطابق النصوص التي كتبتها."];
+  return required.every(value=>String(output||"").includes(value.trim()))?[]:["المحتوى المقروء من الملف لا يطابق النصوص التي كتبتها."];
  }
  function jsonContentOutputCheck(code,output,lessonIndex){
   const source=withoutComments(code);
