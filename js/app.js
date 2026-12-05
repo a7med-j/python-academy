@@ -1,13 +1,13 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, pyodideLoading = null, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.5.5";
+const APP_VERSION = "2.6.1";
 const strings = {
-ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
-en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
+ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
+en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
 };
 function t(key){return strings[lang][key]||key}
-function applyLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(strings[lang][key])el.innerHTML=strings[lang][key]});$("languageBtn").textContent=lang==="ar"?"English":"العربية";renderLessons();if(currentLesson!==null && !$("lessonWorkspace").classList.contains("hidden"))showLesson(currentLesson)}
+function applyLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(strings[lang][key])el.innerHTML=strings[lang][key]});$("languageBtn").textContent=lang==="ar"?"English":"العربية";if($("resumeLearningBtn"))$("resumeLearningBtn").textContent=t("resumeLearning");renderLessons();if(currentLesson!==null && !$("lessonWorkspace").classList.contains("hidden"))showLesson(currentLesson)}
 $("languageBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage()});
 $("loginTab").onclick=()=>setMode("login");$("registerTab").onclick=()=>setMode(mode==="login"?"register":"login");
 function setMode(next){mode=next;$("loginTab").classList.toggle("active",mode==="login");$("registerTab").classList.toggle("active",mode==="register");$("nameLabel").classList.toggle("hidden",mode!=="register");$("nameField").classList.toggle("hidden",mode!=="register");$("displayName").classList.toggle("hidden",mode!=="register");$("resetPassword").classList.toggle("hidden",mode!=="login");$("displayName").required=mode==="register";$("authSubmit").textContent=t(mode);$("authMessage").textContent=""}
@@ -295,6 +295,23 @@ function renderLessons(){
  $("lessonGrid").querySelectorAll("[data-lesson]").forEach(button=>button.addEventListener("click",()=>showLesson(Number(button.dataset.lesson))));
 }
 $("backToLevelsBtn").onclick=()=>{selectedLevel=null;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
+function resumeLearning(){
+ const order=lessonOrder(),done=profile.completedLessons||[];
+ const nextIndex=order.find(index=>!done.includes(index));
+ if(nextIndex===undefined){
+  alert(lang==="ar"?"رائع! لقد أكملت جميع دروس الأكاديمية. 🎉":"Amazing! You completed every lesson. 🎉");
+  return;
+ }
+ const levels=window.LEARNING_LEVELS||[];
+ const levelIndex=levels.findIndex(level=>(level.lessonIds||level.requires||[]).includes(nextIndex));
+ const section=(window.LESSON_SECTIONS||[]).find(item=>item.items.includes(nextIndex));
+ selectedLevel=levelIndex>=0?levelIndex:null;
+ selectedSection=section?section.id:null;
+ if(selectedLevel===null){renderLessons();return;}
+ showLesson(nextIndex);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("resumeLearningBtn")?.addEventListener("click",resumeLearning);
 $("backToSectionsBtn").onclick=()=>{selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
 function currentSection(){return (window.LESSON_SECTIONS||[]).find(item=>item.items[item.items.length-1]===currentLesson)||null;}
 function syncCompletionButton(){
@@ -434,10 +451,11 @@ async function executePython(code,out,stdinText=""){
  try{
   const runtime=await getPythonRuntime();
   let output="";
-  const inputBytes=Array.from(new TextEncoder().encode(stdinText+"\n"));
+  const inputLines=String(stdinText).split(/\r?\n/);
+  if(inputLines.length>1&&inputLines[inputLines.length-1]==="")inputLines.pop();
   runtime.setStdout({batched:s=>output+=s+"\n"});
   runtime.setStderr({batched:s=>output+=s+"\n"});
-  runtime.setStdin({stdin:()=>inputBytes.length?inputBytes.shift():-1});
+  runtime.setStdin({stdin:()=>inputLines.length?inputLines.shift():undefined});
   await runtime.runPythonAsync(code);
   return {ok:true,output:output.trim()||"(No output)"};
  }catch(e){
