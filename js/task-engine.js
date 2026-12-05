@@ -217,6 +217,67 @@
   const matches=expected.slice(0,4).every(value=>hasNumericOutput(output,value))&&valuesFound.some(actual=>Math.abs(actual-expected[4])<=0.01);
   return matches?[]:["المخرجات لا تتضمن max وmin وsum وlen ومتوسط الأسعار بالقيم الصحيحة."];
  }
+ function guessingBehaviorCheck(code,output,stdinText){
+  const source=withoutComments(code);
+  const lines=source.split(/\r?\n/);
+  const inputMatch=source.match(/^\s*([A-Za-z_]\w*)\s*=\s*int\s*\(\s*input\s*\(/m);
+  if(!inputMatch)return [];
+  const guessName=inputMatch[1];
+  let secretName=null,secretValue=NaN;
+  const branches=new Map();
+  let fallbackText="";
+  const printText=text=>text.match(/\bprint\s*\(\s*(["'])(.*?)\1/)?.[2]||"";
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   const match=line.match(/^(\s*)(if|elif)\s+([A-Za-z_]\w*)\s*(==|!=|<=|>=|<|>)\s*([A-Za-z_]\w*)\s*:\s*(.*)$/);
+   if(!match)continue;
+   const [,indentText,,left,operator,right,inlineBody]=match;
+   if(left!==guessName&&right!==guessName)continue;
+   const other=left===guessName?right:left;
+   const assigned=source.match(new RegExp("^\\\\s*"+other+"\\\\s*=\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*$","m"));
+   if(!assigned)continue;
+   secretName=other;secretValue=Number(assigned[1]);
+   let body=inlineBody||"";
+   const indent=indentText.length;
+   for(let j=i+1;j<lines.length;j++){
+    if(lines[j].trim()&&lines[j].match(/^\s*/)[0].length<=indent)break;
+    body+="\n"+lines[j];
+   }
+   let normalized=operator;
+   if(left===secretName&&right===guessName){
+    normalized=operator==="<" ? ">" : operator===">" ? "<" : operator==="<=" ? ">=" : operator===">=" ? "<=" : operator;
+   }
+   const text=printText(body);
+   if(text)branches.set(normalized,text);
+  }
+  if(!Number.isFinite(secretValue))return [];
+  const firstComparison=lines.find(line=>new RegExp("^\\\\s*if\\\\s+.*\\\\b"+guessName+"\\\\b").test(line));
+  if(firstComparison){
+   const indent=firstComparison.match(/^\s*/)[0].length;
+   const elseIndex=lines.findIndex(line=>line.match(/^\s*/)[0].length===indent&&/^else\s*:/.test(line.trim()));
+   if(elseIndex>=0){
+    let body="";
+    for(let j=elseIndex+1;j<lines.length;j++){
+     if(lines[j].trim()&&lines[j].match(/^\s*/)[0].length<=indent)break;
+     body+="\n"+lines[j];
+    }
+    fallbackText=printText(body);
+   }
+  }
+  const guesses=String(stdinText||"").split(/\r?\n/).map(value=>Number(value)).filter(Number.isFinite);
+  const missing=[];
+  for(const guess of guesses){
+   let expected="";
+   if(guess<secretValue)expected=branches.get("<")||"";
+   else if(guess>secretValue)expected=branches.get(">")||fallbackText;
+   else expected=branches.get("==")||"";
+   if(expected&&!String(output||"").includes(expected)){
+    missing.push("تلميح لعبة التخمين لا يطابق كون التخمين أكبر أو أصغر من الرقم السري.");
+    break;
+   }
+  }
+  return missing;
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -240,6 +301,7 @@
   if(lessonIndex===58&&((String(output||"").match(/\bTrue\b|\bFalse\b/g)||[]).length<3)){
    missing.push("يجب طباعة نتائج and وor وnot كقيم منطقية فعلية.");
   }
+  if(lessonIndex===7||lessonIndex===59)missing.push(...guessingBehaviorCheck(code,output,stdinText));
   if(lessonIndex===3){
    const ageVariable=inputAssignments.map(match=>match.name).find(name=>new RegExp("\\b"+name+"\\s*\\+\\s*5\\b|\\b5\\s*\\+\\s*"+name+"\\b").test(cleanSource));
    const ageIndex=inputAssignments.find(match=>match.name===ageVariable)?.inputIndex ?? -1;
