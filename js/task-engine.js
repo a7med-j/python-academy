@@ -186,9 +186,9 @@
   if(!call)return ["يجب استدعاء الدالة بعد تعريفها."];
   const args=splitPrintArguments(call[1]);
   const globalEnvironment=new Map();
-  for(const line of source.split(/\\r?\\n/)){
-   if(/^\\s+/.test(line))continue;
-   const assignment=line.match(/^\\s*([A-Za-z_]\\w*)\\s*=(?!=)\\s*(.+?)\\s*$/);
+  for(const line of source.split(/\r?\n/)){
+   if(/^\s+/.test(line))continue;
+   const assignment=line.match(/^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+?)\s*$/);
    if(assignment){
     const value=arithmeticValue(assignment[2],globalEnvironment);
     if(value)globalEnvironment.set(assignment[1],value);
