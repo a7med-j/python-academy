@@ -335,3 +335,19 @@ test("runtime-aware validation rejects failed executions and empty output", () =
   assert.equal(inputRun.stdout.trim(), "Age: 20");
   assert.equal(inputResult.passed, true);
 });
+
+
+test("arithmetic tasks require the correct calculated value to be printed", () => {
+  const run = (index, code, output) => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText: ""
+  });
+  assert.equal(run(2, "a = 12\nb = 5\nprint(a + b)", "17").passed, true);
+  assert.equal(run(2, "a = 12\nb = 5\nprint(a + b)", "999").passed, false);
+  assert.equal(run(2, "left = 12\nright = 5\nresult = left + right\nprint('Total:', result)", "Total: 17").passed, true);
+  assert.equal(run(49, "first = 12\nsecond = 5\nanswer = first - second\nprint(answer)", "7").passed, true);
+  assert.equal(run(50, "price = 12\nquantity = 5\nprint(price * quantity)", "60").passed, true);
+  assert.equal(run(51, "total = 20\ngroups = 4\nprint(total / groups)", "5.0").passed, true);
+  assert.equal(run(52, "students = 25\ncapacity = 10\nprint(students // capacity)", "2").passed, true);
+  assert.equal(run(53, "students = 25\ncapacity = 10\nprint(students % capacity)", "5").passed, true);
+  assert.equal(run(54, "side = 8\narea = side ** 2\nprint(area)", "64").passed, true);
+});
