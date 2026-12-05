@@ -9,7 +9,7 @@
    line.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*$/, (match,quoted)=>quoted||"")
   ).join("\n");
  }
- function countMatches(source,pattern,flags){
+ function countMatches(checkedSource,pattern,flags){
   try{
    const re=new RegExp(pattern,(flags||"")+"g");
    return [...source.matchAll(re)].length;
@@ -17,14 +17,15 @@
  }
  function evaluateCondition(condition,code,output){
   const source=condition.raw?String(code||""):withoutComments(code);
+  const checkedSource=condition.ignoreStrings?source.replace(/("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')/g," "):source;
   if(condition.pattern){
-   return new RegExp(condition.pattern,condition.flags||"").test(source);
+   return new RegExp(condition.pattern,condition.flags||"").test(checkedSource);
   }
   if(condition.minCount!==undefined){
    return countMatches(source,condition.patternToCount||condition.countPattern||condition.pattern,condition.flags)>=condition.minCount;
   }
   if(condition.patterns){
-   return condition.patterns.every(item=>new RegExp(item,condition.flags||"").test(source));
+   return condition.patterns.every(item=>new RegExp(item,condition.flags||"").test(checkedSource));
   }
   if(condition.anyPatterns){
    return condition.anyPatterns.some(item=>new RegExp(item,condition.flags||"").test(source));
