@@ -426,6 +426,43 @@
   if(!resultLine)return ["المخرجات لا تعرض المنتجات التي تحقق شرط السعر وحدها."];
   return [];
  }
+ function fileContentOutputCheck(code,output){
+  const source=withoutComments(code);
+  const written=[...source.matchAll(/\.write\s*\(\s*(["'])((?:\\.|[^\\])*?)\1/g)].map(match=>literalValue(match[1]+match[2]+match[1])).filter(value=>typeof value==="string"&&value.trim());
+  const listMatch=source.match(/^\s*[A-Za-z_]\w*\s*=\s*\[([^\]]+)\]/m);
+  const listValues=listMatch?collectionItems(listMatch[1]).filter(value=>typeof value==="string"):[];
+  const required=[...new Set([...written,...listValues])];
+  if(!required.length)return ["اكتب محتوى واضحاً إلى الملف قبل قراءته."];
+  return required.every(value=>String(output||"").includes(value))?[]:["المحتوى المقروء من الملف لا يطابق النصوص التي كتبتها."];
+ }
+ function jsonContentOutputCheck(code,output,lessonIndex){
+  const source=withoutComments(code);
+  if(lessonIndex===18){
+   const name=source.match(/^\s*student\s*=\s*\{[\s\S]*?["']name["']\s*:\s*(["'])(.*?)\1/m)?.[2];
+   const grade=source.match(/^\s*student\s*=\s*\{[\s\S]*?["']grade["']\s*:\s*(-?\d+(?:\.\d+)?)/m)?.[1];
+   if(!name||!String(output||"").includes(name)||!grade||!hasNumericOutput(output,Number(grade)))return ["يجب أن تحفظ بيانات الطالب في JSON ثم تقرأ الاسم والدرجة من الملف."];
+   return [];
+  }
+  const response=source.match(/^\s*response_text\s*=\s*(["'])((?:\\.|[^\\])*?)\1\s*$/m);
+  if(!response)return ["أنشئ نص JSON يمثل استجابة المستخدم والنقاط."];
+  let data;
+  try{data=JSON.parse(literalValue(response[1]+response[2]+response[1]));}catch(error){return ["نص JSON غير صالح للتحليل."];}
+  const name=data?.user?.name,active=data?.user?.active,points=data?.points;
+  if(name===undefined||active===undefined||points===undefined)return ["يجب أن يحتوي JSON على الاسم وحالة الحساب والنقاط."];
+  if(!String(output||"").includes(String(name))||!String(output||"").includes(String(active))||!hasNumericOutput(output,Number(points))){
+   return ["يجب طباعة الاسم وحالة الحساب وعدد النقاط من بيانات JSON المقروءة."];
+  }
+  return [];
+ }
+ function sqlRowsOutputCheck(code,output){
+  const source=withoutComments(code);
+  const inserted=[...source.matchAll(/(?:execute)\s*\(\s*["'][^"']*INSERT\s+INTO[^"']*["']\s*,\s*\([^)]*?["']([^"']+)["']/gi)].map(match=>match[1]);
+  const bookNames=[...source.matchAll(/\bBook\s*\(\s*(["'])(.*?)\1/g)].map(match=>match[2]);
+  const required=[...new Set([...inserted,...bookNames])];
+  if(!required.length)return ["أضف سجلات فعلية إلى جدول قاعدة البيانات."];
+  const missing=required.filter(value=>!String(output||"").includes(value));
+  return missing.length?["نتائج SELECT لا تعرض جميع السجلات التي أُضيفت إلى قاعدة البيانات."]:[];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -436,6 +473,9 @@
   }));
   const numericInput=position=>Number(inputs[position]);
   if(lessonIndex===40)missing.push(...dictionaryComprehensionOutputCheck(code,output));
+  if(lessonIndex===16||lessonIndex===17)missing.push(...fileContentOutputCheck(code,output));
+  if(lessonIndex===18||lessonIndex===34)missing.push(...jsonContentOutputCheck(code,output,lessonIndex));
+  if(lessonIndex===32||lessonIndex===33||lessonIndex===37)missing.push(...sqlRowsOutputCheck(code,output));
   if(lessonIndex===25)missing.push(...listComprehensionSquaresCheck(code,output));
   if(lessonIndex===26)missing.push(...mapFilterOutputCheck(code,output));
   if(lessonIndex===8)missing.push(...collectionOutputCheck(code,output,"list",5));
