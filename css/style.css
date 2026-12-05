@@ -302,3 +302,7 @@ body.modal-open{overflow:hidden}
 @media(max-width:520px){.resume-learning-wrap{margin:14px 0 6px}.resume-learning-btn{width:100%;min-height:52px}}
 
 .program-input-progress{margin:0 0 12px;padding:8px 11px;border:1px solid #5eead433;border-radius:8px;background:#5eead40d;color:#5eead4;font-size:12px;font-weight:700;text-align:start;}
+
+.section-select-card.section-locked{opacity:.62;filter:saturate(.55);cursor:not-allowed;background:linear-gradient(115deg,#e8edf2 0%,#e1e7ed 100%);border-color:#aebbc9;box-shadow:none;}
+.section-select-card.section-locked:hover{transform:none;border-color:#aebbc9;box-shadow:none;}
+.section-select-card.section-locked .section-progress{background:#e5e9ef;border-color:#c5ced8;color:#59697a;}
