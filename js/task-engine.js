@@ -188,24 +188,20 @@
       if(Number.isFinite(threshold)){
        const operators={">=":score>=threshold,"<=":score<=threshold,">":score>threshold,"<":score<threshold,"==":score===threshold,"!=":score!==threshold};
        const shouldUseIf=operators[condition[2]];
-       let inExpectedBranch=false,branchIndent=indent+1,expectedText="";
-       for(let i=ifIndex+1;i<source.length;i++){
-        const line=source[i],lineIndent=line.match(/^\s*/)[0].length,trimmed=line.trim();
-        if(!trimmed)continue;
-        if(lineIndent<=indent){
-         if(lineIndent===indent&&((shouldUseIf&&trimmed.startsWith("else:"))||(!shouldUseIf&&trimmed.startsWith("else:")))){
-          inExpectedBranch=!shouldUseIf;continue;
-         }
-         break;
+       const elseIndex=source.findIndex((line,index)=>index>ifIndex&&line.match(/^\s*/)[0].length===indent&&/^else\s*:/.test(line.trim()));
+       const branchStart=shouldUseIf?ifIndex+1:elseIndex+1;
+       let branchEnd=source.length;
+       if(shouldUseIf&&elseIndex>ifIndex)branchEnd=elseIndex;
+       else{
+        for(let i=branchStart;i<source.length;i++){
+         const line=source[i];
+         if(line.trim()&&line.match(/^\s*/)[0].length<=indent){branchEnd=i;break;}
         }
-        if(inExpectedBranch||(!shouldUseIf&&trimmed.startsWith("else:")))continue;
-        if((shouldUseIf&&trimmed.startsWith("else:"))||(!shouldUseIf&&trimmed.startsWith("else:"))){
-         inExpectedBranch=!shouldUseIf;continue;
-        }
-        if((shouldUseIf&&!inExpectedBranch)||(!shouldUseIf&&inExpectedBranch)){
-         const printed=trimmed.match(/\bprint\s*\(\s*(["'])(.*?)\1/);
-         if(printed){expectedText=printed[2];break;}
-        }
+       }
+       let expectedText="";
+       for(let i=branchStart;i<branchEnd;i++){
+        const printed=source[i].trim().match(/\bprint\s*\(\s*(["'])(.*?)\1/);
+        if(printed){expectedText=printed[2];break;}
        }
        if(expectedText&&!String(output||"").includes(expectedText)){
         missing.push("نتيجة البرنامج لا تطابق فرع النجاح أو الرسوب المناسب للدرجة المدخلة.");
