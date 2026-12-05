@@ -158,8 +158,8 @@
   if((value.startsWith('"')&&value.endsWith('"'))||(value.startsWith("'")&&value.endsWith("'"))){
    return value.slice(1,-1).replace(/\\n/g,"\n").replace(/\\t/g,"\t").replace(/\\"/g,'"').replace(/\\'/g,"'");
   }
-  if(value==="True")return true;
-  if(value==="False")return false;
+  if(value==="True")return "True";
+  if(value==="False")return "False";
   if(/^-?\d+(?:\.\d+)?$/.test(value))return Number(value);
   return undefined;
  }
