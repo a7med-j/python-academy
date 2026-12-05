@@ -225,6 +225,46 @@ test("mixed Arabic and Python lesson text uses isolated bidirectional rendering"
   assert.match(cssSource, /#taskEditor/);
 });
 
+
+test("all 60 lesson examples execute successfully with real Python and isolated files", () => {
+  const inputByLesson = {
+    3: "Yazan\n12\n1.7\n",
+    4: "75\n",
+    6: "4\n",
+    7: "1\n9\n7\n",
+    11: "12\n15\n13\n",
+    19: "10\n2\n",
+    29: "6\n",
+    47: "q\n2\n3\nq\n",
+    48: "1\nDemo task\n2\n5\n",
+    59: "1\n9\n7\n"
+  };
+  const failures = [];
+  for (const [index, lesson] of LESSONS.entries()) {
+    const directory = mkdtempSync(join(tmpdir(), "python-academy-lesson-"));
+    try {
+      const result = spawnSync("python3", ["-c", lesson.example], {
+        cwd: directory,
+        input: inputByLesson[index] ?? "",
+        encoding: "utf8",
+        timeout: 8000,
+        maxBuffer: 1024 * 1024
+      });
+      if (result.error || result.status !== 0 || !result.stdout.trim()) {
+        failures.push({
+          lesson: index + 1,
+          title: lesson.title,
+          status: result.status,
+          error: result.error?.message || result.stderr || "No output"
+        });
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+  assert.deepEqual(failures, [], "Python example execution failures: " + JSON.stringify(failures, null, 2));
+});
+
 test("all lesson examples satisfy explicit task conditions", () => {
   assert.equal(LESSONS.filter(lesson => Array.isArray(lesson.taskSpec?.conditions) && lesson.taskSpec.conditions.length).length, 60);
   const output = Array(30).fill("sample output").join("\n");
