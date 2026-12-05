@@ -185,11 +185,20 @@
   const call=[...source.matchAll(callPattern)].find(item=>item.index>match.index+match[0].length);
   if(!call)return ["يجب استدعاء الدالة بعد تعريفها."];
   const args=splitPrintArguments(call[1]);
+  const globalEnvironment=new Map();
+  for(const line of source.split(/\\r?\\n/)){
+   if(/^\\s+/.test(line))continue;
+   const assignment=line.match(/^\\s*([A-Za-z_]\\w*)\\s*=(?!=)\\s*(.+?)\\s*$/);
+   if(assignment){
+    const value=arithmeticValue(assignment[2],globalEnvironment);
+    if(value)globalEnvironment.set(assignment[1],value);
+   }
+  }
   const environment=new Map();
   const params=parameters.split(",").map(item=>item.trim()).filter(Boolean);
   if(params.length!==args.length)return ["استدعاء الدالة يجب أن يمرر قيم الطول والعرض."];
   for(let i=0;i<params.length;i++){
-   const value=arithmeticValue(args[i],environment);
+   const value=arithmeticValue(args[i],globalEnvironment);
    if(!value)return ["تعذر التحقق من قيم معاملات الدالة."];
    environment.set(params[i],value);
   }
