@@ -592,3 +592,15 @@ test("runtime validates imported module results, class instances, inheritance an
     }
   }
 });
+
+
+test("division task distinguishes text input, division by zero and valid division", () => {
+  const code = LESSONS[19].example;
+  const run = (stdinText, output) => window.TaskEngine.evaluate(19, code, output, {
+    ok: true, stdinText
+  });
+  assert.equal(run("abc\n2", "خطأ: أدخل أرقاماً وليس حروفاً").passed, true);
+  assert.equal(run("10\n0", "خطأ: لا يمكن القسمة على صفر").passed, true);
+  assert.equal(run("10\n2", "ناتج القسمة: 5.0").passed, true);
+  assert.equal(run("10\n2", "ناتج القسمة: 6.0").passed, false);
+});
