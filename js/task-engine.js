@@ -38,14 +38,14 @@
    return found.length>=condition.minDistinct;
   }
   if(condition.minAssignedPrinted!==undefined){
-   const assigned=[...source.matchAll(/^\\s*([A-Za-z_]\\w*)\\s*=(?!=)/gm)].map(match=>match[1]);
-   const printBodies=[...source.matchAll(/\\bprint\\s*\\(([^)]*)\\)/g)].map(match=>match[1]);
-   const used=new Set(assigned.filter(name=>printBodies.some(body=>new RegExp("\\\\b"+name+"\\\\b").test(body))));
+   const assigned=[...source.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(match=>match[1]);
+   const printBodies=[...source.matchAll(/\bprint\s*\(([^)]*)\)/g)].map(match=>match[1]);
+   const used=new Set(assigned.filter(name=>printBodies.some(body=>new RegExp("\\b"+name+"\\b").test(body))));
    return used.size>=condition.minAssignedPrinted;
   }
   if(condition.minTypePrinted!==undefined){
-   const assigned=new Set([...source.matchAll(/^\\s*([A-Za-z_]\\w*)\\s*=(?!=)/gm)].map(match=>match[1]));
-   const typed=new Set([...source.matchAll(/\\bprint\\s*\\(\\s*type\\s*\\(\\s*([A-Za-z_]\\w*)\\s*\\)\\s*\\)/g)].map(match=>match[1]).filter(name=>assigned.has(name)));
+   const assigned=new Set([...source.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(match=>match[1]));
+   const typed=new Set([...source.matchAll(/\bprint\s*\(\s*type\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\)/g)].map(match=>match[1]).filter(name=>assigned.has(name)));
    return typed.size>=condition.minTypePrinted;
   }
   if(condition.minOutputLines!==undefined){
