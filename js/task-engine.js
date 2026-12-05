@@ -644,7 +644,7 @@
   if(lessonIndex===44)missing.push(...assignedLiteralOutputCheck(code,output,2));
   if(lessonIndex===45)missing.push(...loopControlOutputCheck(code,output));
   if(lessonIndex===46)missing.push(...advancedConditionOutputCheck(code,output));
-  if(lessonIndex===48)missing.push(...taskManagerOutputCheck(code,output,execution?.stdinText));
+  if(lessonIndex===48)missing.push(...taskManagerOutputCheck(code,output,stdinText));
   if(lessonIndex===16||lessonIndex===17)missing.push(...fileContentOutputCheck(code,output));
   if(lessonIndex===18||lessonIndex===34)missing.push(...jsonContentOutputCheck(code,output,lessonIndex));
   if(lessonIndex===32||lessonIndex===33||lessonIndex===37)missing.push(...sqlRowsOutputCheck(code,output));
