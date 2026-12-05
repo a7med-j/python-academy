@@ -131,6 +131,41 @@
     let items = [];
     let active = 0;
     let token = null;
+    const viewport = window.visualViewport || null;
+    const isMobileEditor = () => window.matchMedia("(max-width: 700px)").matches;
+
+    // On phones, keep suggestions in the visible visual viewport, above the keyboard.
+    const positionMenu = () => {
+      if (menu.classList.contains("hidden")) return;
+      if (!isMobileEditor()) {
+        menu.classList.remove("is-floating");
+        menu.style.removeProperty("top");
+        menu.style.removeProperty("left");
+        menu.style.removeProperty("width");
+        menu.style.removeProperty("max-height");
+        return;
+      }
+
+      const rect = editor.getBoundingClientRect();
+      const viewportTop = viewport ? viewport.offsetTop : 0;
+      const viewportBottom = viewport
+        ? viewport.offsetTop + viewport.height
+        : window.innerHeight;
+      const gap = 8;
+      const availableHeight = Math.max(90, viewportBottom - viewportTop - 2 * gap);
+      const menuHeight = Math.min(menu.scrollHeight || 210, 210, availableHeight);
+      const belowTop = rect.bottom + 6;
+      const maxTop = viewportBottom - menuHeight - gap;
+      const top = belowTop + menuHeight <= viewportBottom - gap
+        ? belowTop
+        : Math.max(viewportTop + gap, maxTop);
+
+      menu.classList.add("is-floating");
+      menu.style.top = Math.round(top) + "px";
+      menu.style.left = Math.round(Math.max(6, rect.left)) + "px";
+      menu.style.width = Math.round(Math.min(rect.width, window.innerWidth - 12)) + "px";
+      menu.style.maxHeight = Math.round(availableHeight) + "px";
+    };
 
     const hide = () => {
       menu.classList.add("hidden");
@@ -176,6 +211,7 @@
         menu.appendChild(option);
       });
       menu.classList.remove("hidden");
+      positionMenu();
     };
 
     const update = () => {
@@ -281,9 +317,15 @@
         hide();
       }
     });
-    editor.addEventListener("blur", () => window.setTimeout(hide, 140));
+    editor.addEventListener("blur", () => window.setTimeout(hide, 180));
     editor.addEventListener("focus", update);
-    editor.addEventListener("scroll", hide, { passive: true });
+    editor.addEventListener("scroll", positionMenu, { passive: true });
+    window.addEventListener("resize", positionMenu, { passive: true });
+    window.addEventListener("scroll", positionMenu, { passive: true });
+    if (viewport) {
+      viewport.addEventListener("resize", positionMenu, { passive: true });
+      viewport.addEventListener("scroll", positionMenu, { passive: true });
+    }
   }
 
   function init() {
