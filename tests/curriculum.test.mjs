@@ -481,3 +481,38 @@ test("dictionary comprehension output contains only entries that satisfy its con
   assert.equal(run("{'Pen': 3, 'Book': 12, 'Bag': 45, 'Ruler': 8}\n{'Book': 12, 'Bag': 45}").passed, true);
   assert.equal(run("{'Pen': 3, 'Book': 12, 'Bag': 45, 'Ruler': 8}\n{'Pen': 3, 'Book': 12, 'Bag': 45}").passed, false);
 });
+
+
+test("file, JSON and SQLite tasks pass only when persisted records are read back", () => {
+  const runLesson = index => {
+    const directory = mkdtempSync(join(tmpdir(), "python-academy-data-"));
+    try {
+      const run = spawnSync("python3", ["-c", LESSONS[index].example], {
+        cwd: directory, encoding: "utf8", timeout: 8000, maxBuffer: 1024 * 1024
+      });
+      assert.equal(run.status, 0, "lesson " + (index + 1) + " execution failed: " + run.stderr);
+      const output = (run.stdout + run.stderr).trim();
+      const result = window.TaskEngine.evaluate(index, LESSONS[index].example, output, {
+        ok: true, stdinText: ""
+      });
+      assert.equal(result.passed, true, "lesson " + (index + 1) + ": " + result.missing.join(", "));
+      return output;
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  };
+  const report = runLesson(16);
+  assert.ok(report.includes("تقرير تعلم Python"));
+  const tasks = runLesson(17);
+  assert.ok(tasks.includes("مراجعة الأسئلة"));
+  const jsonFile = runLesson(18);
+  assert.ok(jsonFile.includes("سارة"));
+  const books = runLesson(32);
+  assert.ok(books.includes("Python Basics") && books.includes("Learning Python"));
+  const crud = runLesson(33);
+  assert.ok(crud.includes("Study") && crud.includes("Practice") && crud.includes("Review"));
+  const api = runLesson(34);
+  assert.ok(api.includes("Sara") && api.includes("True") && api.includes("120"));
+  const library = runLesson(37);
+  assert.ok(library.includes("Python Basics") && library.includes("Learning OOP"));
+});
