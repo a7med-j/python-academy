@@ -246,7 +246,7 @@ test("task conditions allow alternative variable names and valid alternative bra
 
 
 test("runtime-aware validation rejects failed executions and empty output", () => {
-  const validCode = 'a = 2\\nb = 3\\nprint(a + b)';
+  const validCode = 'a = 2\nb = 3\nprint(a + b)';
   const failed = window.TaskEngine.evaluate(2, validCode, "5", { ok: false, stdinText: "" });
   assert.equal(failed.passed, false);
   assert.ok(failed.missing.some(item => item.includes("دون أخطاء")));
@@ -255,6 +255,6 @@ test("runtime-aware validation rejects failed executions and empty output", () =
   assert.ok(empty.missing.some(item => item.includes("مخرجات فعلية")));
   const actual = window.TaskEngine.evaluate(2, validCode, "5", { ok: true, stdinText: "" });
   assert.equal(actual.passed, true);
-  const inputTask = window.TaskEngine.evaluate(3, 'age = int(input("Age: "))\\nprint(age + 5)', "20", { ok: true, stdinText: "15" });
+  const inputTask = window.TaskEngine.evaluate(3, 'age = int(input("Age: "))\nprint(age + 5)', "20", { ok: true, stdinText: "15" });
   assert.equal(inputTask.passed, true);
 });
