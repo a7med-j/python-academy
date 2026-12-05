@@ -351,3 +351,32 @@ test("arithmetic tasks require the correct calculated value to be printed", () =
   assert.equal(run(53, "students = 25\ncapacity = 10\nprint(students % capacity)", "5").passed, true);
   assert.equal(run(54, "side = 8\narea = side ** 2\nprint(area)", "64").passed, true);
 });
+
+
+test("interactive tasks validate real results against the student's submitted inputs", () => {
+  const run = (index, code, output, stdinText) => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText
+  });
+  const ageProgram = 'name = input("Name: ")\nage = int(input("Age: "))\nheight = float(input("Height: "))\nprint("Hello", name)\nprint("Age after five years:", age + 5)\nprint("Height:", height)';
+  assert.equal(run(3, ageProgram, "Hello Ali\nAge after five years: 20\nHeight: 1.6", "Ali\n15\n1.6").passed, true);
+  assert.equal(run(3, ageProgram, "Hello Ali\nAge after five years: 19\nHeight: 1.6", "Ali\n15\n1.6").passed, false);
+
+  const gradeProgram = 'passing_score = 60\nscore = int(input("Grade: "))\nif score >= passing_score:\n    print("Passed")\nelse:\n    print("Failed")';
+  assert.equal(run(4, gradeProgram, "Passed", "80").passed, true);
+  assert.equal(run(4, gradeProgram, "Failed", "80").passed, false);
+  assert.equal(run(4, gradeProgram, "Failed", "40").passed, true);
+  assert.equal(run(4, gradeProgram, "Passed", "40").passed, false);
+
+  const tableProgram = 'number = int(input("Number: "))\nfor multiplier in range(1, 11):\n    print(number * multiplier)';
+  assert.equal(run(6, tableProgram, "4\n8\n12\n16\n20\n24\n28\n32\n36\n40", "4").passed, true);
+  assert.equal(run(6, tableProgram, "4\n8\n12\n16\n20\n24\n28\n32\n36", "4").passed, false);
+
+  const evenProgram = 'def even_numbers(limit):\n    value = 0\n    while value <= limit:\n        yield value\n        value += 2\nlimit = int(input("Limit: "))\nfor value in even_numbers(limit):\n    print(value)';
+  assert.equal(run(29, evenProgram, "0\n2\n4\n6", "6").passed, true);
+  assert.equal(run(29, evenProgram, "0\n2\n6", "6").passed, false);
+
+  const calculator = 'while True:\n    operation = input("Operation: ")\n    if operation == "q":\n        break\n    first = float(input("First: "))\n    second = float(input("Second: "))\n    if operation == "+":\n        print(first + second)\n    elif operation == "-":\n        print(first - second)\n    elif operation == "*":\n        print(first * second)\n    elif operation == "/":\n        if second != 0:\n            print(first / second)\n        else:\n            print("Cannot divide by zero")';
+  assert.equal(run(47, calculator, "9", "+\n6\n3\nq").passed, true);
+  assert.equal(run(47, calculator, "8", "+\n6\n3\nq").passed, false);
+  assert.equal(run(47, calculator, "Cannot divide by zero", "/\n6\n0\nq").passed, true);
+});
