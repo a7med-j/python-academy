@@ -285,3 +285,10 @@ body.modal-open{overflow:hidden}
  writing-mode:horizontal-tb!important;
  white-space:nowrap;
 }
+
+/* Inline Python input: stays inside the lesson output panel */
+.program-input-panel{margin-top:10px;padding:12px;border:1px solid #5eead455;border-radius:11px;background:#102238;}
+.program-input-panel label{display:block;margin:0 0 8px;color:#dbe7f7;font-size:13px;line-height:1.7;}
+.program-input-values{display:block;min-height:76px;resize:vertical;direction:auto;text-align:start;font:14px/1.7 ui-monospace,monospace;background:#080f1b;color:#d8e8ff;}
+.program-input-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.program-input-actions button{min-height:40px;}
