@@ -465,7 +465,7 @@
  }
  function argsKwargsOutputCheck(code,output){
   const source=withoutComments(code);
-  const definition=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*\*args[^)]*\*\*kwargs[^)]*)\)\s*:/m);
+  const definition=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*\*[A-Za-z_]\w*[^)]*\*\*[A-Za-z_]\w*[^)]*)\)\s*:/m);
   if(!definition)return ["أنشئ دالة تستقبل *args و**kwargs."];
   const defaultValue=definition[2].match(/[A-Za-z_]\w*\s*=\s*(["'])(.*?)\1/)?.[2];
   const callPattern=new RegExp("\\b"+definition[1]+"\\s*\\(([^()]*)\\)","g");
