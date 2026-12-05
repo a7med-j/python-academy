@@ -306,3 +306,20 @@ body.modal-open{overflow:hidden}
 .section-select-card.section-locked{opacity:.62;filter:saturate(.55);cursor:not-allowed;background:linear-gradient(115deg,#e8edf2 0%,#e1e7ed 100%);border-color:#aebbc9;box-shadow:none;}
 .section-select-card.section-locked:hover{transform:none;border-color:#aebbc9;box-shadow:none;}
 .section-select-card.section-locked .section-progress{background:#e5e9ef;border-color:#c5ced8;color:#59697a;}
+
+
+/* Smart Python autocomplete: RTL-safe shell, LTR code, touch-friendly suggestions. */
+.python-editor-autocomplete{position:relative;width:100%;min-width:0;direction:ltr}
+.python-editor-autocomplete>textarea{display:block;width:100%;max-width:100%}
+.python-suggestions{position:absolute;z-index:1200;inset-inline:0;top:calc(100% + 5px);max-height:250px;overflow:auto;padding:5px;border:1px solid #45627a;border-radius:12px;background:#101e30;color:#e8f1fb;box-shadow:0 14px 34px #0008;direction:ltr;text-align:left}
+.python-suggestions.hidden{display:none}
+.python-suggestion{display:grid;grid-template-columns:minmax(100px,auto) auto minmax(0,1fr);align-items:center;gap:9px;width:100%;min-height:39px;padding:7px 9px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.python-suggestion:hover,.python-suggestion.is-active{background:#1d3a50}
+.python-suggestion-name{font:600 13px ui-monospace,SFMono-Regular,Consolas,monospace;color:#a7f3d0;white-space:nowrap}
+.python-suggestion-kind{padding:3px 6px;border-radius:5px;background:#ffffff12;color:#9fb5ca;font:11px 'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
+.python-suggestion-detail{min-width:0;overflow:hidden;color:#b8c8d9;font:11px/1.5 'IBM Plex Sans Arabic',sans-serif;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){
+ .python-suggestions{max-height:210px}
+ .python-suggestion{grid-template-columns:auto auto;gap:5px 8px;min-height:43px}
+ .python-suggestion-detail{grid-column:1/-1;white-space:normal}
+}
