@@ -235,6 +235,7 @@ test("all 60 lesson examples execute successfully with real Python and isolated 
     11: "12\n15\n13\n",
     19: "10\n2\n",
     29: "6\n",
+    46: "87\n",
     47: "q\n2\n3\nq\n",
     48: "1\nDemo task\n2\n5\n",
     59: "1\n9\n7\n"
@@ -274,6 +275,7 @@ test("all 60 lesson examples pass task conditions using their real Python output
     11: "12\n15\n13\n",
     19: "10\n2\n",
     29: "6\n",
+    46: "87\n",
     47: "q\n2\n3\nq\n",
     48: "1\nDemo task\n2\n5\n",
     59: "1\n9\n7\n"
