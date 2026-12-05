@@ -230,10 +230,10 @@ function formatLessonText(value){
  html=html.replace(pythonCalls,match=>isolateLTR(match));
  // Keep Python conditional expressions (including an optional assignment) as one LTR unit.
  // Quotes are HTML-escaped at this point, so match &quot; and &#39;.
- const quotedString=String.raw\`(?:&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)\`;
- const conditionalExpression=new RegExp(String.raw\`(?:[A-Za-z_]\\w*\\s*=\\s*)?\${quotedString}\\s+if\\s+[^\\n]*?\\s+else\\s+\${quotedString}\`,"g");
+ const quotedString=String.raw`(?:&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)`;
+ const conditionalExpression=new RegExp(String.raw`(?:[A-Za-z_]\w*\s*=\s*)?${quotedString}\s+if\s+[^\n]*?\s+else\s+${quotedString}`,"g");
  // Also isolate logical expressions and comparisons when they appear on their own.
- const logicalExpressions=/\\bnot\\s+(?:True|False)\\b|\\b(?:True|False)\\s+(?:and|or)\\s+(?:True|False)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\\s*\\d+(?:\\.\\d+)?(?:\\s+(?:and|or)\\s+\\d+(?:\\.\\d+)?\\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\\s*\\d+(?:\\.\\d+)?)?/g;
+ const logicalExpressions=/\bnot\s+(?:True|False)\b|\b(?:True|False)\s+(?:and|or)\s+(?:True|False)\b|\b\d+(?:\.\d+)?\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\s*\d+(?:\.\d+)?(?:\s+(?:and|or)\s+\d+(?:\.\d+)?\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\s*\d+(?:\.\d+)?)?/g;
  html=html.replace(conditionalExpression,match=>isolateLTR(match));
  return html.replace(logicalExpressions,match=>isolateLTR(match));
 }
