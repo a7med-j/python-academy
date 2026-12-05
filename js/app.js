@@ -77,8 +77,8 @@ $("copyAppLinkBtn").onclick=async()=>{
 
 $("resetPassword").onclick=async()=>{if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim();if(!email){showMessage(lang==="ar"?"اكتب بريدك الإلكتروني أولاً":"Enter your email address first");return}try{await auth.sendPasswordResetEmail(email);showMessage(lang==="ar"?"أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": "Password reset email sent.",false)}catch(e){showMessage(authError(e.code))}};
 
-function validateLesson(i,code,output){
-  if(window.TaskEngine?.hasSpec(i))return window.TaskEngine.validate(i,code,output).passed;
+function validateLesson(i,code,output,execution){
+  if(window.TaskEngine?.hasSpec(i))return window.TaskEngine.validate(i,code,output,execution).passed;
  const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const microLesson=window.LESSONS[i];
  if(microLesson?.taskValidator==="microOperator"){
@@ -536,9 +536,10 @@ function runWithInlineInput(code,out,onResult){
    cancel.disabled=true;
    field.disabled=true;
    progress.textContent=lang==="ar"?"اكتملت المدخلات، جارٍ تشغيل البرنامج...":"Inputs complete. Running program...";
-   const result=await executePython(code,out,answers.join("\n"));
+   const stdinText=answers.join("\n");
+   const result=await executePython(code,out,stdinText);
    panel.remove();
-   onResult(result);
+   onResult({...result,stdinText});
   };
   next.addEventListener("click",submitStep);
   field.addEventListener("keydown",event=>{
@@ -548,7 +549,7 @@ function runWithInlineInput(code,out,onResult){
   showStep();
   return;
  }
- executePython(code,out).then(onResult);
+ executePython(code,out).then(result=>onResult({...result,stdinText:""}));
 }
 $("runExample").onclick=()=>{
  const b=$("runExample"),code=$("exampleEditor").value;b.disabled=true;
@@ -572,7 +573,7 @@ $("runTask").onclick=()=>{
    $("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\n\n":"Not quite yet. Here is the error explained:\n\n")+friendlyPythonError(r.output);
    $("completeLesson").disabled=true;b.disabled=false;return;
   }
-  taskPassed=validateLesson(currentLesson,code,r.output);
+  taskPassed=validateLesson(currentLesson,code,r.output,{ok:r.ok,stdinText:r.stdinText});
   const feedback=taskPassed
    ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
    :(lang==="ar"?"✗ لم تجتز المهمة بعد.\n"+taskHint(currentLesson):"✗ Task not passed yet.\n"+taskHint(currentLesson));
