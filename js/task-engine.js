@@ -405,6 +405,27 @@
   if(!selected.every(value=>hasNumericOutput(output,value)))return ["يجب أن تعرض filter العناصر التي تحقق شرط الاختيار."];
   return [];
  }
+ function dictionaryComprehensionOutputCheck(code,output){
+  const source=withoutComments(code);
+  const dictionary=source.match(/^\s*([A-Za-z_]\w*)\s*=\s*\{([^{}]+)\}/m);
+  const comprehension=source.match(/^\s*([A-Za-z_]\w*)\s*=\s*\{\s*([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\s+for\s+([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)\.items\s*\(\s*\)\s+if\s+([A-Za-z_]\w*)\s*(>=|<=|>|<|==|!=)\s*(-?\d+(?:\.\d+)?)\s*\}/m);
+  if(!dictionary||!comprehension)return ["أنشئ قاموساً جديداً باستخدام Dictionary Comprehension."];
+  const [,sourceName,rawEntries]=dictionary;
+  const [,resultName,keyName,valueName,loopKey,loopValue,iterable,conditionName,operator,thresholdText]=comprehension;
+  if(iterable!==sourceName||keyName!==loopKey||valueName!==loopValue||conditionName!==valueName)return ["تأكد من تطبيق شرط التصفية على قيمة كل عنصر في القاموس."];
+  const entries=[...rawEntries.matchAll(/(["'])(.*?)\1\s*:\s*(-?\d+(?:\.\d+)?)/g)].map(match=>({key:match[2],value:Number(match[3])}));
+  if(!entries.length)return ["القاموس الأصلي يجب أن يحتوي منتجات وأسعاراً رقمية."];
+  const threshold=Number(thresholdText);
+  const passes=value=>operator===">="?value>=threshold:operator==="<="?value<=threshold:operator===">"?value>threshold:operator==="<"?value<threshold:operator==="=="?value===threshold:value!==threshold;
+  const selected=entries.filter(item=>passes(item.value));
+  const excluded=entries.filter(item=>!passes(item.value));
+  const printed=[...source.matchAll(/\bprint\s*\(([^()]*)\)/g)].some(match=>new RegExp("\\b"+resultName+"\\b").test(match[1]));
+  if(!printed)return ["يجب طباعة القاموس الناتج بعد التصفية."];
+  const lines=String(output||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const resultLine=lines.find(line=>selected.every(item=>line.includes(item.key)&&hasNumericOutput(line,item.value))&&excluded.every(item=>!line.includes(item.key)));
+  if(!resultLine)return ["المخرجات لا تعرض المنتجات التي تحقق شرط السعر وحدها."];
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -414,6 +435,7 @@
    inputIndex:[...cleanSource.slice(0,match.index).matchAll(/\binput\s*\(/g)].length
   }));
   const numericInput=position=>Number(inputs[position]);
+  if(lessonIndex===40)missing.push(...dictionaryComprehensionOutputCheck(code,output));
   if(lessonIndex===25)missing.push(...listComprehensionSquaresCheck(code,output));
   if(lessonIndex===26)missing.push(...mapFilterOutputCheck(code,output));
   if(lessonIndex===8)missing.push(...collectionOutputCheck(code,output,"list",5));
