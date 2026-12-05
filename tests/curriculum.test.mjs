@@ -516,3 +516,23 @@ test("file, JSON and SQLite tasks pass only when persisted records are read back
   const library = runLesson(37);
   assert.ok(library.includes("Python Basics") && library.includes("Learning OOP"));
 });
+
+
+test("runtime validates advanced function patterns and handled errors", () => {
+  for (const index of [27, 28, 30, 31, 36, 57]) {
+    const directory = mkdtempSync(join(tmpdir(), "python-academy-advanced-"));
+    try {
+      const run = spawnSync("python3", ["-c", LESSONS[index].example], {
+        cwd: directory, encoding: "utf8", timeout: 8000, maxBuffer: 1024 * 1024
+      });
+      assert.equal(run.status, 0, "lesson " + (index + 1) + " execution failed: " + run.stderr);
+      const output = (run.stdout + run.stderr).trim();
+      const result = window.TaskEngine.evaluate(index, LESSONS[index].example, output, {
+        ok: true, stdinText: ""
+      });
+      assert.equal(result.passed, true, "lesson " + (index + 1) + ": " + result.missing.join(", "));
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+});
