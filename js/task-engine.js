@@ -49,13 +49,13 @@
    return typed.size>=condition.minTypePrinted;
   }
   if(condition.outputLineTypes){
-   const lines=String(output||"").split(/\\r?\\n/).map(line=>line.trim()).filter(line=>line&&line!=="(No output)");
+   const lines=String(output||"").split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&line!=="(No output)");
    const normalizeDigits=value=>String(value).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
    if(lines.length<condition.outputLineTypes.length)return false;
    return condition.outputLineTypes.every((type,index)=>{
     const line=normalizeDigits(lines[index]);
-    if(type==="number")return /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(line);
-    if(type==="text")return !!line&&!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(line);
+    if(type==="number")return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(line);
+    if(type==="text")return !!line&&!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(line);
     return false;
    });
   }
