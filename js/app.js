@@ -399,9 +399,9 @@ async function executePython(code,out,stdinText=""){
  try{
   if(!pyodide)pyodide=await loadPyodide();
   let output="";
-  const inputBytes=Array.from(new TextEncoder().encode(stdinText+"\\n"));
-  pyodide.setStdout({batched:s=>output+=s+"\\n"});
-  pyodide.setStderr({batched:s=>output+=s+"\\n"});
+  const inputBytes=Array.from(new TextEncoder().encode(stdinText+"\n"));
+  pyodide.setStdout({batched:s=>output+=s+"\n"});
+  pyodide.setStderr({batched:s=>output+=s+"\n"});
   pyodide.setStdin({stdin:()=>inputBytes.length?inputBytes.shift():-1});
   await pyodide.runPythonAsync(code);
   return {ok:true,output:output.trim()||"(No output)"};
@@ -410,7 +410,7 @@ async function executePython(code,out,stdinText=""){
 function runWithInlineInput(code,out,onResult){
  const oldPanel=out.parentElement.querySelector(".program-input-panel");
  if(oldPanel)oldPanel.remove();
- if(/\\binput\\s*\\(/.test(code)){
+ if(/\binput\s*\(/.test(code)){
   const panel=document.createElement("div");
   panel.className="program-input-panel";
   const label=document.createElement("label");
@@ -418,7 +418,7 @@ function runWithInlineInput(code,out,onResult){
   const area=document.createElement("textarea");
   area.className="program-input-values";
   area.rows=2;
-  area.placeholder=lang==="ar"?"مثال: أحمد\\n20":"Example: Ahmed\\n20";
+  area.placeholder=lang==="ar"?"مثال: أحمد\n20":"Example: Ahmed\n20";
   area.setAttribute("aria-label",label.textContent);
   const actions=document.createElement("div");
   actions.className="program-input-actions";
@@ -439,6 +439,7 @@ function runWithInlineInput(code,out,onResult){
   cancel.onclick=()=>{
    panel.remove();
    out.textContent=lang==="ar"?"تم إلغاء التشغيل. يمكنك تعديل الكود والمحاولة مرة أخرى.":"Execution cancelled. You can edit the code and try again.";
+   onResult({cancelled:true});
   };
   area.focus();
   return;
@@ -448,6 +449,7 @@ function runWithInlineInput(code,out,onResult){
 $("runExample").onclick=()=>{
  const b=$("runExample"),code=$("exampleEditor").value;b.disabled=true;
  runWithInlineInput(code,$("exampleOutput"),r=>{
+  if(r.cancelled){b.disabled=false;return;}
   $("exampleOutput").textContent=r.ok?r.output:friendlyPythonError(r.output);
   b.disabled=false;
  });
@@ -460,16 +462,17 @@ $("runTask").onclick=()=>{
  const b=$("runTask"),code=$("taskEditor").value.trim();b.disabled=true;
  if(!code){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
  runWithInlineInput(code,$("taskOutput"),r=>{
+  if(r.cancelled){b.disabled=false;return;}
   if(!r.ok){
    taskPassed=false;syncCompletionButton();syncNextLessonButton();
-   $("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\\n\\n":"Not quite yet. Here is the error explained:\\n\\n")+friendlyPythonError(r.output);
+   $("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\n\n":"Not quite yet. Here is the error explained:\n\n")+friendlyPythonError(r.output);
    $("completeLesson").disabled=true;b.disabled=false;return;
   }
   taskPassed=validateLesson(currentLesson,code,r.output);
   const feedback=taskPassed
    ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
-   :(lang==="ar"?"✗ لم تجتز المهمة بعد.\\n"+taskHint(currentLesson):"✗ Task not passed yet.\\n"+taskHint(currentLesson));
-  $("taskOutput").textContent=r.output+"\\n\\n"+feedback;
+   :(lang==="ar"?"✗ لم تجتز المهمة بعد.\n"+taskHint(currentLesson):"✗ Task not passed yet.\n"+taskHint(currentLesson));
+  $("taskOutput").textContent=r.output+"\n\n"+feedback;
   syncCompletionButton();syncNextLessonButton();b.disabled=false;
  });
 };
