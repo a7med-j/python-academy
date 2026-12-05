@@ -554,8 +554,14 @@ test("runtime validates dunder methods, formatted invoices, loop control, gradin
   assert.equal(run(45, loops, "1\n2\n3\n4\n5\n6\nصف: 1 عمود: 1").passed, false);
 
   const advanced = LESSONS[46].example;
-  assert.equal(run(46, advanced, "التقدير: جيد جداً\nيسمح بالدخول\nالحالة: بالغ").passed, true);
-  assert.equal(run(46, advanced, "التقدير: ممتاز\nيسمح بالدخول\nالحالة: بالغ").passed, false);
+  assert.equal(run(46, advanced, "الدرجة صحيحة\nالتقدير: جيد جداً\nحالة الطالب: ناجح", "87").passed, true);
+  assert.equal(run(46, advanced, "الدرجة صحيحة\nالتقدير: ممتاز\nحالة الطالب: ناجح", "87").passed, false);
+  assert.equal(run(46, advanced, "الدرجة صحيحة\nالتقدير: ممتاز\nحالة الطالب: ناجح", "95").passed, true);
+  assert.equal(run(46, advanced, "الدرجة صحيحة\nالتقدير: جيد\nحالة الطالب: ناجح", "75").passed, true);
+  assert.equal(run(46, advanced, "الدرجة صحيحة\nالتقدير: مقبول\nحالة الطالب: ناجح", "65").passed, true);
+  assert.equal(run(46, advanced, "الدرجة صحيحة\nالتقدير: راسب\nحالة الطالب: راسب", "40").passed, true);
+  assert.equal(run(46, advanced, "الدرجة غير صحيحة\nحالة الطالب: راسب", "105").passed, true);
+  assert.equal(run(46, advanced, "الدرجة غير صحيحة\nحالة الطالب: راسب", "-5").passed, true);
 
   const taskManager = LESSONS[48].example;
   const directory = mkdtempSync(join(tmpdir(), "python-academy-menu-"));
@@ -650,4 +656,22 @@ test("encapsulation and polymorphism display the updated balance and both paymen
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+
+test("grade-classification task explains and enforces every requested condition", () => {
+  const lesson = LESSONS[46];
+  assert.equal(lesson.taskChecks.length, 6);
+  assert.match(lesson.task, /90 إلى 100/);
+  assert.match(lesson.task, /الدرجة 0 أو أكثر/);
+  assert.match(lesson.task, /التعبير الشرطي المختصر/);
+  const run = (input, output, code = lesson.example) => window.TaskEngine.evaluate(46, code, output, { ok: true, stdinText: input });
+  assert.equal(run("100", "الدرجة صحيحة\nالتقدير: ممتاز\nحالة الطالب: ناجح").passed, true);
+  assert.equal(run("60", "الدرجة صحيحة\nالتقدير: مقبول\nحالة الطالب: ناجح").passed, true);
+  assert.equal(run("59", "الدرجة صحيحة\nالتقدير: راسب\nحالة الطالب: راسب").passed, true);
+  assert.equal(run("101", "الدرجة غير صحيحة\nحالة الطالب: راسب").passed, true);
+  const withoutNested = lesson.example.replace("    if score <= 100:", "    if score < 100:");
+  assert.equal(run("87", "الدرجة صحيحة\nالتقدير: جيد جداً\nحالة الطالب: ناجح", withoutNested).passed, false);
+  const withoutInput = lesson.example.replace('score = int(input("أدخل درجة الطالب: "))', "score = 87");
+  assert.equal(run("87", "الدرجة صحيحة\nالتقدير: جيد جداً\nحالة الطالب: ناجح", withoutInput).passed, false);
 });
