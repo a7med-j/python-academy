@@ -57,18 +57,25 @@
   }
   return false;
  }
- function evaluate(lessonIndex,code,output){
+ function evaluate(lessonIndex,code,output,execution){
   const lesson=window.LESSONS?.[lessonIndex];
   const spec=lesson?.taskSpec;
   if(!spec)return {hasSpec:false,passed:false,missing:[]};
   const missing=(spec.conditions||[]).filter(condition=>!evaluateCondition(condition,code,output));
-  return {hasSpec:true,passed:missing.length===0,missing:missing.map(item=>item.label||"أحد شروط المهمة")};
+  const runtimeMissing=[];
+  if(execution){
+   if(execution.ok!==true)runtimeMissing.push("يجب تشغيل البرنامج دون أخطاء.");
+   const actualOutput=String(output||"").trim();
+   if(!actualOutput||actualOutput==="(No output)")runtimeMissing.push("يجب أن ينتج البرنامج مخرجات فعلية.");
+   if(execution.stdinText!==undefined && typeof execution.stdinText!=="string")runtimeMissing.push("تعذر التحقق من المدخلات المستخدمة.");
+  }
+  return {hasSpec:true,passed:missing.length===0&&runtimeMissing.length===0,missing:[...missing.map(item=>item.label||"أحد شروط المهمة"),...runtimeMissing]};
  }
  window.TaskEngine={
   hasSpec(index){return !!window.LESSONS?.[index]?.taskSpec;},
   evaluate,
-  validate(index,code,output){
-   const result=evaluate(index,code,output);
+  validate(index,code,output,execution){
+   const result=evaluate(index,code,output,execution);
    window.__taskEvaluation={lessonIndex:index,...result};
    return result;
   },
