@@ -16,7 +16,7 @@
   }catch(error){return 0;}
  }
  function evaluateCondition(condition,code,output){
-  const source=withoutComments(code);
+  const source=condition.raw?String(code||""):withoutComments(code);
   if(condition.pattern){
    return new RegExp(condition.pattern,condition.flags||"").test(source);
   }
