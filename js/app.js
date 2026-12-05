@@ -343,7 +343,7 @@ function showLesson(i){
  $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>";
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
- $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").innerHTML=formatLessonText(l.task);
+ $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul></div>":"");
  $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[name^='quiz-']").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;syncNextLessonButton();const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
  $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");
