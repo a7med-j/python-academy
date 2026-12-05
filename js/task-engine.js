@@ -463,6 +463,85 @@
   const missing=required.filter(value=>!String(output||"").includes(value));
   return missing.length?["نتائج SELECT لا تعرض جميع السجلات التي أُضيفت إلى قاعدة البيانات."]:[];
  }
+ function argsKwargsOutputCheck(code,output){
+  const source=withoutComments(code);
+  const definition=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*\*args[^)]*\*\*kwargs[^)]*)\)\s*:/m);
+  if(!definition)return ["أنشئ دالة تستقبل *args و**kwargs."];
+  const defaultValue=definition[2].match(/[A-Za-z_]\w*\s*=\s*(["'])(.*?)\1/)?.[2];
+  const callPattern=new RegExp("\\\\b"+definition[1]+"\\\\s*\\\\(([^()]*)\\\\)","g");
+  const calls=[...source.matchAll(callPattern)].filter(match=>match.index>definition.index+definition[0].length);
+  const callValues=calls.flatMap(match=>[...match[1].matchAll(/(["'])(.*?)\1/g)].map(item=>item[2]));
+  const required=[...new Set([...(defaultValue?[defaultValue]:[]),...callValues])];
+  return required.length&&required.every(value=>String(output||"").includes(value))?[]:["المخرجات لا تعرض الاسم الافتراضي والمهارات والمعلومات الإضافية."];
+ }
+ function closureOutputCheck(code,output){
+  const source=withoutComments(code);
+  const factory=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:\s*\n([\s\S]*?)(?=^\s*[^ \t#]|\s*$)/m);
+  if(!factory)return ["أنشئ دالة خارجية تعيد دالة داخلية."];
+  const inner=factory[3].match(/^\s+def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:/m);
+  if(!inner)return ["يجب تعريف دالة داخلية داخل الدالة الخارجية."];
+  const calls=[...source.matchAll(new RegExp("^\\\\s*([A-Za-z_]\\\\w*)\\\\s*=\\\\s*"+factory[1]+"\\\\s*\\\\(\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*\\\\)","gm"))];
+  if(calls.length<2)return ["أنشئ دالتين مغلقتين بمعاملين مختلفين."];
+  for(const call of calls){
+   const variable=call[1],factor=Number(call[2]);
+   const invoke=new RegExp("\\\\b"+variable+"\\\\s*\\\\(\\\\s*(-?\\\\d+(?:\\\\.\\\\d+)?)\\\\s*\\\\)","g");
+   const argument=[...source.matchAll(invoke)].find(match=>match.index>call.index+call[0].length);
+   if(!argument||!hasNumericOutput(output,factor*Number(argument[1])))return ["يجب طباعة ناتج كل دالة داخلية مع معاملها المحفوظ."];
+  }
+  return [];
+ }
+ function decoratorOutputCheck(code,output){
+  const source=withoutComments(code);
+  const messages=[...source.matchAll(/\bprint\s*\(\s*(["'])(.*?)\1/g)].map(match=>match[2]);
+  if(messages.length<2)return ["يجب طباعة رسالة قبل التنفيذ ورسالة بعده داخل المزخرف."];
+  const text=String(output||"");
+  const before=text.indexOf(messages[0]),after=text.lastIndexOf(messages[1]);
+  const greeting=text.indexOf("مرحباً");
+  if(before<0||after<0||greeting<0||before>=greeting||greeting>=after)return ["ترتيب رسائل المزخرف يجب أن يكون قبل الدالة ثم التحية ثم بعد الدالة."];
+  return [];
+ }
+ function compositionOutputCheck(code,output){
+  const source=withoutComments(code);
+  const returned=source.match(/return\s+(["'])(.*?)\1/);
+  if(!returned||!String(output||"").includes(returned[2]))return ["يجب أن تطبع السيارة نتيجة تشغيل المحرك من الكائن المكوّن داخلها."];
+  return [];
+ }
+ function securityOutputCheck(code,output){
+  const source=withoutComments(code);
+  const errorText=source.match(/raise\s+ValueError\s*\(\s*(["'])(.*?)\1/)?.[2];
+  const positiveCall=source.match(/\bvalidate_price\s*\(\s*(\d+(?:\.\d+)?)\s*\)/);
+  if(!errorText||!positiveCall||!hasNumericOutput(output,Number(positiveCall[1]))||!String(output||"").includes(errorText)){
+   return ["يجب إظهار السعر الصحيح ومعالجة ValueError للسعر غير المقبول."];
+  }
+  return [];
+ }
+ function conversionOutputCheck(code,output){
+  const source=withoutComments(code);
+  const environment=new Map();
+  for(const match of source.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*(["'])(-?\d+(?:\.\d+)?)\2\s*$/gm)){
+   environment.set(match[1],{value:Number(match[3]),ops:new Set()});
+  }
+  for(const line of source.split(/\r?\n/)){
+   let match=line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(int|float)\s*\(\s*([A-Za-z_]\w*)\s*\)\s*$/);
+   if(match&&environment.has(match[3]))environment.set(match[1],{value:match[2]==="int"?Math.trunc(environment.get(match[3]).value):environment.get(match[3]).value,ops:new Set()});
+   else{
+    match=line.match(/^\s*([A-Za-z_]\w*)\s*=(?!=)\s*(.+?)\s*$/);
+    if(match){
+     const value=arithmeticValue(match[2],environment);
+     if(value)environment.set(match[1],value);
+    }
+   }
+  }
+  const printed=[];
+  const printPattern=/\bprint\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+  for(const match of source.matchAll(printPattern)){
+   for(const argument of splitPrintArguments(match[1])){
+    const value=arithmeticValue(argument,environment);
+    if(value)printed.push(value.value);
+   }
+  }
+  return printed.length>=3&&printed.every(value=>hasNumericOutput(output,value))?[]:["يجب طباعة القيم بعد تحويل النصوص إلى int وfloat وتنفيذ العمليات عليها."];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -473,6 +552,12 @@
   }));
   const numericInput=position=>Number(inputs[position]);
   if(lessonIndex===40)missing.push(...dictionaryComprehensionOutputCheck(code,output));
+  if(lessonIndex===27)missing.push(...argsKwargsOutputCheck(code,output));
+  if(lessonIndex===28)missing.push(...closureOutputCheck(code,output));
+  if(lessonIndex===30)missing.push(...decoratorOutputCheck(code,output));
+  if(lessonIndex===31)missing.push(...compositionOutputCheck(code,output));
+  if(lessonIndex===36)missing.push(...securityOutputCheck(code,output));
+  if(lessonIndex===57)missing.push(...conversionOutputCheck(code,output));
   if(lessonIndex===16||lessonIndex===17)missing.push(...fileContentOutputCheck(code,output));
   if(lessonIndex===18||lessonIndex===34)missing.push(...jsonContentOutputCheck(code,output,lessonIndex));
   if(lessonIndex===32||lessonIndex===33||lessonIndex===37)missing.push(...sqlRowsOutputCheck(code,output));
