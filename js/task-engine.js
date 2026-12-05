@@ -152,7 +152,7 @@
   const spec=lesson?.taskSpec;
   if(!spec)return {hasSpec:false,passed:false,missing:[]};
   const missing=(spec.conditions||[]).filter(condition=>!evaluateCondition(condition,code,output));
-  missing.push(...arithmeticOutputCheck(lessonIndex,code,output).map(label=>({label})));
+  if(execution)missing.push(...arithmeticOutputCheck(lessonIndex,code,output).map(label=>({label})));
   const runtimeMissing=[];
   if(execution){
    if(execution.ok!==true)runtimeMissing.push("يجب تشغيل البرنامج دون أخطاء.");
