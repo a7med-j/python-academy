@@ -103,7 +103,11 @@ function validateLesson(i,code,output){
  }
  if(microLesson?.taskValidator==="logicalOperators"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
-  return /\band\b/.test(clean)&&/\bor\b/.test(clean)&&/\bnot\b/.test(clean)&&([...clean.matchAll(/\bprint\s*\(/g)].length>=3)&&lines.length>=3;
+  const printedExpressions=[...clean.matchAll(/\bprint\s*\(\s*([^()]*)\s*\)/g)].map(match=>match[1]);
+  const hasAnd=printedExpressions.some(expression=>/\band\b/.test(expression));
+  const hasOr=printedExpressions.some(expression=>/\bor\b/.test(expression));
+  const hasNot=printedExpressions.some(expression=>/\bnot\b/.test(expression));
+  return hasAnd&&hasOr&&hasNot&&printedExpressions.length>=3&&lines.length>=3;
  }
  if(microLesson?.taskValidator==="variablesBasic"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
@@ -219,14 +223,18 @@ function explainLine(line){
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function formatLessonText(value){
  let html=escapeHtml(value);
- // Unicode LTR isolate marks are preserved by the browser's bidi algorithm,
- // even inside RTL paragraphs and across different Android browser engines.
+ // Unicode LTR isolates keep inline Python expressions stable inside RTL text.
  const isolateLTR=text=>"<bdi class='lesson-inline-code' dir='ltr'>\u2066"+text+"\u2069</bdi>";
  html=html.replace(/\x60([^\x60]+)\x60/g,(_,match)=>isolateLTR(match));
- // Isolate Python calls (including their parentheses) as one left-to-right unit.
+ // Keep Python calls and their parentheses together from left to right.
  const pythonCalls=/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)/g;
- return html.replace(pythonCalls,match=>isolateLTR(match));
+ html=html.replace(pythonCalls,match=>isolateLTR(match));
+ // Isolate mixed numeric comparisons such as "10 > 5 and 3 < 1" as one LTR expression.
+ const logicalExpressions=/\bnot\s+(?:True|False)\b|\b(?:True|False)\s+(?:and|or)\s+(?:True|False)\b|\b\d+(?:\.\d+)?\s*(?:==|!=|>=|<=|>|<)\s*\d+(?:\.\d+)?(?:\s+(?:and|or)\s+\d+(?:\.\d+)?\s*(?:==|!=|>=|<=|>|<)\s*\d+(?:\.\d+)?)?/g;
+ return html.replace(logicalExpressions,match=>isolateLTR(match));
 }
+
+function explainCode(code){
 function explainCode(code){return "<div class='code-explanations' dir='rtl'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+formatLessonText(explainLine(line))+"</p></div>").join("")+"</div>"}
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/"+window.LESSONS.length}
@@ -273,16 +281,22 @@ function renderLessons(){
  if(selectedSection===null){
   hideAll();sectionsPage.classList.remove("hidden");
   $("sectionsPageTitle").textContent=lang==="ar"?level.title:level.en;
-  $("sectionsGrid").innerHTML=visible.map(section=>{
-   const items=section.items.filter(i=>allowed.has(i)),finished=items.filter(i=>done.includes(i)).length,complete=finished===items.length;
-   return "<button type='button' class='course-section section-select-card' data-section='"+escapeHtml(section.id)+"'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?section.title:section.en)+"</h3><p>"+finished+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(complete?"section-done":"")+"'>"+(complete?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"عرض الدروس ←":"View lessons →"))+"</span></div></button>";
+  $("sectionsGrid").innerHTML=visible.map((section,index)=>{
+   const sectionIsUnlocked=index===0||visible[index-1].items.filter(i=>allowed.has(i)).every(i=>done.includes(i));
+   const items=section.items.filter(i=>allowed.has(i)),finished=items.filter(i=>done.includes(i)).length,complete=finished===items.length,locked=!sectionIsUnlocked;
+   const status=locked?(lang==="ar"?"🔒 أكمل القسم السابق أولاً":"🔒 Complete the previous section first"):(complete?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"عرض الدروس ←":"View lessons →"));
+   return "<button type='button' class='course-section section-select-card "+(locked?"section-locked":"")+"' data-section='"+escapeHtml(section.id)+"' "+(locked?"disabled aria-disabled='true'":"")+"><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?section.title:section.en)+"</h3><p>"+finished+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(complete?"section-done":"")+(locked?" section-locked-status":"")+"'>"+status+"</span></div></button>";
   }).join("");
   $("sectionsGrid").querySelectorAll("[data-section]").forEach(button=>button.addEventListener("click",()=>{
+   const index=visible.findIndex(section=>section.id===button.dataset.section);
+   const previous=visible[index-1];
+   const unlocked=index===0||(previous&&previous.items.filter(i=>allowed.has(i)).every(i=>done.includes(i)));
+   if(index<0||!unlocked)return;
    selectedSection=button.dataset.section;renderLessons();window.scrollTo({top:0,behavior:"smooth"});
   }));
   return;
- }
- const section=visible.find(item=>item.id===selectedSection);
+  }
+  const section=visible.find(item=>item.id===selectedSection);const section=visible.find(item=>item.id===selectedSection);
  if(!section){selectedSection=null;renderLessons();return}
  hideAll();lessonsPage.classList.remove("hidden");
  $("lessonsPageTitle").textContent=lang==="ar"?section.title:section.en;
