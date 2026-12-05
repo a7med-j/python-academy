@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
-let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.5.4";
+let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, pyodideLoading = null, taskPassed = false, quizPassed = false, sectionExamPassed = false;
+const APP_VERSION = "2.5.5";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -382,6 +382,7 @@ function checkLessonQuiz(){
 $("closeLesson").onclick=()=>{ $("lessonWorkspace").classList.add("hidden");renderLessons();window.scrollTo({top:0,behavior:"smooth"}); };
 function friendlyPythonError(raw){
  const msg=String(raw||"");
+ if(/تعذّر تحميل محرك Python|تعذّر تجهيز محرك Python/.test(msg))return msg;
  const nameMatch=msg.match(/NameError:\s*name\s+['"]([^'"]+)['"]\s+is not defined/i);
  const suggestionMatch=msg.match(/Did you mean:\s*['"]([^'"]+)['"]\?/i);
  if(nameMatch){const wrong=nameMatch[1],suggestion=suggestionMatch?.[1];if(suggestion)return lang==="ar"?"لم يتعرّف Python على «"+wrong+"» لأن كتابة الأمر غير صحيحة. هل تقصد «"+suggestion+"»؟\n\nفي Python يجب كتابة الأمر print بحروف صغيرة؛ فهي تفرّق بين الحروف الكبيرة والصغيرة. صحّح الكلمة ثم حاول مرة أخرى.":"Python does not recognize '"+wrong+"'. Did you mean '"+suggestion+"'? Python is case-sensitive; write print in lowercase.";return lang==="ar"?"لم يتعرّف Python على الاسم «"+wrong+"». تأكد من صحة كتابته وأنك عرّفته قبل استخدامه.":"Python does not recognize '"+wrong+"'. Check its spelling and define it before use.";}
@@ -394,18 +395,57 @@ function friendlyPythonError(raw){
  return lang==="ar"?"لم يتمكن Python من تشغيل الكود. راجع اسم الأمر وطريقة كتابته والأقواس وعلامات التنصيص.":"Python could not run the code. Check command names, brackets and quotation marks.";
 }
 
+async function getPythonRuntime(){
+ if(pyodide)return pyodide;
+ if(typeof loadPyodide!=="function"){
+  throw new Error("تعذر تحميل ملف تشغيل Python من الخادم. أعد تحميل الصفحة ثم حاول مرة أخرى.");
+ }
+ if(!pyodideLoading){
+  pyodideLoading=loadPyodide().then(runtime=>{
+   pyodide=runtime;
+   return runtime;
+  }).catch(error=>{
+   pyodideLoading=null;
+   throw error;
+  });
+ }
+ const pending=pyodideLoading;
+ let timer;
+ try{
+  return await Promise.race([
+   pending,
+   new Promise((_,reject)=>{
+    timer=setTimeout(()=>{
+     const error=new Error("انتهت مهلة تحميل محرك Python بعد 60 ثانية.");
+     error.code="PYODIDE_TIMEOUT";
+     reject(error);
+    },60000);
+   })
+  ]);
+ }catch(error){
+  if(error.code==="PYODIDE_TIMEOUT"&&pyodideLoading===pending)pyodideLoading=null;
+  throw error;
+ }finally{
+  clearTimeout(timer);
+ }
+}
 async function executePython(code,out,stdinText=""){
  out.textContent=t("loading");
  try{
-  if(!pyodide)pyodide=await loadPyodide();
+  const runtime=await getPythonRuntime();
   let output="";
   const inputBytes=Array.from(new TextEncoder().encode(stdinText+"\n"));
-  pyodide.setStdout({batched:s=>output+=s+"\n"});
-  pyodide.setStderr({batched:s=>output+=s+"\n"});
-  pyodide.setStdin({stdin:()=>inputBytes.length?inputBytes.shift():-1});
-  await pyodide.runPythonAsync(code);
+  runtime.setStdout({batched:s=>output+=s+"\n"});
+  runtime.setStderr({batched:s=>output+=s+"\n"});
+  runtime.setStdin({stdin:()=>inputBytes.length?inputBytes.shift():-1});
+  await runtime.runPythonAsync(code);
   return {ok:true,output:output.trim()||"(No output)"};
- }catch(e){return {ok:false,output:String(e)}}
+ }catch(e){
+  const message=String(e?.message||e);
+  if(e?.code==="PYODIDE_TIMEOUT")return {ok:false,output:"تعذّر تجهيز محرك Python خلال دقيقة. اضغط تشغيل مرة أخرى للمحاولة مجدداً، وإذا تكررت المشكلة أخبرنا."};
+  if(/loadPyodide|pyodide\.js|fetch|WebAssembly|network|Failed to|Loading/.test(message))return {ok:false,output:"تعذّر تحميل محرك Python. تحقق من اتصال الإنترنت ثم اضغط تشغيل للمحاولة مجدداً.\n\nالتفاصيل: "+message};
+  return {ok:false,output:String(e)};
+ }
 }
 function runWithInlineInput(code,out,onResult){
  const oldPanel=out.parentElement.querySelector(".program-input-panel");
