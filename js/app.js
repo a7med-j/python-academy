@@ -103,11 +103,7 @@ function validateLesson(i,code,output){
  }
  if(microLesson?.taskValidator==="logicalOperators"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
-  const printedExpressions=[...clean.matchAll(/\bprint\s*\(\s*([^()]*)\s*\)/g)].map(match=>match[1]);
-  const hasAnd=printedExpressions.some(expression=>/\band\b/.test(expression));
-  const hasOr=printedExpressions.some(expression=>/\bor\b/.test(expression));
-  const hasNot=printedExpressions.some(expression=>/\bnot\b/.test(expression));
-  return hasAnd&&hasOr&&hasNot&&printedExpressions.length>=3&&lines.length>=3;
+  return /\band\b/.test(clean)&&/\bor\b/.test(clean)&&/\bnot\b/.test(clean)&&([...clean.matchAll(/\bprint\s*\(/g)].length>=3)&&lines.length>=3;
  }
  if(microLesson?.taskValidator==="variablesBasic"){
   const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
@@ -230,7 +226,7 @@ function formatLessonText(value){
  const pythonCalls=/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)/g;
  html=html.replace(pythonCalls,match=>isolateLTR(match));
  // Isolate mixed numeric comparisons such as "10 > 5 and 3 < 1" as one LTR expression.
- const logicalExpressions=/\bnot\s+(?:True|False)\b|\b(?:True|False)\s+(?:and|or)\s+(?:True|False)\b|\b\d+(?:\.\d+)?\s*(?:==|!=|>=|<=|>|<)\s*\d+(?:\.\d+)?(?:\s+(?:and|or)\s+\d+(?:\.\d+)?\s*(?:==|!=|>=|<=|>|<)\s*\d+(?:\.\d+)?)?/g;
+ const logicalExpressions=/\bnot\s+(?:True|False)\b|\b(?:True|False)\s+(?:and|or)\s+(?:True|False)\b|\b\d+(?:\.\d+)?\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\s*\d+(?:\.\d+)?(?:\s+(?:and|or)\s+\d+(?:\.\d+)?\s*(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)\s*\d+(?:\.\d+)?)?/g;
  return html.replace(logicalExpressions,match=>isolateLTR(match));
 }
 
