@@ -572,3 +572,23 @@ test("runtime validates dunder methods, formatted invoices, loop control, gradin
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test("runtime validates imported module results, class instances, inheritance and store totals", () => {
+  for (const index of [21, 22, 23, 24]) {
+    const directory = mkdtempSync(join(tmpdir(), "python-academy-objects-"));
+    try {
+      const run = spawnSync("python3", ["-c", LESSONS[index].example], {
+        cwd: directory, encoding: "utf8", timeout: 8000, maxBuffer: 1024 * 1024
+      });
+      assert.equal(run.status, 0, "lesson " + (index + 1) + " execution failed: " + run.stderr);
+      const output = (run.stdout + run.stderr).trim();
+      const result = window.TaskEngine.evaluate(index, LESSONS[index].example, output, {
+        ok: true, stdinText: ""
+      });
+      assert.equal(result.passed, true, "lesson " + (index + 1) + ": " + result.missing.join(", "));
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+});
