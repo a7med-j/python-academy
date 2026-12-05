@@ -473,3 +473,11 @@ test("runtime checks verify list comprehension and map/filter results", () => {
   assert.equal(run(26, mapFilter, "[40, 70, 100, 30, 160]\n[50, 80]").passed, true);
   assert.equal(run(26, mapFilter, "[40, 70, 100, 30]\n[50, 80]").passed, false);
 });
+
+
+test("dictionary comprehension output contains only entries that satisfy its condition", () => {
+  const code = 'prices = {"Pen": 3, "Book": 12, "Bag": 45, "Ruler": 8}\nexpensive = {\n    name: price\n    for name, price in prices.items()\n    if price >= 10\n}\nprint(prices)\nprint(expensive)';
+  const run = output => window.TaskEngine.evaluate(40, code, output, { ok: true, stdinText: "" });
+  assert.equal(run("{'Pen': 3, 'Book': 12, 'Bag': 45, 'Ruler': 8}\n{'Book': 12, 'Bag': 45}").passed, true);
+  assert.equal(run("{'Pen': 3, 'Book': 12, 'Bag': 45, 'Ruler': 8}\n{'Pen': 3, 'Book': 12, 'Bag': 45}").passed, false);
+});
