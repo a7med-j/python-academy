@@ -637,7 +637,7 @@
  function constructorOutputCheck(code,output,className){
   const source=withoutComments(code);
   const escaped=className.replace(/[.*+?^{}()|[\]\\]/g,"\\$&");
-  const pattern=new RegExp("\\\\b"+escaped+"\\\\s*\\\\(([^()]*)\\\\)","g");
+  const pattern=new RegExp("\\b"+escaped+"\\s*\\(([^()]*)\\)","g");
   const calls=[...source.matchAll(pattern)];
   if(!calls.length)return ["أنشئ كائناً من الفئة المطلوبة."];
   const values=calls.flatMap(call=>splitPrintArguments(call[1])).map(literalValue).filter(value=>value!==undefined);
