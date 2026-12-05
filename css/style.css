@@ -300,3 +300,5 @@ body.modal-open{overflow:hidden}
 .resume-learning-wrap{display:flex;justify-content:flex-start;margin:18px 0 8px}
 .resume-learning-btn{min-height:48px;padding:12px 22px;font-size:15px;box-shadow:0 8px 24px #5eead422}
 @media(max-width:520px){.resume-learning-wrap{margin:14px 0 6px}.resume-learning-btn{width:100%;min-height:52px}}
+
+.program-input-progress{margin:0 0 12px;padding:8px 11px;border:1px solid #5eead433;border-radius:8px;background:#5eead40d;color:#5eead4;font-size:12px;font-weight:700;text-align:start;}
