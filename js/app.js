@@ -78,6 +78,7 @@ $("copyAppLinkBtn").onclick=async()=>{
 $("resetPassword").onclick=async()=>{if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim();if(!email){showMessage(lang==="ar"?"اكتب بريدك الإلكتروني أولاً":"Enter your email address first");return}try{await auth.sendPasswordResetEmail(email);showMessage(lang==="ar"?"أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": "Password reset email sent.",false)}catch(e){showMessage(authError(e.code))}};
 
 function validateLesson(i,code,output){
+  if(window.TaskEngine?.hasSpec(i))return window.TaskEngine.validate(i,code,output).passed;
  const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const microLesson=window.LESSONS[i];
  if(microLesson?.taskValidator==="microOperator"){
@@ -162,6 +163,7 @@ function validateLesson(i,code,output){
 }
 
 function taskHint(i){
+  const taskFeedback=window.TaskEngine?.feedback(i);if(taskFeedback)return taskFeedback;
  const ar=[
  "اطبع اسمك وعمرك وهوايتك في ثلاثة أسطر منفصلة باستخدام print().",
  "أنشئ name و age و city، واطبع القيم وأنواعها باستخدام type()، ثم حوّل نصاً إلى int.",
