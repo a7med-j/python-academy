@@ -394,9 +394,9 @@ test("runtime checks confirm stored values, returned areas, statistics, types an
   assert.equal(run(9, area, "20").passed, true);
   assert.equal(run(9, area, "25").passed, false);
 
-  const statistics = 'prices = [12, 8, 20]\nhighest = max(prices)\nlowest = min(prices)\ntotal = sum(prices)\ncount = len(prices)\naverage = total / count\nprint(highest, lowest, total, count, round(average, 2))';
-  assert.equal(run(12, statistics, "20 8 40 3 13.33").passed, true);
-  assert.equal(run(12, statistics, "20 8 39 3 13.33").passed, false);
+  const statistics = 'prices = [12, 8, 20, 10, 15]\nhighest = max(prices)\nlowest = min(prices)\ntotal = sum(prices)\ncount = len(prices)\naverage = total / count\nprint(highest, lowest, total, count, round(average, 2))';
+  assert.equal(run(12, statistics, "20 8 65 5 13.0").passed, true);
+  assert.equal(run(12, statistics, "20 8 64 5 13.0").passed, false);
 
   const types = 'name = "Ahmed"\nage = 14\nprice = 12.5\nis_open = True\nprint(name)\nprint(age)\nprint(price)\nprint(is_open)';
   assert.equal(run(55, types, "Ahmed\n14\n12.5\nTrue").passed, true);
