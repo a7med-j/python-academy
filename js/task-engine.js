@@ -48,6 +48,17 @@
    const typed=new Set([...source.matchAll(/\bprint\s*\(\s*type\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\)/g)].map(match=>match[1]).filter(name=>assigned.has(name)));
    return typed.size>=condition.minTypePrinted;
   }
+  if(condition.outputLineTypes){
+   const lines=String(output||"").split(/\\r?\\n/).map(line=>line.trim()).filter(line=>line&&line!=="(No output)");
+   const normalizeDigits=value=>String(value).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+   if(lines.length<condition.outputLineTypes.length)return false;
+   return condition.outputLineTypes.every((type,index)=>{
+    const line=normalizeDigits(lines[index]);
+    if(type==="number")return /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(line);
+    if(type==="text")return !!line&&!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(line);
+    return false;
+   });
+  }
   if(condition.minOutputLines!==undefined){
    const lines=String(output||"").split(/\r?\n/).filter(line=>line.trim()&&line.trim()!=="(No output)");
    return lines.length>=condition.minOutputLines;
