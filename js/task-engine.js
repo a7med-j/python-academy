@@ -702,6 +702,21 @@
   }
   return [];
  }
+ function priceValidationOutputCheck(code,output){
+  const source=withoutComments(code);
+  const errorText=source.match(/raise\s+ValueError\s*\(\s*(["'])(.*?)\1/)?.[2];
+  const call=source.match(/\bvalidate_price\s*\(\s*(-?\d+(?:\.\d+)?)\s*\)/);
+  const finalText=source.match(/finally\s*:\s*\n\s*print\s*\(\s*(["'])(.*?)\1/)?.[2];
+  if(!errorText||!call||!finalText)return ["يجب التحقق من السعر باستخدام raise ValueError وfinally."];
+  const price=Number(call[1]),text=String(output||"");
+  if(!text.includes(finalText))return ["يجب تنفيذ finally سواء كان السعر صحيحاً أم غير صحيح."];
+  if(price<0){
+   if(!text.includes(errorText))return ["يجب رفض السعر السالب برسالة ValueError."];
+  }else if(!hasNumericOutput(text,price)){
+   return ["يجب اعتماد السعر غير السالب وإظهار قيمته."];
+  }
+  return [];
+ }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
   const inputs=String(stdinText||"").split(/\r?\n/);
@@ -718,6 +733,7 @@
   if(lessonIndex===31)missing.push(...compositionOutputCheck(code,output));
   if(lessonIndex===36)missing.push(...securityOutputCheck(code,output));
   if(lessonIndex===57)missing.push(...conversionOutputCheck(code,output));
+  if(lessonIndex===20)missing.push(...priceValidationOutputCheck(code,output));
   if(lessonIndex===13||lessonIndex===14||lessonIndex===15)missing.push(...dictionaryTaskOutputCheck(code,output,lessonIndex));
   if(lessonIndex===19)missing.push(...divisionErrorOutputCheck(output,stdinText));
   if(lessonIndex===21)missing.push(...moduleOutputCheck(output));
