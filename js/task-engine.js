@@ -562,8 +562,8 @@
   const loop=source.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*:/m);
   if(!loop)return ["استخدم range لطباعة الأرقام المطلوبة."];
   const variable=loop[1],start=Number(loop[2]),stop=Number(loop[3]);
-  const skip=source.match(new RegExp("if\\\\s+"+variable+"\\\\s*==\\\\s*(\\\\d+)\\\\s*:\\\\s*\\\\n\\\\s+continue"));
-  const stopAt=source.match(new RegExp("if\\\\s+"+variable+"\\\\s*==\\\\s*(\\\\d+)\\\\s*:\\\\s*\\\\n\\\\s+break"));
+  const skip=source.match(new RegExp("if\\s+"+variable+"\\s*==\\s*(\\d+)\\s*:\\s*\\n\\s+continue"));
+  const stopAt=source.match(new RegExp("if\\s+"+variable+"\\s*==\\s*(\\d+)\\s*:\\s*\\n\\s+break"));
   if(!skip||!stopAt)return ["يجب تجاوز الرقم المحدد باستخدام continue والتوقف باستخدام break."];
   const expected=[];
   for(let value=start;value<stop&&value<Number(stopAt[1]);value++)if(value!==Number(skip[1]))expected.push(value);
@@ -576,7 +576,7 @@
   if(!scoreMatch)return ["حدد درجة رقمية لتصنيفها."];
   const scoreName=scoreMatch[1],score=Number(scoreMatch[2]);
   const lines=source.split(/\r?\n/);
-  const firstIf=lines.findIndex(line=>new RegExp("^\\\\s*if\\\\s+"+scoreName+"\\\\s*(>=|<=|>|<)\\\\s*\\\\d+").test(line));
+  const firstIf=lines.findIndex(line=>new RegExp("^\\s*if\\s+"+scoreName+"\\s*(>=|<=|>|<)\\s*\\d+").test(line));
   if(firstIf<0)return ["صنف الدرجة باستخدام if وelif وelse."];
   let selected="";
   for(let i=firstIf;i<lines.length;i++){
@@ -605,7 +605,7 @@
   if(!selected||!String(output||"").includes(selected))return ["التقدير المطبوع لا يطابق الدرجة الفعلية."];
   const ternary=source.match(/^\s*[A-Za-z_]\w*\s*=\s*(["'])(.*?)\1\s+if\s+([A-Za-z_]\w*)\s*>=\s*(\d+)\s+else\s*(["'])(.*?)\5/m);
   if(ternary){
-   const age=source.match(new RegExp("^\\\\s*"+ternary[3]+"\\\\s*=\\\\s*(\\\\d+)\\\\s*$","m"));
+   const age=source.match(new RegExp("^\\s*"+ternary[3]+"\\s*=\\s*(\\d+)\\s*$","m"));
    if(age){
     const expected=Number(age[1])>=Number(ternary[4])?ternary[2]:ternary[6];
     if(!String(output||"").includes(expected))return ["حالة التعبير الشرطي المختصر غير صحيحة."];
