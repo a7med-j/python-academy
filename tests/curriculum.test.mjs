@@ -380,3 +380,37 @@ test("interactive tasks validate real results against the student's submitted in
   assert.equal(run(47, calculator, "8", "+\n6\n3\nq").passed, false);
   assert.equal(run(47, calculator, "Cannot divide by zero", "/\n6\n0\nq").passed, true);
 });
+
+
+test("runtime checks confirm stored values, returned areas, statistics, types and logic", () => {
+  const run = (index, code, output) => window.TaskEngine.evaluate(index, code, output, {
+    ok: true, stdinText: ""
+  });
+  const variables = 'learner = "Sara"\nmark = 95\ncity = "Yanbu"\nprint(learner)\nprint(mark)\nprint(city)';
+  assert.equal(run(1, variables, "Sara\n95\nYanbu").passed, true);
+  assert.equal(run(1, variables, "Sara\n95\nJeddah").passed, false);
+
+  const area = 'def calculate_area(length, width):\n    area = length * width\n    return area\nroom_area = calculate_area(5, 4)\nprint(room_area)';
+  assert.equal(run(9, area, "20").passed, true);
+  assert.equal(run(9, area, "25").passed, false);
+
+  const statistics = 'prices = [12, 8, 20]\nhighest = max(prices)\nlowest = min(prices)\ntotal = sum(prices)\ncount = len(prices)\naverage = total / count\nprint(highest, lowest, total, count, round(average, 2))';
+  assert.equal(run(12, statistics, "20 8 40 3 13.33").passed, true);
+  assert.equal(run(12, statistics, "20 8 39 3 13.33").passed, false);
+
+  const types = 'name = "Ahmed"\nage = 14\nprice = 12.5\nis_open = True\nprint(name)\nprint(age)\nprint(price)\nprint(is_open)';
+  assert.equal(run(55, types, "Ahmed\n14\n12.5\nTrue").passed, true);
+  assert.equal(run(55, types, "Ahmed\n14\n12.5\nFalse").passed, false);
+
+  const typeFunction = 'name = "Ali"\nage = 25\nprice = 12.5\nprint(type(name))\nprint(type(age))\nprint(type(price))';
+  assert.equal(run(56, typeFunction, "<class 'str'>\n<class 'int'>\n<class 'float'>").passed, true);
+  assert.equal(run(56, typeFunction, "<class 'str'>\n<class 'str'>\n<class 'str'>").passed, false);
+
+  const comparisons = 'a = 12\nb = 8\nprint(a > b)\nprint(a == b)\nprint(a != b)';
+  assert.equal(run(5, comparisons, "True\nFalse\nTrue").passed, true);
+  assert.equal(run(5, comparisons, "1\n0\n1").passed, false);
+
+  const logical = 'age = 20\nhas_ticket = True\nis_student = False\nprint(age >= 18 and has_ticket)\nprint(is_student or has_ticket)\nprint(not has_ticket)';
+  assert.equal(run(58, logical, "True\nTrue\nFalse").passed, true);
+  assert.equal(run(58, logical, "yes\nyes\nno").passed, false);
+});
