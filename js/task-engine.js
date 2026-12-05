@@ -213,7 +213,9 @@
   const values=match[1].split(",").map(item=>Number(item.trim()));
   if(!values.length||values.some(value=>!Number.isFinite(value)))return ["يجب أن تحتوي القائمة على أسعار رقمية."];
   const expected=[Math.max(...values),Math.min(...values),values.reduce((sum,value)=>sum+value,0),values.length,values.reduce((sum,value)=>sum+value,0)/values.length];
-  return expected.every(value=>hasNumericOutput(output,value))?[]:["المخرجات لا تتضمن max وmin وsum وlen ومتوسط الأسعار بالقيم الصحيحة."];
+  const valuesFound=numericOutputValues(output);
+  const matches=expected.slice(0,4).every(value=>hasNumericOutput(output,value))&&valuesFound.some(actual=>Math.abs(actual-expected[4])<=0.01);
+  return matches?[]:["المخرجات لا تتضمن max وmin وsum وlen ومتوسط الأسعار بالقيم الصحيحة."];
  }
  function interactiveBehaviorCheck(lessonIndex,code,output,stdinText){
   const missing=[];
