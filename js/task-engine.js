@@ -476,11 +476,17 @@
  }
  function closureOutputCheck(code,output){
   const source=withoutComments(code);
-  const factory=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:\s*\n([\s\S]*?)(?=^\s*[^ \t#]|\s*$)/m);
-  if(!factory)return ["أنشئ دالة خارجية تعيد دالة داخلية."];
-  const inner=factory[3].match(/^\s+def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:/m);
+  const header=source.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:\s*$/m);
+  if(!header)return ["أنشئ دالة خارجية تعيد دالة داخلية."];
+  const bodyLines=[];
+  for(const line of source.slice(header.index+header[0].length).split(/\r?\n/)){
+   if(line.trim()&&!/^\s/.test(line))break;
+   bodyLines.push(line);
+  }
+  const body=bodyLines.join("\n");
+  const inner=body.match(/^\s+def\s+([A-Za-z_]\w*)\s*\(([A-Za-z_]\w*)\)\s*:/m);
   if(!inner)return ["يجب تعريف دالة داخلية داخل الدالة الخارجية."];
-  const calls=[...source.matchAll(new RegExp("^\\s*([A-Za-z_]\\w*)\\s*=\\s*"+factory[1]+"\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)","gm"))];
+  const calls=[...source.matchAll(new RegExp("^\\s*([A-Za-z_]\\w*)\\s*=\\s*"+header[1]+"\\s*\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)","gm"))];
   if(calls.length<2)return ["أنشئ دالتين مغلقتين بمعاملين مختلفين."];
   for(const call of calls){
    const variable=call[1],factor=Number(call[2]);
