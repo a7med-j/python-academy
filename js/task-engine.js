@@ -699,7 +699,7 @@
   const reversed=[...source.matchAll(/if\s*(["'])(.*?)\1\s*==\s*([A-Za-z_]\w*)\s*:/g)].map(match=>({answer:match[2]}));
   const expectedAnswers=[...comparisons.map(match=>match[3]),...reversed.map(match=>match.answer)];
   if(expectedAnswers.length<3)return ["يجب أن تحتوي اللعبة على ثلاثة إجابات صحيحة قابلة للتحقق."];
-  const inputs=String(stdinText||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+  const inputs=String(stdinText||"").split(/\r?\n/);
   const expectedScore=expectedAnswers.slice(0,3).filter((answer,index)=>inputs[index]===answer).length;
   const actual=String(output||"").match(/نتيجتك\s*:\s*(\d+)\s*من\s*3/);
   if(!actual||Number(actual[1])!==expectedScore)return ["النتيجة النهائية لا تطابق عدد الإجابات الصحيحة التي أدخلها الطالب."];
