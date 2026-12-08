@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const EDITOR_IDS = ["taskEditor", "exampleEditor", "debugEditor"];
+  const EDITOR_IDS = ["taskEditor", "exampleEditor", "debugEditor", "freeEditor", "challengeEditor"];
   const BUILTINS = [
     ["print", "print(*values) — عرض القيم والنتائج"],
     ["input", "input(prompt) — استقبال إدخال من المستخدم"],

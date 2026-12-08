@@ -348,3 +348,39 @@ test("every lesson has a fix-the-bug challenge that the checker catches", () => 
   assert.match(html, /id="debugPanel"[^>]*hidden/);
   assert.match(appSource, /function syncDebugPanel/);
 });
+
+test("every lesson has a 'what does this code print?' question whose answer is the real Python output", () => {
+  const wrong = [];
+  for (const [index, lesson] of LESSONS.entries()) {
+    const q = lesson.predict;
+    assert.ok(q && q.code && q.e && Array.isArray(q.o) && q.o.length === 3, `lesson ${index} has no predict question`);
+    assert.equal(new Set(q.o).size, 3, `lesson ${index} has duplicate options`);
+    const directory = mkdtempSync(join(tmpdir(), "python-academy-predict-"));
+    try {
+      const result = spawnSync("python3", ["-I", "-c", q.code], { cwd: directory, encoding: "utf8", timeout: 10000 });
+      const output = result.stdout.split("\n").map(line => line.trimEnd()).join("\n").trim();
+      if (result.status !== 0 || output !== q.o[q.a]) wrong.push({ index, expected: q.o[q.a], actual: output || result.stderr });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test("the home page offers a free editor, the challenges and the predict-the-output quiz", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const appSource = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+  for (const id of ["practicePage", "freeEditor", "runFree", "challengeSelect", "challengeEditor", "checkChallenge", "predictCode", "predictOptions", "nextPredict"]) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+  for (const tab of ["editor", "challenges", "predict"]) assert.match(html, new RegExp(`data-practice="${tab}"`));
+  assert.match(appSource, /const Practice=/);
+  assert.match(appSource, /localStorage/);
+});
+
+test("all page code lives inside the app wrapper so it can reach its helpers", () => {
+  const appSource = readFileSync(new URL("../js/app.js", import.meta.url), "utf8").trimEnd();
+  assert.ok(appSource.startsWith("(() => {"));
+  assert.ok(appSource.endsWith("})();"));
+  assert.ok(appSource.indexOf("const Practice=") < appSource.lastIndexOf("})();\n})();"), "Practice must be inside the wrapper");
+});

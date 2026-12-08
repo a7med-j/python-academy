@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.8.0";
+const APP_VERSION = "2.9.0";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -135,7 +135,7 @@ function renderLessons(){
  const done=profile.completedLessons||[],order=lessonOrder(),levels=window.LEARNING_LEVELS||[],sections=window.LESSON_SECTIONS||[];
  const unlocked=(level,index)=>index===0||(level.requires||[]).every(item=>done.includes(item));
  const levelsPage=$("levelsPage"),sectionsPage=$("sectionsPage"),lessonsPage=$("lessonsPage"),workspace=$("lessonWorkspace");
- const hideAll=()=>{levelsPage.classList.add("hidden");sectionsPage.classList.add("hidden");lessonsPage.classList.add("hidden");workspace.classList.add("hidden");};
+ const hideAll=()=>{$("practicePage").classList.add("hidden");levelsPage.classList.add("hidden");sectionsPage.classList.add("hidden");lessonsPage.classList.add("hidden");workspace.classList.add("hidden");};
  if(selectedLevel===null){
   selectedSection=null;hideAll();levelsPage.classList.remove("hidden");
   $("levelCards").innerHTML=levels.map((level,i)=>{
@@ -541,4 +541,99 @@ $("nextLessonInlineBtn").onclick=()=>{
  finishLesson(true);
 };
 applyLanguage();
+
+// ---------- Free practice: editor, fix-the-bug challenges, predict the output ----------
+const Practice=(()=>{
+ const titles={editor:"المحرر الحر",challenges:"التحديات",predict:"ما نتيجة هذا الكود؟"};
+ const store={get(key){try{return localStorage.getItem(key)}catch(e){return null}},set(key,value){try{localStorage.setItem(key,value)}catch(e){}}};
+ let predictQueue=[],predictCurrent=null,score={right:0,total:0};
+ const done=()=>profile.completedLessons||[];
+ const order=()=>(window.LESSON_ORDER||window.LESSONS.map((_,i)=>i));
+ function open(tab){
+  ["levelsPage","sectionsPage","lessonsPage","lessonWorkspace"].forEach(id=>$(id).classList.add("hidden"));
+  $("practicePage").classList.remove("hidden");
+  show(tab);window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function show(tab){
+  $("practiceTitle").textContent=titles[tab];
+  document.querySelectorAll(".practice-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.practice===tab));
+  [["editor","practiceEditor"],["challenges","practiceChallenges"],["predict","practicePredict"]].forEach(([name,id])=>$(id).classList.toggle("hidden",name!==tab));
+  if(tab==="editor"&&!$("freeEditor").value)$("freeEditor").value=store.get("pa-free-code")||"# جرّب أي كود هنا\nname = input(\"ما اسمك؟ \")\nprint(f\"أهلاً {name}\")";
+  if(tab==="challenges")renderChallenges();
+  if(tab==="predict")startPredict();
+ }
+ // challenges: the fix-the-bug version of every completed lesson
+ function renderChallenges(){
+  const list=order().filter(i=>done().includes(i)&&window.LESSONS[i].debug);
+  const select=$("challengeSelect");
+  if(!list.length){
+   select.innerHTML="";select.disabled=true;
+   $("challengeTask").textContent="أكمل أول درس لتفتح أول تحدٍّ. كل درس تكمله يضيف تحدياً جديداً.";
+   $("challengeEditor").value="";$("challengeOutput").textContent="";$("practiceChallenges").classList.add("practice-empty");return;
+  }
+  $("practiceChallenges").classList.remove("practice-empty");
+  select.disabled=false;
+  const previous=select.value;
+  select.innerHTML=list.map(i=>"<option value='"+i+"'>"+escapeHtml(window.LESSONS[i].title)+"</option>").join("");
+  if(list.includes(Number(previous)))select.value=previous;
+  loadChallenge();
+ }
+ function loadChallenge(){
+  const lesson=window.LESSONS[Number($("challengeSelect").value)];if(!lesson)return;
+  $("challengeTask").textContent="المهمة: "+lesson.task;
+  $("challengeEditor").value=lesson.debug.code;
+  $("challengeOutput").textContent="شغّل الكود لترى المشكلة، ثم صلّحه واضغط «تحقق». ("+(done().length)+" تحدياً متاحاً)";
+ }
+ async function checkChallenge(){
+  const index=Number($("challengeSelect").value),lesson=window.LESSONS[index],button=$("checkChallenge");if(!lesson)return;
+  button.disabled=true;$("challengeOutput").textContent="جارٍ الفحص...";
+  const report=await PythonRunner.check($("challengeEditor").value,lesson.check.runs);
+  if(report.timeout||report.engineError){$("challengeOutput").textContent=engineMessage(report);button.disabled=false;return;}
+  const result=window.TaskEngine.judge(index,report,{currentYear:new Date().getFullYear()});
+  $("challengeOutput").textContent=result.passed?"✓ ممتاز! اكتشفت الخطأ وصلّحته.":"✗ الخطأ ما زال موجوداً.\n\n"+window.TaskEngine.feedbackText({...result,praise:[]}).split("\n").slice(1).join("\n").trim();
+  button.disabled=false;
+ }
+ // predict the output: questions from completed lessons and the next open one
+ function startPredict(){
+  const available=order().filter(i=>window.LESSONS[i].predict&&(done().includes(i)||isLessonUnlocked(i)));
+  score={right:0,total:0};startPredictRound();
+ }
+ function nextPredict(){
+  if(!predictQueue.length){startPredictRound();return;}
+  predictCurrent=predictQueue.shift();
+  const q=window.LESSONS[predictCurrent].predict;
+  $("predictLesson").textContent="من درس: "+window.LESSONS[predictCurrent].title;
+  $("predictScore").textContent="صحيح "+score.right+" من "+score.total;
+  $("predictCode").textContent=q.code;
+  $("predictResult").textContent="";
+  $("predictOptions").innerHTML=q.o.map((option,i)=>"<button type='button' class='predict-option' data-option='"+i+"'>"+escapeHtml(option)+"</button>").join("");
+ }
+ function startPredictRound(){
+  const available=order().filter(i=>window.LESSONS[i].predict&&(done().includes(i)||isLessonUnlocked(i)));
+  predictQueue=available.sort(()=>Math.random()-.5);
+  if(!predictQueue.length){$("predictCode").textContent="";$("predictOptions").innerHTML="";$("predictResult").textContent="ابدأ أول درس لتظهر الأسئلة.";return;}
+  nextPredict();
+ }
+ function answerPredict(choice){
+  const q=window.LESSONS[predictCurrent].predict,buttons=[...document.querySelectorAll(".predict-option")];
+  if(buttons.some(b=>b.disabled))return;
+  buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("wrong");});
+  score.total++;if(choice===q.a)score.right++;
+  $("predictScore").textContent="صحيح "+score.right+" من "+score.total;
+  $("predictResult").textContent=(choice===q.a?"✓ صحيح! ":"✗ ليس تماماً. ")+q.e;
+ }
+ document.querySelectorAll("[data-practice]").forEach(el=>el.addEventListener("click",()=>$("practicePage").classList.contains("hidden")?open(el.dataset.practice):show(el.dataset.practice)));
+ $("backFromPractice").onclick=()=>{$("practicePage").classList.add("hidden");selectedLevel=null;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
+ $("freeEditor").addEventListener("input",()=>store.set("pa-free-code",$("freeEditor").value));
+ $("runFree").onclick=()=>{const b=$("runFree");b.disabled=true;runInteractive($("freeEditor").value,$("freeOutput"),r=>{if(!r.cancelled)showRunResult($("freeOutput"),r);b.disabled=false;});};
+ $("clearFree").onclick=()=>{$("freeEditor").value="";store.set("pa-free-code","");$("freeOutput").textContent="اكتب الكود ثم اضغط «تشغيل».";};
+ $("challengeSelect").addEventListener("change",loadChallenge);
+ $("tryChallenge").onclick=()=>{const b=$("tryChallenge");b.disabled=true;runInteractive($("challengeEditor").value,$("challengeOutput"),r=>{if(!r.cancelled)showRunResult($("challengeOutput"),r);b.disabled=false;});};
+ $("checkChallenge").onclick=checkChallenge;
+ $("hintChallenge").onclick=()=>{const lesson=window.LESSONS[Number($("challengeSelect").value)];if(lesson)$("challengeOutput").textContent="💡 "+lesson.debug.hint;};
+ $("resetChallenge").onclick=loadChallenge;
+ $("predictOptions").addEventListener("click",event=>{const b=event.target.closest(".predict-option");if(b)answerPredict(Number(b.dataset.option));});
+ $("nextPredict").onclick=nextPredict;
+ return {open};
+})();
 })();
