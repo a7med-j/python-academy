@@ -333,3 +333,17 @@ test("the page runs Python in a Web Worker with a time limit and no longer uses 
   assert.match(sw, /\.\/js\/checker\.py/);
   assert.match(sw, /\.\/js\/python-worker\.js/);
 });
+
+test("every lesson has a fix-the-bug challenge that the checker catches", () => {
+  const notCaught = [];
+  for (const [index, lesson] of LESSONS.entries()) {
+    assert.ok(lesson.debug && lesson.debug.code && lesson.debug.hint, `lesson ${index} has no debug challenge`);
+    assert.notEqual(lesson.debug.code.trim(), SOLUTIONS[index].trim(), `lesson ${index} challenge has no bug`);
+    if (judge(index, lesson.debug.code).passed) notCaught.push(index);
+  }
+  assert.deepEqual(notCaught, [], "these planted bugs pass the task checks");
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const appSource = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(html, /id="debugPanel"[^>]*hidden/);
+  assert.match(appSource, /function syncDebugPanel/);
+});

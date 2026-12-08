@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.7.0";
+const APP_VERSION = "2.8.0";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -223,7 +223,7 @@ function showLesson(i){
  $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>";
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
- $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul></div>":"");
+ $("exampleEditor").value=l.example;$("taskEditor").value="";resetDebugChallenge(l);$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul></div>":"");
  $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[name^='quiz-']").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;syncNextLessonButton();const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
  $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");
@@ -428,10 +428,42 @@ $("runTask").onclick=async()=>{
   const hint=!result.passed&&lesson.hint?"\n\n💡 "+lesson.hint:"";
   $("taskOutput").textContent=window.TaskEngine.feedbackText(result)+errorHelp+hint;
  }
- syncCompletionButton();syncNextLessonButton();
+ syncCompletionButton();syncNextLessonButton();syncDebugPanel();
  if(!taskPassed)$("completeLesson").disabled=true;
  b.disabled=false;
 };
+// ---------- Optional challenge: fix the bug ----------
+// After the task, the student gets another solution of the same task with one
+// planted bug. It is checked with the same hidden runs as the task.
+function resetDebugChallenge(lesson){
+ const panel=$("debugPanel").parentElement.querySelector("#debugPanel .program-input-panel");if(panel)panel.remove();
+ $("debugEditor").value=lesson.debug?lesson.debug.code:"";
+ $("debugOutput").textContent=lang==="ar"?"شغّل الكود لترى المشكلة، ثم صلّحه واضغط «تحقق».":"Run the code to see the problem, fix it, then press Check.";
+ syncDebugPanel();
+}
+function syncDebugPanel(){
+ const lesson=window.LESSONS[currentLesson];
+ const done=(profile.completedLessons||[]).includes(currentLesson);
+ $("debugPanel").hidden=!(lesson&&lesson.debug&&(taskPassed||done));
+}
+$("tryDebug").onclick=()=>{
+ const b=$("tryDebug");b.disabled=true;
+ runInteractive($("debugEditor").value,$("debugOutput"),r=>{if(!r.cancelled)showRunResult($("debugOutput"),r);b.disabled=false;});
+};
+$("checkDebug").onclick=async()=>{
+ const b=$("checkDebug"),lesson=window.LESSONS[currentLesson],checkedLesson=currentLesson;b.disabled=true;
+ $("debugOutput").textContent=lang==="ar"?"جارٍ الفحص...":"Checking...";
+ const report=await PythonRunner.check($("debugEditor").value,lesson.check.runs);
+ if(checkedLesson!==currentLesson){b.disabled=false;return;}
+ if(report.timeout||report.engineError){$("debugOutput").textContent=engineMessage(report);b.disabled=false;return;}
+ const result=window.TaskEngine.judge(currentLesson,report,{currentYear:new Date().getFullYear()});
+ $("debugOutput").textContent=result.passed
+  ?(lang==="ar"?"✓ ممتاز! اكتشفت الخطأ وصلّحته. تتبّع الأخطاء من أهم مهارات المبرمج.":"✓ Great! You found and fixed the bug.")
+  :(lang==="ar"?"✗ الخطأ ما زال موجوداً.\n\n":"✗ The bug is still there.\n\n")+window.TaskEngine.feedbackText({...result,praise:[]}).split("\n").slice(1).join("\n").trim();
+ b.disabled=false;
+};
+$("hintDebug").onclick=()=>{const lesson=window.LESSONS[currentLesson];if(lesson.debug)$("debugOutput").textContent="💡 "+lesson.debug.hint;};
+$("resetDebug").onclick=()=>resetDebugChallenge(window.LESSONS[currentLesson]);
 $("resetTask").onclick=()=>{const panel=$("taskOutput").parentElement.querySelector(".program-input-panel");if(panel)panel.remove();$("taskEditor").value="";taskPassed=false;syncCompletionButton();syncNextLessonButton();$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
 $("taskEditor").addEventListener("input",()=>{taskPassed=false;syncCompletionButton();syncNextLessonButton()});
 function showLessonCongratulations(){
