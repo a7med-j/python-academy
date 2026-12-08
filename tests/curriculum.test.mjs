@@ -324,6 +324,7 @@ test("the page runs Python in a Web Worker with a time limit and no longer uses 
   const rules = JSON.parse(readFileSync(new URL("../database.rules.json", import.meta.url), "utf8"));
   const lessonRule = rules.rules.studentProgress.$uid.$lessonIndex[".write"].match(/\$lessonIndex\.matches\(\/(.*?)\/\)/)[1];
   for (const [index] of LESSONS.entries()) assert.match(String(index), new RegExp(lessonRule), `database rules reject lesson ${index}`);
+  assert.doesNotMatch(String(LESSONS.length), new RegExp(lessonRule), "database rules accept a lesson that does not exist");
   assert.match(appSource, /new Worker\("\.\/js\/python-worker\.js"\)/);
   assert.match(appSource, /terminate\(\)/);
   assert.doesNotMatch(appSource, /function validateLesson/);
