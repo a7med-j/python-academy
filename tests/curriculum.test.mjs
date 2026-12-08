@@ -20,12 +20,13 @@ test("the three courses have the published lesson and section counts", () => {
   assert.deepEqual(
     LEARNING_LEVELS.map(({ id, lessons, sections }) => [id, lessons, sections]),
     [
-      ["beginner", 27, 6],
-      ["intermediate", 20, 7],
-      ["advanced", 13, 7]
+      ["beginner", 30, 6],
+      ["intermediate", 19, 7],
+      ["advanced", 14, 7]
     ]
   );
-  assert.equal(LESSONS.length, 60);
+  assert.equal(LESSONS.length, 63);
+  assert.equal(LESSONS[10].level, "beginner", "strings are taught in the first course");
   assert.equal(LESSONS[8].level, "beginner");
   assert.ok(LEARNING_LEVELS[0].lessonIds.includes(8));
   assert.ok(!LEARNING_LEVELS[1].lessonIds.includes(8));
@@ -40,6 +41,9 @@ test("beginner foundations are taught before later topics and accept student-cho
   assert.deepEqual(LESSON_SECTIONS[1].items.slice(-1), [44]);
   assert.deepEqual(LESSON_SECTIONS[2].items, [5, 58, 4, 46]);
   assert.deepEqual(LESSON_SECTIONS.find(section => section.id === "beginner-capstone").items, [11, 47, 59]);
+  assert.deepEqual(LESSON_SECTIONS.find(section => section.id === "beginner-loops").items, [6, 45, 7, 8, 60, 61]);
+  assert.deepEqual(LESSON_SECTIONS.find(section => section.id === "beginner-functions").items, [9, 12, 10]);
+  assert.ok(LESSON_SECTIONS.find(section => section.id === "advanced-quality").items.includes(62));
 });
 
 test("every lesson belongs to exactly one section and one course", () => {
@@ -146,7 +150,7 @@ test("mixed Arabic and Python lesson text uses isolated bidirectional rendering"
 });
 
 
-test("all 60 lesson examples execute successfully with real Python and isolated files", () => {
+test("every lesson example executes successfully with real Python and isolated files", () => {
   const inputByLesson = {
     3: "Yazan\n12\n1.7\n",
     4: "75\n",
@@ -317,6 +321,9 @@ test("the page runs Python in a Web Worker with a time limit and no longer uses 
   const worker = readFileSync(new URL("../js/python-worker.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const rules = JSON.parse(readFileSync(new URL("../database.rules.json", import.meta.url), "utf8"));
+  const lessonRule = rules.rules.studentProgress.$uid.$lessonIndex[".write"].match(/\$lessonIndex\.matches\(\/(.*?)\/\)/)[1];
+  for (const [index] of LESSONS.entries()) assert.match(String(index), new RegExp(lessonRule), `database rules reject lesson ${index}`);
   assert.match(appSource, /new Worker\("\.\/js\/python-worker\.js"\)/);
   assert.match(appSource, /terminate\(\)/);
   assert.doesNotMatch(appSource, /function validateLesson/);

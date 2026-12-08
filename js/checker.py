@@ -67,6 +67,9 @@ METHOD_GROUPS = {
     "writer": "csv_writer", "DictWriter": "csv_writer",
     "reader": "csv_reader", "DictReader": "csv_reader",
     "assertEqual": "assertEqual", "assertRaises": "assertRaises",
+    "sort": "list_method", "remove": "list_method", "insert": "list_method",
+    "index": "list_method", "count": "list_method", "reverse": "list_method",
+    "add_argument": "add_argument", "parse_args": "parse_args",
 }
 
 
@@ -227,6 +230,16 @@ def analyze(code):
                     value = node.value
                     if isinstance(value, ast.Call) and _name_of(value.func) in classes:
                         add("composition")
+        elif kind is ast.Subscript and isinstance(node.ctx, ast.Load):
+            part = node.slice
+            if isinstance(part, ast.Slice):
+                add("slice")
+                bounds = [part.lower, part.upper, part.step]
+            else:
+                add("index")
+                bounds = [part]
+            if any(isinstance(b, ast.UnaryOp) and isinstance(b.op, ast.USub) for b in bounds):
+                add("neg_index")
         elif kind is ast.Attribute:
             if node.attr.startswith("__") and not node.attr.endswith("__"):
                 add("private_attr")

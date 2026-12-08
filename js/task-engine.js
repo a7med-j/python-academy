@@ -39,7 +39,16 @@
   and:{at:58,label:"استخدم and",praise:"and تجمع شرطين ولازم يتحقق الاثنين"},
   or:{at:58,label:"استخدم or",praise:"or تكفيها تحقق شرط واحد من الشرطين"},
   not:{at:58,label:"استخدم not",praise:"not تعكس القيمة المنطقية"},
-  in_op:{at:14,label:"استخدم in للتحقق من وجود عنصر",praise:"in تتحقق من وجود عنصر داخل قائمة أو نص أو قاموس بسطر واحد"},
+  index:{at:60,label:"استخدم الفهرسة [رقم] للوصول لعنصر"},
+  neg_index:{at:60,label:"استخدم الفهرس السالب مثل [-1]",praise:"الفهرس السالب يعدّ من النهاية، و[-1] آخر عنصر"},
+  slice:{at:60,label:"استخدم التقطيع [start:end]",praise:"التقطيع [start:end] يأخذ جزءاً من القائمة أو النص"},
+  list_method:{at:61,label:"استخدم دوال القوائم مثل sort() و remove() و insert()",praise:"دوال القوائم مثل sort() و remove() و insert() تعدّل القائمة مباشرة"},
+  sorted:{at:61,label:"استخدم sorted() لنسخة مرتبة",praise:"sorted() تعطيك نسخة مرتبة بدون تغيير الأصل"},
+  enumerate:{at:61,label:"استخدم enumerate() للترقيم",praise:"enumerate() تعطيك الرقم والعنصر معاً في الحلقة"},
+  import_argparse:{at:62,label:"استورد argparse"},
+  add_argument:{at:62,label:"عرّف الخيارات بـ add_argument()"},
+  parse_args:{at:62,label:"اقرأ الخيارات بـ parse_args()"},
+  in_op:{at:61,label:"استخدم in للتحقق من وجود عنصر",praise:"in تتحقق من وجود عنصر داخل قائمة أو نص أو قاموس بسطر واحد"},
   if:{at:4,label:"استخدم if لاتخاذ القرار",praise:"if تخلي برنامجك يتخذ قرارات حسب الشرط"},
   else:{at:4,label:"استخدم else للحالة الأخرى"},
   elif:{at:46,label:"استخدم elif للحالات المتعددة",praise:"elif ترتب الحالات المتعددة بدل كتابة شروط متداخلة كثيرة"},
@@ -54,7 +63,7 @@
   augassign:{at:7,label:"استخدم += أو ما يشبهها لتحديث القيمة",praise:"+= طريقة مختصرة لتحديث المتغير"},
   list:{at:8,label:"استخدم قائمة list",praise:"القوائم تخزن عدة قيم في متغير واحد"},
   append:{at:8,label:"أضف عنصراً باستخدام append()",praise:"append() تضيف عنصراً جديداً لنهاية القائمة"},
-  list_remove:{at:8,label:"احذف عنصراً من القائمة (pop أو remove أو del)"},
+  list_remove:{at:61,label:"احذف عنصراً من القائمة (pop أو remove أو del)"},
   def:{at:9,label:"عرّف دالة باستخدام def",praise:"الدوال تنظم الكود وتخليك تعيد استخدامه"},
   return:{at:9,label:"أعد النتيجة من الدالة باستخدام return",praise:"return ترجع الناتج من الدالة لتستخدمه في مكان آخر"},
   call_def:{at:9,label:"استدعِ الدالة التي عرّفتها"},
@@ -181,14 +190,14 @@
 
  // ---------- output helpers ----------
  const DIACRITICS=/[ً-ْٰـ]/g;
- function normalizeText(value){
-  return String(value||"")
+ function normalizeText(value,keepCase){
+  const text=String(value||"")
    .replace(DIACRITICS,"")
    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي")
    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
    .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-   .replace(/[ \t]+/g," ")
-   .toLowerCase();
+   .replace(/[ \t]+/g," ");
+  return keepCase?text:text.toLowerCase();
  }
  function occurrences(haystack,needle){
   if(!needle)return 0;
@@ -221,17 +230,19 @@
   }
   const expect=spec.expect||{};
   const output=String(run.output||"");
-  const text=normalizeText(output);
+  const keep=!!expect.caseSensitive;
+  const norm=value=>normalizeText(value,keep);
+  const text=norm(output);
   if(run.inputs_left>0)problems.push("البرنامج استقبل "+run.inputs_used+" إدخالات فقط، والمهمة تحتاج "+(run.inputs_used+run.inputs_left)+".");
   if(Object.keys(expect).length&&!lines(output).length)problems.push("البرنامج لم يعرض أي نتيجة.");
   for(const word of expect.contains||[]){
-   if(!text.includes(normalizeText(word)))problems.push("كان المتوقع ظهور «"+word+"» في النتيجة.");
+   if(!text.includes(norm(word)))problems.push("كان المتوقع ظهور «"+word+"» في النتيجة.");
   }
   for(const word of expect.absent||[]){
-   if(text.includes(normalizeText(word)))problems.push("ظهرت «"+word+"» وما كان لازم تظهر في هذي الحالة.");
+   if(text.includes(norm(word)))problems.push("ظهرت «"+word+"» وما كان لازم تظهر في هذي الحالة.");
   }
   for(const [word,n] of Object.entries(expect.count||{})){
-   const found=occurrences(text,normalizeText(word));
+   const found=occurrences(text,norm(word));
    if(found!==n)problems.push("كان المتوقع ظهور «"+word+"» "+n+" مرة، وظهرت "+found+".");
   }
   const found=numbersIn(output);
@@ -254,6 +265,14 @@
    const values=[...output.matchAll(/\b(True|False)\b/g)].map(m=>m[1]==="True");
    if(values.length!==expect.booleans.length||values.some((v,i)=>v!==expect.booleans[i])){
     problems.push("نتائج True/False المتوقعة بالترتيب: "+expect.booleans.map(v=>v?"True":"False").join("، ")+".");
+   }
+  }
+  if(expect.inOrder){
+   let from=0;
+   for(const word of expect.inOrder){
+    const at=text.indexOf(norm(word),from);
+    if(at<0){problems.push("كان المتوقع ظهور هذي القيم بهذا الترتيب: "+expect.inOrder.join("، ")+".");break;}
+    from=at+norm(word).length;
    }
   }
   const outputLines=lines(output);
