@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
-let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, pyodide = null, pyodideLoading = null, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.6.2";
+let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
+const APP_VERSION = "2.8.0";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -76,126 +76,6 @@ $("copyAppLinkBtn").onclick=async()=>{
 };
 
 $("resetPassword").onclick=async()=>{if(!auth){showMessage(t("configMissing"));return}const email=$("email").value.trim();if(!email){showMessage(lang==="ar"?"اكتب بريدك الإلكتروني أولاً":"Enter your email address first");return}try{await auth.sendPasswordResetEmail(email);showMessage(lang==="ar"?"أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.": "Password reset email sent.",false)}catch(e){showMessage(authError(e.code))}};
-
-function validateLesson(i,code,output,execution){
-  if(window.TaskEngine?.hasSpec(i))return window.TaskEngine.validate(i,code,output,execution).passed;
- const lines=output.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const microLesson=window.LESSONS[i];
- if(microLesson?.taskValidator==="microOperator"){
-  const executable=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')/g," ");
-  const pattern=new RegExp(microLesson.operatorPattern);
-  const hasPowerOperation=pattern.test(executable);
-  const hasPrintStatement=/\bprint\s*\(/.test(executable);
-  return hasPowerOperation&&hasPrintStatement&&lines.length>=1;
- }
- if(microLesson?.taskValidator==="calculatorProject"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
-  return /\bwhile\b/.test(clean)&&([...clean.matchAll(/\binput\s*\(/g)].length>=3)&&/\bfloat\s*\(/.test(clean)&&/\bbreak\b/.test(clean)&&/\bif\b/.test(clean)&&/\belif\b/.test(clean)&&/\+/.test(clean)&&/-/.test(clean)&&/(?<!\*)\*(?!\*)/.test(clean)&&/(?<!\/)\/(?!\/)/.test(clean)&&/if\s+[A-Za-z_]\w*\s*!=\s*0/.test(clean)&&/\bprint\s*\(/.test(clean)&&lines.length>=1;
- }
- if(microLesson?.taskValidator==="guessingGameProject"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
-  const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(clean);
-  return /\bwhile\b/.test(clean)&&/\binput\s*\(/.test(clean)&&/\bint\s*\(/.test(clean)&&counterIncrement&&/\bif\b/.test(clean)&&/\belif\b/.test(clean)&&/[<>]/.test(clean)&&/\bprint\s*\(/.test(clean)&&lines.length>=1;
- }
- if(microLesson?.taskValidator==="comparisonOperators"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
-  const operators=clean.match(/==|!=|>=|<=|(?<![=!<>])>|(?<![=!<>])</g)||[];
-  return operators.length>=3&&/\bprint\s*\(/.test(clean)&&lines.length>=3;
- }
- if(microLesson?.taskValidator==="logicalOperators"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n").replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g," ");
-  return /\band\b/.test(clean)&&/\bor\b/.test(clean)&&/\bnot\b/.test(clean)&&([...clean.matchAll(/\bprint\s*\(/g)].length>=3)&&lines.length>=3;
- }
- if(microLesson?.taskValidator==="variablesBasic"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
-  const assigned=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
-  const printed=[...clean.matchAll(/\bprint\s*\(([^)]*)\)/g)].flatMap(m=>[...m[1].matchAll(/\b([A-Za-z_]\w*)\b/g)].map(x=>x[1]));
-  return new Set(assigned).size>=3&&new Set(printed.filter(name=>assigned.includes(name))).size>=3&&lines.length>=3;
- }
- if(microLesson?.taskValidator==="basicDataTypes"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
-  const assignments=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*(.+)$/gm)];
-  const values=assignments.map(m=>m[2].trim());
-  const types=[values.some(v=>/^(['"]).*\1$/.test(v)),values.some(v=>/^\d+$/.test(v)),values.some(v=>/^\d+\.\d+$/.test(v)),values.some(v=>/^(True|False)$/.test(v))];
-  const printed=[...clean.matchAll(/\bprint\s*\(([^)]*)\)/g)].flatMap(m=>[...m[1].matchAll(/\b([A-Za-z_]\w*)\b/g)].map(x=>x[1]));
-  return types.every(Boolean)&&new Set(printed.filter(name=>assignments.some(m=>m[1]===name))).size>=4&&lines.length>=4;
- }
- if(microLesson?.taskValidator==="typeFunction"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
-  const assigned=[...clean.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
-  const typed=[...clean.matchAll(/\btype\s*\(\s*([A-Za-z_]\w*)\s*\)/g)].map(m=>m[1]);
-  const printed=[...clean.matchAll(/\bprint\s*\(\s*type\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\)/g)].map(m=>m[1]);
-  return new Set(assigned).size>=3&&new Set(typed.filter(name=>assigned.includes(name))).size>=3&&new Set(printed).size>=3&&lines.length>=3;
- }
- if(microLesson?.taskValidator==="typeConversion"){
-  const clean=code.split(/\r?\n/).map(line=>line.replace(/#.*$/,"")).join("\n");
-  return /\bint\s*\(/.test(clean)&&/\bfloat\s*\(/.test(clean)&&/\bprint\s*\(/.test(clean)&&lines.length>=2;
- }
- const has=(re)=>re.test(code), printed=has(/\bprint\s*\(/);
- switch(i){
- case 0:return printed&&(code.match(/\bprint\s*\(/g)||[]).length>=3&&lines.length>=3;
- case 1:return false;
- case 2:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=2&&has(/\+/)&&has(/-/)&&has(/\*/)&&has(/\//)&&has(/\/\/|%|\*\*/)&&printed&&lines.length>=7;}
- case 3:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\+\s*5\b/)&&printed&&lines.length>=1;
- case 4:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\belse\s*:/)&&has(/>=|>/)&&printed&&lines.length>=1;
- case 5:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bif\b/)&&has(/\band\b|\bor\b/)&&has(/>=|<=|>|</)&&printed&&lines.length>=1;
- case 6:return has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&has(/\bfor\b/)&&has(/\brange\s*\(/)&&printed&&lines.length>=10;
- case 7:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);const counterIncrement=/\b[A-Za-z_]\w*\s*\+=\s*1\b|\b([A-Za-z_]\w*)\s*=\s*\1\s*\+\s*1\b/.test(code);return has(/\bwhile\b/)&&assigned.length>=2&&has(/\binput\s*\(/)&&has(/\bint\s*\(/)&&counterIncrement&&has(/\bif\b/)&&has(/</)&&has(/>/)&&printed&&lines.length>=1;}
- case 8:{const list=code.match(/\w+\s*=\s*\[([^\]]*)\]/);return !!list&&list[1].split(",").filter(x=>x.trim()).length>=5&&has(/\.append\s*\(/)&&has(/\bfor\b/)&&printed&&lines.length>=5;}
- case 9:return has(/\bdef\s+calculate_area\s*\(/)&&has(/\breturn\b/)&&has(/\*/)&&printed&&lines.length>=1;
- case 10:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return new Set(assigned).size>=3&&has(/\+/)&&has(/\.upper\s*\(/)&&has(/\.lower\s*\(/)&&printed&&lines.length>=2;}
- case 11:{const assigned=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);return assigned.length>=1&&(code.match(/\binput\s*\(/g)||[]).length>=3&&has(/\bif\b/)&&printed&&lines.length>=1;}
- case 12:return has(/\bmax\s*\(/)&&has(/\bmin\s*\(/)&&has(/\bsum\s*\(/)&&has(/\blen\s*\(/)&&has(/\baverage\s*=/)&&printed&&lines.length>=5;
- case 47:return false;
- default:{const lesson=window.LESSONS[i];if(!lesson)return false;
- if(lesson.taskValidator==="formattedNameScore"){
-  const assignments=[...code.matchAll(/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm)].map(m=>m[1]);
-  const comments=code.split(/\r?\n/).some(line=>/^\s*#\s*\S/.test(line));
-  const fPrints=[...code.matchAll(/\bprint\s*\(\s*f(["'])([\s\S]*?)\1\s*\)/g)];
-  const sameSentence=fPrints.some(match=>{
-   const names=[...match[2].matchAll(/\{\s*([A-Za-z_]\w*)\s*\}/g)].map(m=>m[1]);
-   return new Set(names.filter(name=>assignments.includes(name))).size>=2;
-  });
-  return comments&&sameSentence&&lines.length>=1;
- }
- if(!lesson.validation)return false;const functionCount=(code.match(/\bdef\s+\w+\s*\(/g)||[]).length;const classCount=(code.match(/\bclass\s+\w+/g)||[]).length;const testCount=(code.match(/\bdef\s+test_\w*/g)||[]).length;const forCount=(code.match(/\bfor\b/g)||[]).length;if(lesson.minFunctionCount&&functionCount<lesson.minFunctionCount)return false;if(lesson.minClassCount&&classCount<lesson.minClassCount)return false;if(lesson.minTestCount&&testCount<lesson.minTestCount)return false;if(lesson.minForCount&&forCount<lesson.minForCount)return false;if(lesson.requireTernary&&!/=\s*[^;\n]*\bif\b[^;\n]*\belse\b/.test(code))return false;return lesson.validation.every(pattern=>new RegExp(pattern).test(code))&&(lesson.requirePrint===false||printed)&&lines.length>=(lesson.minLines||1);}
- }
-}
-
-function taskHint(i){
-  const taskFeedback=window.TaskEngine?.feedback(i);if(taskFeedback)return taskFeedback;
- const ar=[
- "اطبع اسمك وعمرك وهوايتك في ثلاثة أسطر منفصلة باستخدام print().",
- "أنشئ name و age و city، واطبع القيم وأنواعها باستخدام type()، ثم حوّل نصاً إلى int.",
- "استخدم a و b واطبع الجمع والطرح والضرب والقسمة والقسمة الصحيحة وباقي القسمة والأس.",
- "استقبل العمر كعدد، واطبع العمر بعد إضافة 5 سنوات.",
- "استقبل الدرجة كعدد واستخدم if و else لطباعة ناجح أو راسب.",
- "استقبل رقماً وتحقق باستخدام if و and هل يقع بين 1 و100.",
- "استقبل رقماً واطبع جدول ضربه من 1 إلى 10 باستخدام for و range().",
- "أنشئ لعبة تخمين تستخدم while و input() و int()، وتزيد عداد attempts وتعرض تلميحاً أكبر أو أصغر.",
- "أنشئ قائمة فيها خمسة أسماء على الأقل، أضف اسماً بـ append() ثم اطبع كل اسم باستخدام for.",
- "أنشئ دالة تستقبل رقمين وتعيد حاصل ضربهما باستخدام return.",
- "أنشئ متغيرين للاسم الأول واسم العائلة، وادمجهما، ثم اطبع الاسم الكامل بالأحرف الكبيرة والصغيرة.",
- "أنشئ برنامجاً من ثلاثة أسئلة واجمع نقطة لكل إجابة صحيحة.",
- "أنشئ قائمة بأسعار خمسة منتجات، وخزّن المتوسط في average، ثم اطبع max وmin وsum وlen والمتوسط."
- ];
- const en=[
- "Print your name, age and hobby on three separate lines using print().",
- "Create name, age and city variables, then print all three values.",
- "Use a and b, then print addition, subtraction, multiplication, division, floor division, remainder and power.",
- "Read an age as a number and print the age after five years.",
- "Read a numeric grade and use if/else to print pass or fail.",
- "Read a number and use if/and to check whether it is between 1 and 100.",
- "Read a number and print its multiplication table from 1 to 10 using for/range().",
- "Create a guessing game using while, input() and int(), count attempts and show higher/lower hints.",
- "Create a list with at least five names, append one name, then print each name using for.",
- "Create a function that accepts two numbers and returns their product.",
- "Create first and last name variables, combine them, then print the full name in uppercase and lowercase.",
- "Create a three-question program and add one point for each correct answer.",
- "Create a list of five product prices, store the average in average, then print max, min, sum, len and the average."
- ];
- return (lang==="ar"?ar:en)[i]||window.LESSONS[i]?.hint||"راجع المطلوب وحاول مرة أخرى.";
-}
 
 function explainLine(line){
  const s=line.trim();
@@ -343,7 +223,7 @@ function showLesson(i){
  $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>";
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
- $("exampleEditor").value=l.example;$("taskEditor").value="";$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul></div>":"");
+ $("exampleEditor").value=l.example;$("taskEditor").value="";resetDebugChallenge(l);$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul></div>":"");
  $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[name^='quiz-']").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;syncNextLessonButton();const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
  $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");
@@ -414,173 +294,176 @@ function friendlyPythonError(raw){
  return lang==="ar"?"لم يتمكن Python من تشغيل الكود. راجع اسم الأمر وطريقة كتابته والأقواس وعلامات التنصيص.":"Python could not run the code. Check command names, brackets and quotation marks.";
 }
 
-async function getPythonRuntime(){
- if(pyodide)return pyodide;
- if(typeof loadPyodide!=="function"){
-  throw new Error("تعذر تحميل ملف تشغيل Python من الخادم. أعد تحميل الصفحة ثم حاول مرة أخرى.");
+// ---------- Python runtime (Web Worker) ----------
+// Python runs in js/python-worker.js. If a program runs too long (an endless
+// loop), the worker is stopped and a fresh one starts, so the page never freezes.
+const PythonRunner=(()=>{
+ let worker=null,ready=false,nextId=1;
+ const pending=new Map();
+ function start(){
+  worker=new Worker("./js/python-worker.js");ready=false;
+  worker.onmessage=event=>{
+   const data=event.data||{};
+   if(data.type==="ready"){ready=true;return;}
+   const job=pending.get(data.id);if(!job)return;
+   pending.delete(data.id);clearTimeout(job.timer);
+   if(data.failure)job.resolve({ok:false,engineError:data.failure,output:""});
+   else job.resolve(data.result);
+  };
+  worker.onerror=event=>{
+   const message=(event&&event.message)||"Worker error";
+   for(const job of pending.values()){clearTimeout(job.timer);job.resolve({ok:false,engineError:message,output:""});}
+   pending.clear();worker.terminate();worker=null;
+  };
  }
- if(!pyodideLoading){
-  pyodideLoading=loadPyodide().then(runtime=>{
-   pyodide=runtime;
-   return runtime;
-  }).catch(error=>{
-   pyodideLoading=null;
-   throw error;
+ function stop(){if(worker){worker.terminate();worker=null;ready=false;}}
+ function call(message,seconds){
+  if(!worker)start();
+  const id=nextId++;
+  return new Promise(resolve=>{
+   // the first call also waits for Python to download
+   const limit=(ready?seconds:seconds+90)*1000;
+   const timer=setTimeout(()=>{
+    pending.delete(id);stop();
+    resolve(ready||message.type!=="init"?{ok:false,timeout:true,output:""}:{ok:false,engineError:"timeout",output:""});
+   },limit);
+   pending.set(id,{resolve,timer});
+   worker.postMessage({id,...message});
   });
  }
- const pending=pyodideLoading;
- let timer;
- try{
-  return await Promise.race([
-   pending,
-   new Promise((_,reject)=>{
-    timer=setTimeout(()=>{
-     const error=new Error("انتهت مهلة تحميل محرك Python بعد 60 ثانية.");
-     error.code="PYODIDE_TIMEOUT";
-     reject(error);
-    },60000);
-   })
-  ]);
- }catch(error){
-  if(error.code==="PYODIDE_TIMEOUT"&&pyodideLoading===pending)pyodideLoading=null;
-  throw error;
- }finally{
-  clearTimeout(timer);
- }
+ return {
+  run:(code,inputs)=>call({type:"run",code,inputs},8),
+  check:(code,runs)=>call({type:"check",code,runs},8+4*runs.length)
+ };
+})();
+
+function engineMessage(result){
+ if(result.timeout)return lang==="ar"?"توقف البرنامج لأنه استغرق وقتاً طويلاً. غالباً فيه حلقة لا تتوقف: تأكد أن شرط while يصبح False في النهاية أو أن فيها break.":"The program was stopped because it ran too long. Check that your loop ends.";
+ return (lang==="ar"?"تعذّر تشغيل محرك Python. تحقق من اتصال الإنترنت ثم حاول مرة أخرى.\n\nالتفاصيل: ":"Could not start Python. Check your connection and try again.\n\nDetails: ")+result.engineError;
 }
-async function executePython(code,out,stdinText=""){
- out.textContent=t("loading");
- try{
-  const runtime=await getPythonRuntime();
-  let output="";
-  const inputLines=String(stdinText).split(/\r?\n/);
-  if(inputLines.length>1&&inputLines[inputLines.length-1]==="")inputLines.pop();
-  runtime.setStdout({batched:s=>output+=s+"\n"});
-  runtime.setStderr({batched:s=>output+=s+"\n"});
-  runtime.setStdin({stdin:()=>inputLines.length?inputLines.shift():undefined});
-  await runtime.runPythonAsync(code);
-  return {ok:true,output:output.trim()||"(No output)"};
- }catch(e){
-  const message=String(e?.message||e);
-  if(e?.code==="PYODIDE_TIMEOUT")return {ok:false,output:"تعذّر تجهيز محرك Python خلال دقيقة. اضغط تشغيل مرة أخرى للمحاولة مجدداً، وإذا تكررت المشكلة أخبرنا."};
-  if(/loadPyodide|pyodide\.js|fetch|WebAssembly|network|Failed to|Loading/.test(message))return {ok:false,output:"تعذّر تحميل محرك Python. تحقق من اتصال الإنترنت ثم اضغط تشغيل للمحاولة مجدداً.\n\nالتفاصيل: "+message};
-  return {ok:false,output:String(e)};
- }
-}
-function runWithInlineInput(code,out,onResult){
+
+// Runs a program the way a terminal would: each time it asks for input,
+// the page asks the student, then runs the program again with all answers so far.
+function runInteractive(code,out,onResult){
  const oldPanel=out.parentElement.querySelector(".program-input-panel");
  if(oldPanel)oldPanel.remove();
- const inputMatches=Array.from(code.matchAll(/\binput\s*\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)')?\s*\)/g));
- if(inputMatches.length){
-  const panel=document.createElement("div");
-  panel.className="program-input-panel";
-  const progress=document.createElement("div");
-  progress.className="program-input-progress";
-  const fieldWrap=document.createElement("div");
-  fieldWrap.className="program-input-field";
-  const label=document.createElement("label");
-  const field=document.createElement("input");
-  field.type="text";
-  field.className="program-input-value";
-  field.autocomplete="off";
-  field.autocapitalize="off";
-  field.spellcheck=false;
-  field.placeholder=lang==="ar"?"اكتب هنا...":"Type here...";
-  const actions=document.createElement("div");
-  actions.className="program-input-actions";
-  const next=document.createElement("button");
-  next.type="button";
-  next.className="primary-btn";
-  const cancel=document.createElement("button");
-  cancel.type="button";
-  cancel.className="ghost-btn";
-  cancel.textContent=lang==="ar"?"إلغاء":"Cancel";
-  fieldWrap.append(label,field);
-  actions.append(next,cancel);
-  panel.append(progress,fieldWrap,actions);
-  out.parentElement.insertBefore(panel,out);
-  const answers=[];
-  let current=0, finished=false;
-  const promptFor=index=>{
-   const match=inputMatches[index];
-   return (match[1]??match[2]??"").replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\\'/g,"'").replace(/\\\\/g,"\\");
-  };
-  const showStep=()=>{
-   const promptText=promptFor(current);
-   progress.textContent=lang==="ar"?"الإدخال "+(current+1)+" من "+inputMatches.length:"Input "+(current+1)+" of "+inputMatches.length;
-   label.textContent=promptText||((lang==="ar"?"أدخل القيمة ":"Enter value ")+(current+1));
-   field.value="";
-   field.setAttribute("aria-label",label.textContent);
-   next.textContent=current===inputMatches.length-1
-    ?(lang==="ar"?"إرسال وتشغيل البرنامج":"Submit and run program")
-    :(lang==="ar"?"إرسال ومتابعة":"Submit and continue");
-   field.focus();
-  };
-  const cancelRun=()=>{
-   if(finished)return;
-   finished=true;
-   panel.remove();
+ const answers=[];
+ let cancelled=false;
+ out.textContent=t("loading");
+ const step=async()=>{
+  const result=await PythonRunner.run(code,answers);
+  if(cancelled)return;
+  if(!result.need_input||answers.length>=60){onResult({...result,stdinText:answers.join("\n")});return;}
+  out.textContent=result.output||"";
+  askForInput(out,result.prompt,answers.length+1,value=>{answers.push(value);out.textContent=t("loading");step();},()=>{
+   cancelled=true;
    out.textContent=lang==="ar"?"تم إلغاء التشغيل. يمكنك تعديل الكود والمحاولة مرة أخرى.":"Execution cancelled. You can edit the code and try again.";
    onResult({cancelled:true});
-  };
-  const submitStep=async()=>{
-   if(finished||next.disabled)return;
-   answers.push(field.value);
-   if(current<inputMatches.length-1){
-    current++;
-    showStep();
-    return;
-   }
-   finished=true;
-   next.disabled=true;
-   cancel.disabled=true;
-   field.disabled=true;
-   progress.textContent=lang==="ar"?"اكتملت المدخلات، جارٍ تشغيل البرنامج...":"Inputs complete. Running program...";
-   const stdinText=answers.join("\n");
-   const result=await executePython(code,out,stdinText);
-   panel.remove();
-   onResult({...result,stdinText});
-  };
-  next.addEventListener("click",submitStep);
-  field.addEventListener("keydown",event=>{
-   if(event.key==="Enter"){event.preventDefault();submitStep();}
   });
-  cancel.addEventListener("click",cancelRun);
-  showStep();
-  return;
- }
- executePython(code,out).then(result=>onResult({...result,stdinText:""}));
+ };
+ step();
+}
+function askForInput(out,promptText,number,onValue,onCancel){
+ const panel=document.createElement("div");
+ panel.className="program-input-panel";
+ const progress=document.createElement("div");
+ progress.className="program-input-progress";
+ progress.textContent=lang==="ar"?"البرنامج ينتظر الإدخال رقم "+number:"The program is waiting for input "+number;
+ const fieldWrap=document.createElement("div");
+ fieldWrap.className="program-input-field";
+ const label=document.createElement("label");
+ label.textContent=promptText||(lang==="ar"?"أدخل القيمة":"Enter a value");
+ const field=document.createElement("input");
+ field.type="text";field.className="program-input-value";field.autocomplete="off";field.autocapitalize="off";field.spellcheck=false;
+ field.placeholder=lang==="ar"?"اكتب هنا...":"Type here...";
+ field.setAttribute("aria-label",label.textContent);
+ const actions=document.createElement("div");
+ actions.className="program-input-actions";
+ const next=document.createElement("button");
+ next.type="button";next.className="primary-btn";next.textContent=lang==="ar"?"إرسال":"Submit";
+ const cancel=document.createElement("button");
+ cancel.type="button";cancel.className="ghost-btn";cancel.textContent=lang==="ar"?"إلغاء":"Cancel";
+ fieldWrap.append(label,field);actions.append(next,cancel);panel.append(progress,fieldWrap,actions);
+ out.parentElement.insertBefore(panel,out);
+ let done=false;
+ const submit=()=>{if(done)return;done=true;panel.remove();onValue(field.value);};
+ next.addEventListener("click",submit);
+ field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();submit();}});
+ cancel.addEventListener("click",()=>{if(done)return;done=true;panel.remove();onCancel();});
+ field.focus();
+}
+function showRunResult(out,r){
+ if(r.timeout||r.engineError){out.textContent=engineMessage(r);return;}
+ if(r.ok){out.textContent=(r.output||"").trim()||"(No output)";return;}
+ out.textContent=((r.output||"").trim()?r.output.trim()+"\n\n":"")+friendlyPythonError(r.error||"");
 }
 $("runExample").onclick=()=>{
  const b=$("runExample"),code=$("exampleEditor").value;b.disabled=true;
- runWithInlineInput(code,$("exampleOutput"),r=>{
-  if(r.cancelled){b.disabled=false;return;}
-  $("exampleOutput").textContent=r.ok?r.output:friendlyPythonError(r.output);
-  b.disabled=false;
- });
+ runInteractive(code,$("exampleOutput"),r=>{if(!r.cancelled)showRunResult($("exampleOutput"),r);b.disabled=false;});
 };
 $("resetExample").onclick=()=>{
  const panel=$("exampleOutput").parentElement.querySelector(".program-input-panel");if(panel)panel.remove();
  $("exampleEditor").value=window.LESSONS[currentLesson].example;$("exampleOutput").textContent=t("runFirst");
 };
-$("runTask").onclick=()=>{
- const b=$("runTask"),code=$("taskEditor").value.trim();b.disabled=true;
- if(!code){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
- runWithInlineInput(code,$("taskOutput"),r=>{
-  if(r.cancelled){b.disabled=false;return;}
-  if(!r.ok){
-   taskPassed=false;syncCompletionButton();syncNextLessonButton();
-   $("taskOutput").textContent=(lang==="ar"?"لم تنجح المحاولة بعد. إليك شرح الخطأ وطريقة إصلاحه:\n\n":"Not quite yet. Here is the error explained:\n\n")+friendlyPythonError(r.output);
-   $("completeLesson").disabled=true;b.disabled=false;return;
-  }
-  taskPassed=validateLesson(currentLesson,code,r.output,{ok:r.ok,stdinText:r.stdinText});
-  const feedback=taskPassed
-   ?(lang==="ar"?"✓ أحسنت! اجتزت المهمة بنجاح. يمكنك الآن إكمال الدرس.":"✓ Great! You passed the task. You can now complete the lesson.")
-   :(lang==="ar"?"✗ لم تجتز المهمة بعد.\n"+taskHint(currentLesson):"✗ Task not passed yet.\n"+taskHint(currentLesson));
-  $("taskOutput").textContent=r.output+"\n\n"+feedback;
-  syncCompletionButton();syncNextLessonButton();b.disabled=false;
- });
+$("tryTask").onclick=()=>{
+ const b=$("tryTask"),code=$("taskEditor").value;b.disabled=true;
+ if(!code.trim()){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
+ runInteractive(code,$("taskOutput"),r=>{if(!r.cancelled)showRunResult($("taskOutput"),r);b.disabled=false;});
 };
+$("runTask").onclick=async()=>{
+ const b=$("runTask"),code=$("taskEditor").value,lesson=window.LESSONS[currentLesson];b.disabled=true;
+ const panel=$("taskOutput").parentElement.querySelector(".program-input-panel");if(panel)panel.remove();
+ if(!code.trim()){$("taskOutput").textContent=lang==="ar"?"اكتب حلك أولاً في محرر المهمة.":"Write your solution in the task editor first.";b.disabled=false;return}
+ $("taskOutput").textContent=lang==="ar"?"جارٍ فحص الحل بعدة تجارب...":"Checking your solution...";
+ const checkedLesson=currentLesson;
+ const report=await PythonRunner.check(code,lesson.check.runs);
+ if(checkedLesson!==currentLesson){b.disabled=false;return;}
+ if(report.timeout||report.engineError){
+  taskPassed=false;$("taskOutput").textContent=engineMessage(report);
+ }else{
+  const result=window.TaskEngine.judge(currentLesson,report,{currentYear:new Date().getFullYear()});
+  taskPassed=result.passed;
+  const failedRun=(report.runs||[]).find(r=>!r.ok&&r.error_type&&r.error_type!=="InputExhausted");
+  const errorHelp=failedRun?"\n\n"+(lang==="ar"?"شرح الخطأ: ":"Error: ")+friendlyPythonError(failedRun.error):"";
+  const hint=!result.passed&&lesson.hint?"\n\n💡 "+lesson.hint:"";
+  $("taskOutput").textContent=window.TaskEngine.feedbackText(result)+errorHelp+hint;
+ }
+ syncCompletionButton();syncNextLessonButton();syncDebugPanel();
+ if(!taskPassed)$("completeLesson").disabled=true;
+ b.disabled=false;
+};
+// ---------- Optional challenge: fix the bug ----------
+// After the task, the student gets another solution of the same task with one
+// planted bug. It is checked with the same hidden runs as the task.
+function resetDebugChallenge(lesson){
+ const panel=$("debugPanel").parentElement.querySelector("#debugPanel .program-input-panel");if(panel)panel.remove();
+ $("debugEditor").value=lesson.debug?lesson.debug.code:"";
+ $("debugOutput").textContent=lang==="ar"?"شغّل الكود لترى المشكلة، ثم صلّحه واضغط «تحقق».":"Run the code to see the problem, fix it, then press Check.";
+ syncDebugPanel();
+}
+function syncDebugPanel(){
+ const lesson=window.LESSONS[currentLesson];
+ const done=(profile.completedLessons||[]).includes(currentLesson);
+ $("debugPanel").hidden=!(lesson&&lesson.debug&&(taskPassed||done));
+}
+$("tryDebug").onclick=()=>{
+ const b=$("tryDebug");b.disabled=true;
+ runInteractive($("debugEditor").value,$("debugOutput"),r=>{if(!r.cancelled)showRunResult($("debugOutput"),r);b.disabled=false;});
+};
+$("checkDebug").onclick=async()=>{
+ const b=$("checkDebug"),lesson=window.LESSONS[currentLesson],checkedLesson=currentLesson;b.disabled=true;
+ $("debugOutput").textContent=lang==="ar"?"جارٍ الفحص...":"Checking...";
+ const report=await PythonRunner.check($("debugEditor").value,lesson.check.runs);
+ if(checkedLesson!==currentLesson){b.disabled=false;return;}
+ if(report.timeout||report.engineError){$("debugOutput").textContent=engineMessage(report);b.disabled=false;return;}
+ const result=window.TaskEngine.judge(currentLesson,report,{currentYear:new Date().getFullYear()});
+ $("debugOutput").textContent=result.passed
+  ?(lang==="ar"?"✓ ممتاز! اكتشفت الخطأ وصلّحته. تتبّع الأخطاء من أهم مهارات المبرمج.":"✓ Great! You found and fixed the bug.")
+  :(lang==="ar"?"✗ الخطأ ما زال موجوداً.\n\n":"✗ The bug is still there.\n\n")+window.TaskEngine.feedbackText({...result,praise:[]}).split("\n").slice(1).join("\n").trim();
+ b.disabled=false;
+};
+$("hintDebug").onclick=()=>{const lesson=window.LESSONS[currentLesson];if(lesson.debug)$("debugOutput").textContent="💡 "+lesson.debug.hint;};
+$("resetDebug").onclick=()=>resetDebugChallenge(window.LESSONS[currentLesson]);
 $("resetTask").onclick=()=>{const panel=$("taskOutput").parentElement.querySelector(".program-input-panel");if(panel)panel.remove();$("taskEditor").value="";taskPassed=false;syncCompletionButton();syncNextLessonButton();$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
 $("taskEditor").addEventListener("input",()=>{taskPassed=false;syncCompletionButton();syncNextLessonButton()});
 function showLessonCongratulations(){
