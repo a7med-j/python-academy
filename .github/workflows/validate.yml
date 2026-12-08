@@ -26,10 +26,9 @@ jobs:
           python-version: "3.12"
       - name: Check JavaScript syntax
         run: |
-          node --check js/app.js
-          node --check js/lessons.js
-          node --check js/firebase-config.js
-      - name: Test curriculum structure and lesson task checks
+          for file in js/*.js; do node --check "$file"; done
+          python -m py_compile js/checker.py
+      - name: Test curriculum, task checker and every reference solution
         run: node --test tests/curriculum.test.mjs
       - name: Validate Firebase JSON files
         run: |
