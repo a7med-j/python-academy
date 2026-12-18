@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.9.0";
+const APP_VERSION = "2.9.1";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -105,9 +105,24 @@ function formatLessonText(value){
  // even inside RTL paragraphs and across different Android browser engines.
  const isolateLTR=text=>"<bdi class='lesson-inline-code' dir='ltr'>\u2066"+text+"\u2069</bdi>";
  html=html.replace(/\x60([^\x60]+)\x60/g,(_,match)=>isolateLTR(match));
- // Isolate Python calls (including their parentheses) as one left-to-right unit.
- const pythonCalls=/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)/g;
- return html.replace(pythonCalls,match=>isolateLTR(match));
+ // Code written without backticks is isolated too, but only outside parts that are already isolated:
+ // conditional expressions (x if cond else y), logical/comparison expressions (10 > 5 and 3 < 1), and calls.
+ return html.split(/(<bdi[^>]*>[\s\S]*?<\/bdi>)/).map(part=>part.startsWith("<bdi")?part:part.replace(INLINE_PYTHON_PATTERN,match=>isolateLTR(match))).join("");
+}
+// Quotes are HTML-escaped before matching, so a quoted string is &quot;...&quot; or &#39;...&#39;.
+const INLINE_PYTHON_PATTERN=(()=>{
+ const value=String.raw`(?:&quot;[^&]*?&quot;|&#39;[^&]*?&#39;|\d+(?:\.\d+)?)`;
+ const operand=String.raw`(?:not\s+)?[A-Za-z_0-9.]+`;
+ const compare=String.raw`(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)`;
+ const conditional=String.raw`(?:[A-Za-z_]\w*\s*=\s*)?${value}\s+if\s+[^\n،؟?]*?\s+else\s+${value}`;
+ const comparison=String.raw`\b${operand}\s*${compare}\s*${operand}(?:\s+(?:and|or)\s+${operand}\s*${compare}\s*${operand})*`;
+ const booleans=String.raw`\b(?:not\s+)?(?:True|False)(?:\s+(?:and|or)\s+(?:not\s+)?(?:True|False))+\b|\bnot\s+(?:True|False)\b`;
+ const calls=String.raw`\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)`;
+ return new RegExp([conditional,comparison,booleans,calls].join("|"),"g");
+})();
+// For plain-text places (hints, quiz explanations): show `code` without backticks, kept left-to-right.
+function isolateCodeText(value){
+ return String(value).replace(/\x60([^\x60]+)\x60|\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)/g,(match,code)=>"\u2066"+(code??match)+"\u2069");
 }
 function explainCode(code){return "<div class='code-explanations' dir='rtl'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+formatLessonText(explainLine(line))+"</p></div>").join("")+"</div>"}
 
@@ -243,7 +258,7 @@ function checkLessonQuiz(){
    if(!selected){missing=true;return}
    const ok=Number(selected.value)===q.a;
    if(ok)correct++;
-   details.push((ok?"✓ ":"✗ ")+q.e.replace(/\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)/g,match=>"\u2066"+match+"\u2069"));
+   details.push((ok?"✓ ":"✗ ")+isolateCodeText(q.e));
   });
   return {correct,missing,details};
  }
@@ -425,7 +440,7 @@ $("runTask").onclick=async()=>{
   taskPassed=result.passed;
   const failedRun=(report.runs||[]).find(r=>!r.ok&&r.error_type&&r.error_type!=="InputExhausted");
   const errorHelp=failedRun?"\n\n"+(lang==="ar"?"شرح الخطأ: ":"Error: ")+friendlyPythonError(failedRun.error):"";
-  const hint=!result.passed&&lesson.hint?"\n\n💡 "+lesson.hint:"";
+  const hint=!result.passed&&lesson.hint?"\n\n💡 "+isolateCodeText(lesson.hint):"";
   $("taskOutput").textContent=window.TaskEngine.feedbackText(result)+errorHelp+hint;
  }
  syncCompletionButton();syncNextLessonButton();syncDebugPanel();
@@ -462,7 +477,7 @@ $("checkDebug").onclick=async()=>{
   :(lang==="ar"?"✗ الخطأ ما زال موجوداً.\n\n":"✗ The bug is still there.\n\n")+window.TaskEngine.feedbackText({...result,praise:[]}).split("\n").slice(1).join("\n").trim();
  b.disabled=false;
 };
-$("hintDebug").onclick=()=>{const lesson=window.LESSONS[currentLesson];if(lesson.debug)$("debugOutput").textContent="💡 "+lesson.debug.hint;};
+$("hintDebug").onclick=()=>{const lesson=window.LESSONS[currentLesson];if(lesson.debug)$("debugOutput").textContent="💡 "+isolateCodeText(lesson.debug.hint);};
 $("resetDebug").onclick=()=>resetDebugChallenge(window.LESSONS[currentLesson]);
 $("resetTask").onclick=()=>{const panel=$("taskOutput").parentElement.querySelector(".program-input-panel");if(panel)panel.remove();$("taskEditor").value="";taskPassed=false;syncCompletionButton();syncNextLessonButton();$("taskOutput").textContent=lang==="ar"?"اكتب حل المهمة ثم اضغط تحقق من الحل.":"Write your task solution, then check it.";$("completeLesson").disabled=true};
 $("taskEditor").addEventListener("input",()=>{taskPassed=false;syncCompletionButton();syncNextLessonButton()});
@@ -620,7 +635,7 @@ const Practice=(()=>{
   buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("wrong");});
   score.total++;if(choice===q.a)score.right++;
   $("predictScore").textContent="صحيح "+score.right+" من "+score.total;
-  $("predictResult").textContent=(choice===q.a?"✓ صحيح! ":"✗ ليس تماماً. ")+q.e;
+  $("predictResult").textContent=(choice===q.a?"✓ صحيح! ":"✗ ليس تماماً. ")+isolateCodeText(q.e);
  }
  document.querySelectorAll("[data-practice]").forEach(el=>el.addEventListener("click",()=>$("practicePage").classList.contains("hidden")?open(el.dataset.practice):show(el.dataset.practice)));
  $("backFromPractice").onclick=()=>{$("practicePage").classList.add("hidden");selectedLevel=null;selectedSection=null;renderLessons();window.scrollTo({top:0,behavior:"smooth"});};
@@ -630,7 +645,7 @@ const Practice=(()=>{
  $("challengeSelect").addEventListener("change",loadChallenge);
  $("tryChallenge").onclick=()=>{const b=$("tryChallenge");b.disabled=true;runInteractive($("challengeEditor").value,$("challengeOutput"),r=>{if(!r.cancelled)showRunResult($("challengeOutput"),r);b.disabled=false;});};
  $("checkChallenge").onclick=checkChallenge;
- $("hintChallenge").onclick=()=>{const lesson=window.LESSONS[Number($("challengeSelect").value)];if(lesson)$("challengeOutput").textContent="💡 "+lesson.debug.hint;};
+ $("hintChallenge").onclick=()=>{const lesson=window.LESSONS[Number($("challengeSelect").value)];if(lesson)$("challengeOutput").textContent="💡 "+isolateCodeText(lesson.debug.hint);};
  $("resetChallenge").onclick=loadChallenge;
  $("predictOptions").addEventListener("click",event=>{const b=event.target.closest(".predict-option");if(b)answerPredict(Number(b.dataset.option));});
  $("nextPredict").onclick=nextPredict;
