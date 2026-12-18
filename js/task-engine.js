@@ -286,6 +286,8 @@
    });
    if(!ok)problems.push("ترتيب الأسطر المتوقع: "+expect.lineTypes.map(t=>t==="number"?"رقم":"نص").join(" ثم ")+".");
   }
+  // A run can carry its own explanation, shown only when that run fails.
+  if(problems.length&&spec.why)problems.push("💡 "+spec.why);
   return problems;
  }
 

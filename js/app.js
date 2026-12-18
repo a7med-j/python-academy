@@ -441,7 +441,7 @@ $("runTask").onclick=async()=>{
   const failedRun=(report.runs||[]).find(r=>!r.ok&&r.error_type&&r.error_type!=="InputExhausted");
   const errorHelp=failedRun?"\n\n"+(lang==="ar"?"شرح الخطأ: ":"Error: ")+friendlyPythonError(failedRun.error):"";
   const hint=!result.passed&&lesson.hint?"\n\n💡 "+isolateCodeText(lesson.hint):"";
-  $("taskOutput").textContent=window.TaskEngine.feedbackText(result)+errorHelp+hint;
+  $("taskOutput").textContent=isolateCodeText(window.TaskEngine.feedbackText(result))+errorHelp+hint;
  }
  syncCompletionButton();syncNextLessonButton();syncDebugPanel();
  if(!taskPassed)$("completeLesson").disabled=true;
