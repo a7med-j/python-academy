@@ -387,3 +387,15 @@ test("all page code lives inside the app wrapper so it can reach its helpers", (
   assert.ok(appSource.endsWith("})();"));
   assert.ok(appSource.indexOf("const Practice=") < appSource.lastIndexOf("})();\n})();"), "Practice must be inside the wrapper");
 });
+
+test("beginner lessons never rely on print(..., end=...), which is not taught", () => {
+  const firstAdvanced = LESSON_ORDER.indexOf(13);
+  const using = [];
+  for (const [position, index] of LESSON_ORDER.entries()) {
+    if (position >= firstAdvanced) break;
+    const lesson = LESSONS[index];
+    const texts = [lesson.example, lesson.code, lesson.predict && lesson.predict.code, lesson.debug && lesson.debug.code, SOLUTIONS[index]];
+    if (texts.some(text => /\bend\s*=/.test(text || ""))) using.push(index);
+  }
+  assert.deepEqual(using, []);
+});
