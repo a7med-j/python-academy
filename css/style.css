@@ -501,3 +501,31 @@ body.modal-open{overflow:hidden}
 .code-guide-line{min-height:var(--code-line);line-height:var(--code-line)}
 .code-guide{display:inline-block;vertical-align:top;height:var(--code-line);white-space:pre;box-shadow:inset 1px 0 0 rgba(140,170,200,.22)}
 .code-guide.is-active{box-shadow:inset 2px 0 0 var(--cyan)}
+
+/* Rule cards: how a piece of code is built, real examples, loop traces, and a self-check */
+.rule-list{display:grid;gap:14px;margin-top:16px}
+.rule-card{background:#0d1829;border:1px solid var(--line);border-radius:14px;padding:14px}
+.rule-card h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;line-height:1.6}
+.rule-number{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#5eead41f;color:var(--cyan);font:700 13px Inter,sans-serif}
+.rule-label{font-size:11px;color:var(--muted);margin:10px 0 4px}
+.rule-code,.rule-output{margin:0;padding:10px 12px;border-radius:10px;direction:ltr;text-align:left;unicode-bidi:isolate;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Roboto Mono','Droid Sans Mono','Noto Sans Mono','IBM Plex Sans Arabic','Noto Sans Arabic','Noto Naskh Arabic','Liberation Mono','DejaVu Sans Mono',monospace}
+.rule-output{unicode-bidi:plaintext}
+.rule-code{background:#07111f;color:#d8e8ff;border:1px solid #1f3049}
+.rule-output{background:#06140f;color:#a7f3d0;border:1px dashed #1f4d3c}
+.rule-parts{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.rule-parts li{display:flex;gap:10px;align-items:baseline;font-size:13px;line-height:1.8;color:#c1cde0}
+.rule-parts code{flex:none;min-width:64px;text-align:center;padding:1px 8px;border-radius:7px;background:#122036;border:1px solid #2a3a54;color:var(--cyan);font-size:12px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Roboto Mono','Droid Sans Mono','Noto Sans Mono','IBM Plex Sans Arabic','Noto Sans Arabic','Noto Naskh Arabic','Liberation Mono','DejaVu Sans Mono',monospace;unicode-bidi:isolate}
+.rule-note{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#6c8cff14;border:1px solid #6c8cff33;font-size:13px;line-height:1.9;color:#dbe4ff}
+.rule-example{margin-top:10px;padding-top:6px;border-top:1px dashed #22324a}
+.rule-real{font-size:13px;line-height:1.9;color:#ffe3a3;margin-top:6px}
+.rule-table-wrap{overflow-x:auto}
+.rule-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:2px}
+.rule-table th,.rule-table td{border:1px solid #22324a;padding:6px 8px;text-align:center;line-height:1.7}
+.rule-table th{background:#122036;color:#9fb3c8;font-weight:600}
+.rule-table td{color:#d9e7f7}
+.rule-check{margin-top:12px;border-radius:10px;background:#5eead40d;border:1px solid #5eead433;padding:8px 10px}
+.rule-check summary{cursor:pointer;font-size:13px;line-height:1.8;color:#c9fff2}
+.rule-check p{margin:8px 0 2px;font-size:13px;line-height:1.9;color:#e6f7f2}
+.rule-table td{white-space:nowrap}
+.rule-table td:first-child,.rule-table th{white-space:normal}
+.rule-table .lesson-inline-code{white-space:nowrap!important}
