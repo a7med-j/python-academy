@@ -181,9 +181,13 @@
   if(req.id==="compare_kinds")return "استخدم "+req.n+" عوامل مقارنة مختلفة على الأقل";
   return feature.label+countText(req);
  }
- function requirementMet(req,analysis){
-  if(req.any)return req.any.some(r=>requirementMet(r,analysis));
-  const count=Number(analysis[req.id]||0);
+ // Lessons that teach the if statement itself; everywhere else a conditional expression
+ // (x if cond else y) is an equally valid way to make the decision.
+ const IF_STATEMENT_LESSONS=new Set([4,46]);
+ function requirementMet(req,analysis,lessonIndex){
+  if(req.any)return req.any.some(r=>requirementMet(r,analysis,lessonIndex));
+  let count=Number(analysis[req.id]||0);
+  if(req.id==="if"&&!IF_STATEMENT_LESSONS.has(lessonIndex))count+=Number(analysis.ternary||0);
   return req.op==="="?count===req.n:count>=req.n;
  }
  function requirementIds(req){return req.any?req.any.flatMap(requirementIds):[req.id];}
@@ -315,7 +319,7 @@
    return {passed:false,items:[],runs:[],praise:[],syntaxError:analysis.error||"SyntaxError"};
   }
   const requirements=(spec.require||[]).map(parseRequirement);
-  const items=requirements.map(req=>({label:requirementLabel(req),ok:requirementMet(req,analysis)}));
+  const items=requirements.map(req=>({label:requirementLabel(req),ok:requirementMet(req,analysis,lessonIndex)}));
   const runs=(spec.runs||[]).map((runSpec,i)=>{
    const problems=judgeRun(runSpec,(report.runs||[])[i],options);
    return {label:"التجربة "+(i+1)+" ("+inputsText(runSpec.stdin)+")",ok:!problems.length,problems};
