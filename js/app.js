@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.9.3";
+const APP_VERSION = "2.9.4";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -161,6 +161,32 @@ function formatLessonText(value){
 function isolateCodeText(value){
  return splitCodeRuns(value).map(piece=>piece.code?"\u2066"+piece.text+"\u2069":piece.text).join("");
 }
+// Rule cards: the shape of a piece of code, what each part means, real examples with their output,
+// a step-by-step trace of every loop turn, and a "check your understanding" question with a hidden answer.
+function renderRules(rules){
+ if(!Array.isArray(rules)||!rules.length)return "";
+ // Each Arabic run inside code is isolated, so commas, brackets and "!" between Arabic words stay in code order.
+ const isolateArabic=text=>String(text).replace(/[\u0600-\u06FF\u0750-\u077F](?:[\u0600-\u06FF\u0750-\u077F_ ]*[\u0600-\u06FF\u0750-\u077F])?/g,m=>"\u2068"+m+"\u2069");
+ const code=text=>"<pre class='rule-code' dir='ltr'>"+escapeHtml(isolateArabic(text))+"</pre>";
+ const table=t=>"<div class='rule-table-wrap'><table class='rule-table'><thead><tr>"+t.head.map(h=>"<th>"+formatLessonText(h)+"</th>").join("")+"</tr></thead><tbody>"+t.rows.map(r=>"<tr>"+r.map(c=>"<td>"+formatLessonText(String(c))+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+ return "<div class='rule-list'>"+rules.map((rule,n)=>{
+  let html="<section class='rule-card'><h4><span class='rule-number'>"+(n+1)+"</span>"+formatLessonText(rule.title)+"</h4>";
+  if(rule.pattern)html+="<div class='rule-label'>القاعدة</div>"+code(rule.pattern);
+  if(rule.parts)html+="<ul class='rule-parts'>"+rule.parts.map(([part,meaning])=>"<li><code dir='ltr'>"+escapeHtml(part)+"</code><span>"+formatLessonText(meaning)+"</span></li>").join("")+"</ul>";
+  if(rule.note)html+="<p class='rule-note'>💡 "+formatLessonText(rule.note)+"</p>";
+  for(const ex of rule.examples||[]){
+   html+="<div class='rule-example'>";
+   if(ex.real)html+="<div class='rule-real'>🌍 "+formatLessonText(ex.real)+"</div>";
+   html+="<div class='rule-label'>الكود</div>"+code(ex.code);
+   if(ex.output)html+="<div class='rule-label'>يطبع</div><pre class='rule-output' dir='ltr'>"+escapeHtml(ex.output)+"</pre>";
+   html+="</div>";
+  }
+  if(rule.trace)html+="<div class='rule-label'>"+formatLessonText(rule.trace.title||"تتبّع الحلقة دورة بدورة")+"</div>"+table(rule.trace);
+  if(rule.table)html+=table(rule.table);
+  if(rule.check)html+="<details class='rule-check'><summary>🧠 اختبر فهمك: "+formatLessonText(rule.check.q)+"</summary><p>"+formatLessonText(rule.check.a)+"</p></details>";
+  return html+"</section>";
+ }).join("")+"</div>";
+}
 function explainCode(code){return "<div class='code-explanations' dir='rtl'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+formatLessonText(explainLine(line))+"</p></div>").join("")+"</div>"}
 
 function updateStats(){$("pointsValue").textContent=profile.points||0;$("completedValue").textContent=(profile.completedLessons||[]).length+"/"+window.LESSONS.length}
@@ -272,7 +298,7 @@ function showLesson(i){
  $("levelsPage").classList.add("hidden");$("sectionsPage").classList.add("hidden");$("lessonsPage").classList.add("hidden");$("lessonWorkspace").classList.remove("hidden");
  $("lessonTitle").textContent=lang==="ar"?l.title:l.en;
  $("lessonDescription").innerHTML=formatLessonText(l.desc);
- $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>";
+ $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>"+renderRules(l.rules);
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
  $("exampleEditor").value=l.example;$("taskEditor").value="";resetDebugChallenge(l);$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+formatLessonText(item)+"</li>").join("")+"</ul></div>":"");
