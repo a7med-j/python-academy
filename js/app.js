@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.9.4";
+const APP_VERSION = "2.9.5";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -161,6 +161,24 @@ function formatLessonText(value){
 function isolateCodeText(value){
  return splitCodeRuns(value).map(piece=>piece.code?"\u2066"+piece.text+"\u2069":piece.text).join("");
 }
+// Updated lessons: a lesson the student already finished gets a "🆕 محدّث" mark when its content changes
+// (lesson.updated = {version, note}). Opening the lesson clears the mark on this device.
+function seenUpdatesKey(){return "seenLessonUpdates:"+(user&&user.uid?user.uid:"guest")}
+function readSeenUpdates(){try{return JSON.parse(localStorage.getItem(seenUpdatesKey())||"{}")||{}}catch(error){return {}}}
+function lessonHasUnseenUpdate(index){
+ const lesson=(window.LESSONS||[])[index],update=lesson&&lesson.updated;
+ if(!update||!(profile.completedLessons||[]).includes(index))return false;
+ return Number(readSeenUpdates()[index]||0)<Number(update.version||1);
+}
+function markLessonUpdateSeen(index){
+ const lesson=(window.LESSONS||[])[index];if(!lesson||!lesson.updated)return;
+ const seen=readSeenUpdates();seen[index]=Number(lesson.updated.version||1);
+ try{localStorage.setItem(seenUpdatesKey(),JSON.stringify(seen))}catch(error){}
+}
+function updatedBadge(count){
+ if(!count)return "";
+ return "<span class='updated-badge'>🆕 "+(lang==="ar"?(count===1?"درس محدّث":count+" دروس محدّثة"):(count+" updated"))+"</span>";
+}
 // Rule cards: the shape of a piece of code, what each part means, real examples with their output,
 // a step-by-step trace of every loop turn, and a "check your understanding" question with a hidden answer.
 function renderRules(rules){
@@ -218,7 +236,7 @@ function renderLessons(){
   selectedSection=null;hideAll();levelsPage.classList.remove("hidden");
   $("levelCards").innerHTML=levels.map((level,i)=>{
    const locked=!unlocked(level,i),courseItems=level.lessonIds||[],count=courseItems.filter(item=>done.includes(item)).length;
-   return "<button type='button' class='level-card "+(locked?"level-locked":"level-current")+"' data-level='"+i+"' "+(locked?"disabled":"")+"><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3><p>"+escapeHtml(lang==="ar"?level.description:(level.descriptionEn||level.description))+"</p><div class='level-meta'>"+(locked?(lang==="ar"?"أكمل المستوى السابق لفتحه":"Complete the previous level to unlock"):(lang==="ar"?"اضغط لعرض الأقسام":"Tap to view sections"))+" · "+count+"/"+courseItems.length+"</div></button>";
+   return "<button type='button' class='level-card "+(locked?"level-locked":"level-current")+"' data-level='"+i+"' "+(locked?"disabled":"")+"><div class='level-card-top'><span class='level-number'>0"+(i+1)+"</span><span class='level-status'>"+(locked?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):(lang==="ar"?"متاح الآن":"Available now"))+"</span></div><h3>"+escapeHtml(lang==="ar"?level.title:level.en)+"</h3>"+updatedBadge(courseItems.filter(lessonHasUnseenUpdate).length)+"<p>"+escapeHtml(lang==="ar"?level.description:(level.descriptionEn||level.description))+"</p><div class='level-meta'>"+(locked?(lang==="ar"?"أكمل المستوى السابق لفتحه":"Complete the previous level to unlock"):(lang==="ar"?"اضغط لعرض الأقسام":"Tap to view sections"))+" · "+count+"/"+courseItems.length+"</div></button>";
   }).join("");
   $("levelCards").querySelectorAll("[data-level]").forEach(button=>button.addEventListener("click",()=>{
    const index=Number(button.dataset.level);if(!levels[index]||!unlocked(levels[index],index))return;
@@ -235,7 +253,7 @@ function renderLessons(){
   $("sectionsPageTitle").textContent=lang==="ar"?level.title:level.en;
   $("sectionsGrid").innerHTML=visible.map(section=>{
    const items=section.items.filter(i=>allowed.has(i)),finished=items.filter(i=>done.includes(i)).length,complete=finished===items.length;
-   return "<button type='button' class='course-section section-select-card' data-section='"+escapeHtml(section.id)+"'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?section.title:section.en)+"</h3><p>"+finished+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(complete?"section-done":"")+"'>"+(complete?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"عرض الدروس ←":"View lessons →"))+"</span></div></button>";
+   return "<button type='button' class='course-section section-select-card' data-section='"+escapeHtml(section.id)+"'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?section.title:section.en)+"</h3><p>"+finished+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p>"+updatedBadge(items.filter(lessonHasUnseenUpdate).length)+"</div><span class='section-progress "+(complete?"section-done":"")+"'>"+(complete?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"عرض الدروس ←":"View lessons →"))+"</span></div></button>";
   }).join("");
   $("sectionsGrid").querySelectorAll("[data-section]").forEach(button=>button.addEventListener("click",()=>{
    selectedSection=button.dataset.section;renderLessons();window.scrollTo({top:0,behavior:"smooth"});
@@ -249,8 +267,8 @@ function renderLessons(){
  const items=section.items.filter(index=>allowed.has(index)).map(index=>({lesson:window.LESSONS[index],index})).filter(x=>x.lesson);
  const sectionDone=items.every(x=>done.includes(x.index));
  $("lessonGrid").innerHTML="<section class='course-section'><div class='course-section-head'><div><h3>"+escapeHtml(lang==="ar"?"دروس القسم":"Section lessons")+"</h3><p>"+items.filter(x=>done.includes(x.index)).length+" / "+items.length+" "+(lang==="ar"?"دروس مكتملة":"lessons completed")+"</p></div><span class='section-progress "+(sectionDone?"section-done":"")+"'>"+(sectionDone?(lang==="ar"?"مكتمل ✓":"Complete ✓"):(lang==="ar"?"اختبار في نهاية القسم":"Section exam at the end"))+"</span></div><div class='section-lessons'>"+items.map(({lesson,index})=>{
-  const isDone=done.includes(index),canOpen=isLessonUnlocked(index);
-  return "<button class='lesson-card "+(!canOpen?"lesson-locked":"")+"' data-lesson='"+index+"' "+(!canOpen?"disabled":"")+"><span class='lesson-number'>"+String(order.indexOf(index)+1).padStart(2,"0")+"</span><h3>"+escapeHtml(lang==="ar"?lesson.title:lesson.en)+"</h3><p>"+escapeHtml(lesson.desc)+"</p><span class='lesson-meta'><span>"+escapeHtml(lesson.time)+"</span><b class='"+(isDone?"done":"")+"'>"+(isDone?"✓ "+t("done"):(!canOpen?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):t("start")))+"</b></span></button>";
+  const isDone=done.includes(index),canOpen=isLessonUnlocked(index),fresh=lessonHasUnseenUpdate(index);
+  return "<button class='lesson-card "+(!canOpen?"lesson-locked":"")+(fresh?" lesson-updated":"")+"' data-lesson='"+index+"' "+(!canOpen?"disabled":"")+"><span class='lesson-number'>"+String(order.indexOf(index)+1).padStart(2,"0")+"</span>"+(fresh?"<span class='updated-badge'>🆕 "+(lang==="ar"?"محدّث":"Updated")+"</span>":"")+"<h3>"+escapeHtml(lang==="ar"?lesson.title:lesson.en)+"</h3><p>"+escapeHtml(lesson.desc)+"</p><span class='lesson-meta'><span>"+escapeHtml(lesson.time)+"</span><b class='"+(isDone?"done":"")+"'>"+(isDone?"✓ "+t("done"):(!canOpen?(lang==="ar"?"🔒 مقفل":"🔒 Locked"):t("start")))+"</b></span></button>";
  }).join("")+"</div></section>";
  $("lessonGrid").querySelectorAll("[data-lesson]").forEach(button=>button.addEventListener("click",()=>showLesson(Number(button.dataset.lesson))));
 }
@@ -297,7 +315,7 @@ function showLesson(i){
  const l=window.LESSONS[i];
  $("levelsPage").classList.add("hidden");$("sectionsPage").classList.add("hidden");$("lessonsPage").classList.add("hidden");$("lessonWorkspace").classList.remove("hidden");
  $("lessonTitle").textContent=lang==="ar"?l.title:l.en;
- $("lessonDescription").innerHTML=formatLessonText(l.desc);
+ $("lessonDescription").innerHTML=formatLessonText(l.desc)+(lessonHasUnseenUpdate(i)&&lang==="ar"?"<span class='lesson-updated-note'>🆕 تم تحديث هذا الدرس بعد ما أنهيته: "+formatLessonText(l.updated.note||"محتوى جديد")+"</span>":"");markLessonUpdateSeen(i);
  $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>"+renderRules(l.rules);
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
