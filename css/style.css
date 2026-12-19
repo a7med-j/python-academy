@@ -271,11 +271,13 @@ body.modal-open{overflow:hidden}
 .lesson-inline-code{
  direction:ltr!important;
  unicode-bidi:isolate!important;
- display:inline-flex!important;
- flex-direction:row;
- align-items:baseline;
+ /* inline-block keeps the code as one left-to-right unit; long code wraps inside it instead of overflowing the phone screen */
+ display:inline-block!important;
+ max-width:100%;
+ vertical-align:bottom;
  writing-mode:horizontal-tb!important;
- white-space:nowrap;
+ white-space:normal;
+ overflow-wrap:anywhere;
  text-align:left!important;
 }
 .lesson-inline-code code{

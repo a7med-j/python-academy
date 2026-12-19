@@ -181,9 +181,13 @@
   if(req.id==="compare_kinds")return "استخدم "+req.n+" عوامل مقارنة مختلفة على الأقل";
   return feature.label+countText(req);
  }
- function requirementMet(req,analysis){
-  if(req.any)return req.any.some(r=>requirementMet(r,analysis));
-  const count=Number(analysis[req.id]||0);
+ // Lessons that teach the if statement itself; everywhere else a conditional expression
+ // (x if cond else y) is an equally valid way to make the decision.
+ const IF_STATEMENT_LESSONS=new Set([4,46]);
+ function requirementMet(req,analysis,lessonIndex){
+  if(req.any)return req.any.some(r=>requirementMet(r,analysis,lessonIndex));
+  let count=Number(analysis[req.id]||0);
+  if(req.id==="if"&&!IF_STATEMENT_LESSONS.has(lessonIndex))count+=Number(analysis.ternary||0);
   return req.op==="="?count===req.n:count>=req.n;
  }
  function requirementIds(req){return req.any?req.any.flatMap(requirementIds):[req.id];}
@@ -315,31 +319,39 @@
    return {passed:false,items:[],runs:[],praise:[],syntaxError:analysis.error||"SyntaxError"};
   }
   const requirements=(spec.require||[]).map(parseRequirement);
-  const items=requirements.map(req=>({label:requirementLabel(req),ok:requirementMet(req,analysis)}));
+  const items=requirements.map(req=>({label:requirementLabel(req),ok:requirementMet(req,analysis,lessonIndex)}));
   const runs=(spec.runs||[]).map((runSpec,i)=>{
    const problems=judgeRun(runSpec,(report.runs||[])[i],options);
    return {label:"التجربة "+(i+1)+" ("+inputsText(runSpec.stdin)+")",ok:!problems.length,problems};
   });
   const requiredIds=new Set(requirements.flatMap(requirementIds));
   const praise=praiseFor(lessonIndex,analysis,requiredIds);
-  const passed=items.every(i=>i.ok)&&runs.every(r=>r.ok);
-  return {passed,items,runs,praise};
+  // The task is judged by its result only: the program must give the right output for every run.
+  // Code requirements are shown as suggestions and never block passing.
+  // Exception: lessons whose point is invisible in the output (print(3) and print("3") look the same)
+  // set check.codeRequired, and there the code requirements still count.
+  const passed=runs.length>0&&runs.every(r=>r.ok)&&(!spec.codeRequired||items.every(i=>i.ok));
+  return {passed,items,runs,praise,codeRequired:!!spec.codeRequired};
  }
 
  function feedbackText(result){
   if(result.syntaxError)return "✗ في الكود خطأ كتابة: "+result.syntaxError+"\nراجع الأقواس والنقطتين (:) والمسافات البادئة.";
   const out=[];
   out.push(result.passed?"✓ أحسنت! اجتزت المهمة بنجاح.":"✗ لم تجتز المهمة بعد. راجع النقاط المعلّمة بـ ✗:");
-  if(result.items.length){
-   out.push("","شروط الكود:");
-   for(const item of result.items)out.push((item.ok?"✓ ":"✗ ")+item.label);
-  }
   if(result.runs.length){
    out.push("","تجارب التشغيل (نشغّل برنامجك بمدخلات مختلفة):");
    for(const run of result.runs){
     out.push((run.ok?"✓ ":"✗ ")+run.label);
     for(const problem of run.problems)out.push("   • "+problem);
    }
+  }
+  const tips=result.items.filter(item=>!item.ok);
+  if(tips.length&&result.codeRequired){
+   out.push("","شروط الكود في هذا الدرس (النتيجة وحدها ما تبيّن نوع القيمة):");
+   for(const item of result.items)out.push((item.ok?"✓ ":"✗ ")+item.label);
+  }else if(tips.length){
+   out.push("","💡 اقتراحات تتدرّب فيها على الدرس (ما تمنع النجاح):");
+   for(const item of tips)out.push("• "+item.label);
   }
   if(result.praise.length){out.push("");out.push(...result.praise.map(p=>"⭐ "+p));}
   return out.join("\n");

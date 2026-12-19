@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 let mode = "login", lang = "ar", currentLesson = 0, selectedLevel = null, selectedSection = null, user = null, profile = {points:0,completedLessons:[]}, taskPassed = false, quizPassed = false, sectionExamPassed = false;
-const APP_VERSION = "2.9.2";
+const APP_VERSION = "2.9.3";
 const strings = {
 ar:{logout:"تسجيل الخروج",loginHeading:"تسجيل الدخول",brandCaption:"تعلّم البرمجة من الصفر واصنع أفكارك بنفسك",forgotPassword:"نسيت كلمة المرور؟",noAccount:"ليس لديك حساب؟",createAccount:"أنشئ حساباً جديداً",eyebrow:"رحلتك في عالم البرمجة تبدأ هنا",heroTitle:'تعلّم Python،<br><span>وابنِ أفكارك بنفسك.</span>',heroText:"دروس تفاعلية، تحديات برمجية، ومشاريع صغيرة تأخذك من الصفر إلى أول برنامج تصنعه بنفسك.",point1:"تعلم خطوة بخطوة",point2:"جرّب الكود مباشرة",point3:"اجمع النقاط والإنجازات",welcome:"أهلاً بك!",authSub:"سجّل الدخول أو أنشئ حساباً لبدء التعلم.",login:"تسجيل الدخول",register:"حساب جديد",email:"البريد الإلكتروني",password:"كلمة المرور",yourName:"اسمك",safeNote:"بيانات حسابك محفوظة عبر Firebase.",learningPath:"مسارك التعليمي",hello:"مرحباً",keepGoing:"كل خطوة صغيرة تقرّبك من الاحتراف.",points:"نقطة",completed:"دروس مكتملة",courseTitle:"مستويات التعلم",courseSub:"اختر مسارك وابدأ من الأساسيات حتى بناء المشاريع.",resumeLearning:"ابدأ من حيث توقفت",beginner:"مبتدئ",nowLearning:"تتعلم الآن",backToLessons:"العودة للدروس",whatYouLearn:"ماذا ستتعلم؟",example:"مثال",pythonEditor:"محرر Python",runCode:"تشغيل الكود",reset:"إعادة المثال",output:"النتيجة",practiceTask:"مهمتك",markComplete:"إكمال الدرس +10 نقاط",footer:"صُممت لتتعلم بالممارسة.",minutes:"دقيقة",done:"مكتمل",start:"ابدأ الدرس",loading:"جارٍ تجهيز Python...",runFirst:"اضغط تشغيل لعرض النتيجة...",configMissing:"أكمل إعداد Firebase أولاً داخل js/firebase-config.js."},
 en:{logout:"Log out",loginHeading:"Sign in",brandCaption:"Learn to code from scratch and build your own ideas",forgotPassword:"Forgot password?",noAccount:"Don’t have an account?",createAccount:"Create a new account",eyebrow:"Your coding journey starts here",heroTitle:'Learn Python,<br><span>build your own ideas.</span>',heroText:"Interactive lessons, coding challenges, and small projects take you from zero to your first program.",point1:"Learn step by step",point2:"Run code instantly",point3:"Earn points and badges",welcome:"Welcome!",authSub:"Sign in or create an account to start learning.",login:"Sign in",register:"Create account",email:"Email address",password:"Password",yourName:"Your name",safeNote:"Your account is powered by Firebase.",learningPath:"Your learning path",hello:"Hello",keepGoing:"Every small step takes you closer to mastery.",points:"points",completed:"lessons completed",courseTitle:"Learning Paths",courseSub:"Choose your path and progress from fundamentals to real projects.",resumeLearning:"Resume learning",beginner:"Beginner",nowLearning:"NOW LEARNING",backToLessons:"Back to lessons",whatYouLearn:"What you'll learn",example:"Example",pythonEditor:"Python editor",runCode:"Run code",reset:"Reset example",output:"Output",practiceTask:"Your mission",markComplete:"Complete lesson +10 points",footer:"Built for learning by doing.",minutes:"min",done:"Completed",start:"Start lesson",loading:"Preparing Python...",runFirst:"Click Run to see the output...",configMissing:"Finish Firebase setup in js/firebase-config.js."}
@@ -99,30 +99,67 @@ function explainLine(line){
  return lang==="ar"?"ينفذ هذا السطر تعبيراً أو عملية Python حسب الرموز والكلمات المستخدمة.":"This line evaluates a Python expression or operation.";
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+// Mixed Arabic + Python text: every piece of code is shown left-to-right as one unit,
+// whether or not it was written between backticks. Arabic prose stays right-to-left.
+function splitCodeRuns(value){
+ const text=String(value??"");
+ const pieces=[];
+ const push=(code,part)=>{if(!part)return;const last=pieces[pieces.length-1];if(last&&last.code===code)last.text+=part;else pieces.push({code,text:part})};
+ const parts=text.split(/(\x60[^\x60]*\x60)/);
+ for(const part of parts){
+  if(/^\x60[^\x60]*\x60$/.test(part)){pieces.push({code:true,text:part.slice(1,-1),marked:true});continue;}
+  // tokens: quoted string | spaces | Arabic run | any other single char
+  const tokens=part.match(/"[^"\n]{0,80}"|'[^'\n]{0,80}'|\s+|[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF«»]+|[\s\S]/g)||[];
+  let run="",pending="";
+  const flush=()=>{
+   if(!run)return;
+   let start=0,end=run.length;
+   // Keep sentence punctuation and unmatched brackets that belong to the Arabic text outside.
+   const count=(str,ch)=>str.split(ch).length-1;
+   let changed=true;
+   while(changed&&end>start){
+    changed=false;const core=run.slice(start,end);
+    if(/\s$/.test(core)){end--;changed=true;continue;}
+    if(/^\s/.test(core)){start++;changed=true;continue;}
+    if(/[.,;]$/.test(core)&&core.length>1&&!/\.\.\.$/.test(core)){end--;changed=true;continue;}
+    // "مثال: 7 + 3" — the colon belongs to the Arabic sentence, not to the code.
+    if(/^[:,;.]\s/.test(core)){start++;changed=true;continue;}
+    for(const [open,close] of [["(",")"],["[","]"],["{","}"]]){
+     if(core.startsWith(close)&&count(core,close)>count(core,open)){start++;changed=true;break;}
+     if(core.endsWith(open)&&count(core,open)>count(core,close)){end--;changed=true;break;}
+     if(core.endsWith(close)&&count(core,close)>count(core,open)){end--;changed=true;break;}
+     if(core.startsWith(open)&&count(core,open)>count(core,close)){start++;changed=true;break;}
+    }
+   }
+   const core=run.slice(start,end);
+   const isCode=/[A-Za-z0-9]|^["'].*["']$/.test(core);
+   push(false,run.slice(0,start));push(isCode,core);push(false,run.slice(end));
+   run="";
+  };
+  for(const token of tokens){
+   const arabic=/^[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF«»]/.test(token);
+   const space=/^\s+$/.test(token);
+   if(space){
+    // Code never continues across a line break.
+    if(token.includes("\n")){flush();push(false,pending+token);pending="";continue;}
+    if(run)pending+=token;else push(false,token);continue;
+   }
+   if(arabic){flush();push(false,pending);pending="";push(false,token);continue;}
+   if(pending){run+=pending;pending="";}
+   run+=token;
+  }
+  flush();push(false,pending);
+ }
+ return pieces;
+}
 function formatLessonText(value){
- let html=escapeHtml(value);
  // Unicode LTR isolate marks are preserved by the browser's bidi algorithm,
  // even inside RTL paragraphs and across different Android browser engines.
- const isolateLTR=text=>"<bdi class='lesson-inline-code' dir='ltr'>\u2066"+text+"\u2069</bdi>";
- html=html.replace(/\x60([^\x60]+)\x60/g,(_,match)=>isolateLTR(match));
- // Code written without backticks is isolated too, but only outside parts that are already isolated:
- // conditional expressions (x if cond else y), logical/comparison expressions (10 > 5 and 3 < 1), and calls.
- return html.split(/(<bdi[^>]*>[\s\S]*?<\/bdi>)/).map(part=>part.startsWith("<bdi")?part:part.replace(INLINE_PYTHON_PATTERN,match=>isolateLTR(match))).join("");
+ return splitCodeRuns(value).map(piece=>piece.code?"<bdi class='lesson-inline-code' dir='ltr'>\u2066"+escapeHtml(piece.text)+"\u2069</bdi>":escapeHtml(piece.text)).join("");
 }
-// Quotes are HTML-escaped before matching, so a quoted string is &quot;...&quot; or &#39;...&#39;.
-const INLINE_PYTHON_PATTERN=(()=>{
- const value=String.raw`(?:&quot;[^&]*?&quot;|&#39;[^&]*?&#39;|\d+(?:\.\d+)?)`;
- const operand=String.raw`(?:not\s+)?[A-Za-z_0-9.]+`;
- const compare=String.raw`(?:==|!=|&gt;=|&lt;=|&gt;|&lt;)`;
- const conditional=String.raw`(?:[A-Za-z_]\w*\s*=\s*)?${value}\s+if\s+[^\n،؟?]*?\s+else\s+${value}`;
- const comparison=String.raw`\b${operand}\s*${compare}\s*${operand}(?:\s+(?:and|or)\s+${operand}\s*${compare}\s*${operand})*`;
- const booleans=String.raw`\b(?:not\s+)?(?:True|False)(?:\s+(?:and|or)\s+(?:not\s+)?(?:True|False))+\b|\bnot\s+(?:True|False)\b`;
- const calls=String.raw`\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)|\.(?:append|extend|insert|remove|pop|sort|reverse|upper|lower|strip|split|join|replace|count|index)\s*\([^()]*\)`;
- return new RegExp([conditional,comparison,booleans,calls].join("|"),"g");
-})();
-// For plain-text places (hints, quiz explanations): show `code` without backticks, kept left-to-right.
+// For plain-text places (hints, quiz explanations, task feedback): same rule with isolate marks.
 function isolateCodeText(value){
- return String(value).replace(/\x60([^\x60]+)\x60|\b(?:print|input|int|float|str|bool|type|len|max|min|sum|abs|round|sorted|reversed|enumerate|zip|range|list|tuple|dict|set|open)\s*\([^()]*\)/g,(match,code)=>"\u2066"+(code??match)+"\u2069");
+ return splitCodeRuns(value).map(piece=>piece.code?"\u2066"+piece.text+"\u2069":piece.text).join("");
 }
 function explainCode(code){return "<div class='code-explanations' dir='rtl'><h4>"+(lang==="ar"?"شرح الكود سطراً بسطر":"Line-by-line code explanation")+"</h4>"+code.split("\n").map((line,i)=>"<div class='code-explain-row'><bdi dir='ltr' class='code-line-ltr'>"+escapeHtml(line||" ")+"</bdi><p dir='rtl'>"+formatLessonText(explainLine(line))+"</p></div>").join("")+"</div>"}
 
@@ -238,7 +275,7 @@ function showLesson(i){
  $("lessonContent").innerHTML="<ul>"+l.learn.map(x=>"<li>"+formatLessonText(x)+"</li>").join("")+"</ul>";
  $("lessonExample").textContent=l.example;
  $("codeDetails").innerHTML=explainCode(l.example);
- $("exampleEditor").value=l.example;$("taskEditor").value="";resetDebugChallenge(l);$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+escapeHtml(item)+"</li>").join("")+"</ul></div>":"");
+ $("exampleEditor").value=l.example;$("taskEditor").value="";resetDebugChallenge(l);$("lessonTask").innerHTML=formatLessonText(l.task)+(l.taskChecks&&lang==="ar"?"<div class=\"task-requirements\"><strong>شروط اجتياز المهمة</strong><ul>"+l.taskChecks.map(item=>"<li>"+formatLessonText(item)+"</li>").join("")+"</ul></div>":"");
  $("lessonQuiz").innerHTML=renderQuiz(l);$("checkLessonQuiz").onclick=checkLessonQuiz;$("lessonQuiz").querySelectorAll("input[name^='quiz-']").forEach(input=>input.addEventListener("change",()=>{quizPassed=false;$("completeLesson").disabled=true;syncNextLessonButton();const feedback=$("quizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من الإجابات مرة أخرى.":"Your selection changed; check your answers again.";}));
  $("lessonQuiz").querySelectorAll("input[name^='section-quiz-']").forEach(input=>input.addEventListener("change",()=>{sectionExamPassed=false;$("completeLesson").disabled=true;const feedback=$("sectionQuizFeedback");if(feedback)feedback.textContent=lang==="ar"?"تغيّر اختيارك؛ تحقق من إجابات اختبار القسم مرة أخرى.":"Your answers changed; check the section exam again.";syncNextLessonButton();}));
  $("exampleOutput").textContent=t("runFirst");

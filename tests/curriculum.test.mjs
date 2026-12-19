@@ -279,14 +279,17 @@ test("hard-coded answers fail because the program runs with several hidden input
   assert.ok(result.runs.some(run => run.problems.some(p => p.includes("49"))));
 });
 
-test("any variable names are accepted and missing requirements are named", () => {
+test("any variable names are accepted; the result decides and missing features are suggested", () => {
   const index = 6;
   const custom = 'n = int(input())\nfor k in range(1, 11):\n    v = n * k\n    if v > 50:\n        print(f"{n} x {k} = {v} كبير")\n    else:\n        print(f"{n} x {k} = {v}")';
   assert.equal(judge(index, custom).passed, true);
   const noFString = 'n = int(input())\nfor k in range(1, 11):\n    v = n * k\n    if v > 50:\n        print(n, k, v, "كبير")\n    else:\n        print(n, k, v)';
   const result = judge(index, noFString);
-  assert.equal(result.passed, false);
+  assert.equal(result.passed, true, "a correct result passes even without the suggested f-string");
   assert.deepEqual(result.items.filter(item => !item.ok).map(item => item.label), [TaskEngine.FEATURES.fstring.label]);
+  assert.match(TaskEngine.feedbackText(result), /اقتراحات/);
+  // where the lesson is about the type itself, the code still counts
+  assert.equal(judge(0, 'print("مدرسة")\nprint("3")\nprint("أحب البرمجة")').passed, false);
 });
 
 test("programs that ask for more input than the task gives, or crash, fail with a clear reason", () => {
