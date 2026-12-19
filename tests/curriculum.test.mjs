@@ -281,9 +281,9 @@ test("hard-coded answers fail because the program runs with several hidden input
 
 test("any variable names are accepted; the result decides and missing features are suggested", () => {
   const index = 6;
-  const custom = 'n = int(input())\nfor k in range(1, 11):\n    v = n * k\n    if v > 50:\n        print(f"{n} x {k} = {v} كبير")\n    else:\n        print(f"{n} x {k} = {v}")';
+  const custom = 'p = int(input())\nfor k in range(1, 11):\n    v = p * k\n    if v >= 50:\n        print(f"{k}: {v} توصيل مجاني")\n    else:\n        print(f"{k}: {v}")';
   assert.equal(judge(index, custom).passed, true);
-  const noFString = 'n = int(input())\nfor k in range(1, 11):\n    v = n * k\n    if v > 50:\n        print(n, k, v, "كبير")\n    else:\n        print(n, k, v)';
+  const noFString = 'p = int(input())\nfor k in range(1, 11):\n    v = p * k\n    if v >= 50:\n        print(k, v, "توصيل مجاني")\n    else:\n        print(k, v)';
   const result = judge(index, noFString);
   assert.equal(result.passed, true, "a correct result passes even without the suggested f-string");
   assert.deepEqual(result.items.filter(item => !item.ok).map(item => item.label), [TaskEngine.FEATURES.fstring.label]);
@@ -386,4 +386,16 @@ test("all page code lives inside the app wrapper so it can reach its helpers", (
   assert.ok(appSource.startsWith("(() => {"));
   assert.ok(appSource.endsWith("})();"));
   assert.ok(appSource.indexOf("const Practice=") < appSource.lastIndexOf("})();\n})();"), "Practice must be inside the wrapper");
+});
+
+test("beginner lessons never rely on print(..., end=...), which is not taught", () => {
+  const firstAdvanced = LESSON_ORDER.indexOf(13);
+  const using = [];
+  for (const [position, index] of LESSON_ORDER.entries()) {
+    if (position >= firstAdvanced) break;
+    const lesson = LESSONS[index];
+    const texts = [lesson.example, lesson.code, lesson.predict && lesson.predict.code, lesson.debug && lesson.debug.code, SOLUTIONS[index]];
+    if (texts.some(text => /\bend\s*=/.test(text || ""))) using.push(index);
+  }
+  assert.deepEqual(using, []);
 });
